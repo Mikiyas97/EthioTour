@@ -1,10 +1,13 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.Destination;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -72,5 +75,30 @@ public class DestinationEntity extends BaseCatalogEntity {
 
     public boolean isFeatured() {
         return featured;
+    }
+
+    public Destination toDomain() {
+        List<String> parsedHighlights = (highlights == null || highlights.isBlank())
+                ? List.of()
+                : Arrays.stream(highlights.split(","))
+                        .map(String::trim)
+                        .filter(item -> !item.isEmpty())
+                        .toList();
+        return new Destination(
+                id,
+                code,
+                slug,
+                name,
+                region,
+                category,
+                summary,
+                description,
+                parsedHighlights,
+                bestTimeToVisit,
+                imageUrl,
+                featured,
+                createdAt,
+                updatedAt
+        );
     }
 }
