@@ -17,7 +17,7 @@ spring:
         jdbc:
           time_zone: UTC
   flyway:
-    enabled: ${FLYWAY_ENABLED:false}
+    enabled: ${FLYWAY_ENABLED:true}
     baseline-on-migrate: true
 
 server:
