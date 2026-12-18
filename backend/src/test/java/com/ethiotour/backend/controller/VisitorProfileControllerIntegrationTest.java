@@ -14,6 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -86,5 +87,44 @@ class VisitorProfileControllerIntegrationTest {
                         .content("{\"displayName\":\" \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void preferencesPatchUpdatesCurrencyStyleInterestsAndRejectsUnsupportedCurrency() throws Exception {
+        User owner = userRepository.save(User.registerVisitor(
+                "prefs.owner@example.com",
+                passwordEncoder.encode("Password123"),
+                "Tigist Lemma"
+        ));
+        String token = jwtTokenProvider.generateAccessToken(owner);
+
+        String validPrefs = """
+                {
+                  "preferredCurrency": "ETB",
+                  "travelStyle": "ADVENTURE",
+                  "travelInterests": ["Lalibela", "Trekking", "Lalibela"]
+                }
+                """;
+
+        mockMvc.perform(patch("/api/v1/profile/preferences")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validPrefs))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.preferredCurrency").value("ETB"))
+                .andExpect(jsonPath("$.data.travelStyle").value("ADVENTURE"))
+                .andExpect(jsonPath("$.data.travelInterests.length()").value(2));
+
+        mockMvc.perform(get("/api/v1/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.preferredCurrency").value("ETB"))
+                .andExpect(jsonPath("$.data.travelStyle").value("ADVENTURE"));
+
+        mockMvc.perform(patch("/api/v1/profile/preferences")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"preferredCurrency\":\"EUR\",\"travelStyle\":\"ADVENTURE\",\"travelInterests\":[]}"))
+                .andExpect(status().isBadRequest());
     }
 }
