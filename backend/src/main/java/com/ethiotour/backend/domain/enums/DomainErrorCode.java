@@ -5,6 +5,8 @@ package com.ethiotour.backend.domain.enums;
  */
 public enum DomainErrorCode {
     VALIDATION_ERROR,
+    UNAUTHORIZED,
+    FORBIDDEN,
     NOT_FOUND,
     CONFLICT,
     BUSINESS_RULE_VIOLATION,

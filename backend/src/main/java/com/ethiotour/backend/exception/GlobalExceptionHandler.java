@@ -107,6 +107,8 @@ public class GlobalExceptionHandler {
     private HttpStatus mapDomainError(DomainErrorCode errorCode) {
         return switch (errorCode) {
             case VALIDATION_ERROR -> HttpStatus.BAD_REQUEST;
+            case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case BUSINESS_RULE_VIOLATION -> HttpStatus.UNPROCESSABLE_CONTENT;
