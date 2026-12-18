@@ -25,6 +25,7 @@ class ArchitectureDependencyTest {
                 "com.ethiotour.backend.repository",
                 "com.ethiotour.backend.dto",
                 "com.ethiotour.backend.config",
+                "com.ethiotour.backend.security",
                 "com.ethiotour.backend.exception",
                 "org.springframework",
                 "jakarta.persistence",
@@ -37,6 +38,7 @@ class ArchitectureDependencyTest {
         assertPackageDoesNotImport("service", List.of(
                 "com.ethiotour.backend.controller",
                 "com.ethiotour.backend.dto",
+                "com.ethiotour.backend.security",
                 "com.ethiotour.backend.exception",
                 "org.springframework.web",
                 "jakarta.servlet",
@@ -58,6 +60,13 @@ class ArchitectureDependencyTest {
         assertPackageDoesNotImport("controller", List.of(
                 "com.ethiotour.backend.repository",
                 "jakarta.persistence"
+        ));
+    }
+
+    @Test
+    void securityDoesNotDependOnController() throws IOException {
+        assertPackageDoesNotImport("security", List.of(
+                "com.ethiotour.backend.controller"
         ));
     }
 

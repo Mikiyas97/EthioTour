@@ -45,6 +45,7 @@ backend/
 │   ├── main/
 │   │   ├── java/com/ethiotour/backend/
 │   │   │   ├── config/        # Security, CORS, and OpenAPI configuration
+│   │   │   ├── security/      # Stateless JWT provider, filters, and principal adapters
 │   │   │   ├── controller/    # REST controllers (/api/v1/...)
 │   │   │   ├── service/       # Business use cases & transaction boundaries
 │   │   │   ├── repository/    # Persistence interfaces & JPA implementations
