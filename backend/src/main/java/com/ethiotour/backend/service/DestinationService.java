@@ -12,7 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Coordinates public destination catalog discovery, filtering, pagination, and sorting.
@@ -61,6 +63,32 @@ public class DestinationService {
 
         Pageable pageable = PageRequest.of(page, size, parseSort(sort));
         return destinationRepository.search(normalize(query), normalize(region), normalize(category), pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Destination getByIdOrSlug(String idOrSlug) {
+        String normalized = normalize(idOrSlug);
+        if (normalized == null) {
+            throw new DomainException(DomainErrorCode.NOT_FOUND, "Destination not found");
+        }
+
+        Optional<UUID> parsedId = tryParseUuid(normalized);
+        Optional<Destination> found = parsedId.isPresent()
+                ? destinationRepository.findById(parsedId.get())
+                : destinationRepository.findBySlug(normalized.toLowerCase(Locale.ROOT));
+
+        return found.orElseThrow(() -> new DomainException(
+                DomainErrorCode.NOT_FOUND,
+                "Destination not found for identifier '" + normalized + "'"
+        ));
+    }
+
+    private Optional<UUID> tryParseUuid(String value) {
+        try {
+            return Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException ex) {
+            return Optional.empty();
+        }
     }
 
     private Sort parseSort(String sortParam) {
