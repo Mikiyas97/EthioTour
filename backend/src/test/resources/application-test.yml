@@ -16,3 +16,9 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+app:
+  jwt:
+    secret: test-only-jwt-signing-secret-with-at-least-32-bytes
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
