@@ -2,6 +2,7 @@ package com.ethiotour.backend.service;
 
 import com.ethiotour.backend.domain.enums.DomainErrorCode;
 import com.ethiotour.backend.domain.exception.DomainException;
+import com.ethiotour.backend.domain.model.RefreshToken;
 import com.ethiotour.backend.domain.model.User;
 import com.ethiotour.backend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -54,6 +55,24 @@ public class AuthService {
         }
 
         return issueSession(user);
+    }
+
+    @Transactional
+    public AuthSession refreshSession(String rawRefreshToken) {
+        RefreshToken consumed = refreshTokenService.consumeValidToken(rawRefreshToken);
+        User user = userRepository.findById(consumed.getUserId())
+                .orElseThrow(() -> new DomainException(DomainErrorCode.UNAUTHORIZED, "Invalid or expired refresh token"));
+
+        if (!user.isActive()) {
+            throw new DomainException(DomainErrorCode.FORBIDDEN, "Account is deactivated");
+        }
+
+        return issueSession(user);
+    }
+
+    @Transactional
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.revokeToken(rawRefreshToken);
     }
 
     private AuthSession issueSession(User user) {

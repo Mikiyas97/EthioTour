@@ -2,6 +2,7 @@ package com.ethiotour.backend.controller;
 
 import com.ethiotour.backend.domain.model.User;
 import com.ethiotour.backend.dto.request.LoginRequest;
+import com.ethiotour.backend.dto.request.RefreshTokenRequest;
 import com.ethiotour.backend.dto.request.RegisterRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
 import com.ethiotour.backend.dto.response.AuthTokenResponse;
@@ -44,12 +45,29 @@ public class AuthController {
     @Operation(summary = "Authenticate visitor or administrator", description = "Verifies credentials and issues JWT access and refresh tokens for active accounts.")
     public ResponseEntity<ApiResponse<AuthTokenResponse>> login(@Valid @RequestBody LoginRequest request) {
         AuthSession session = authService.login(request.email(), request.password());
-        AuthTokenResponse response = AuthTokenResponse.bearer(
+        return ResponseEntity.ok(ApiResponse.ok("Login successful", toTokenResponse(session)));
+    }
+
+    @PostMapping("/refresh")
+    @Operation(summary = "Rotate refresh token", description = "Validates an active refresh token, revokes it, and issues a fresh access and refresh token pair.")
+    public ResponseEntity<ApiResponse<AuthTokenResponse>> refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        AuthSession session = authService.refreshSession(request.refreshToken());
+        return ResponseEntity.ok(ApiResponse.ok("Token refreshed", toTokenResponse(session)));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Logout and revoke refresh token", description = "Revokes the supplied refresh token so it cannot be reused.")
+    public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request.refreshToken());
+        return ResponseEntity.ok(ApiResponse.ok("Logged out successfully", null));
+    }
+
+    private AuthTokenResponse toTokenResponse(AuthSession session) {
+        return AuthTokenResponse.bearer(
                 session.accessToken(),
                 session.refreshToken(),
                 session.expiresInSeconds(),
                 UserSummaryResponse.fromDomain(session.user())
         );
-        return ResponseEntity.ok(ApiResponse.ok("Login successful", response));
     }
 }

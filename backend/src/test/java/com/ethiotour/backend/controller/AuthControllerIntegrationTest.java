@@ -2,8 +2,11 @@ package com.ethiotour.backend.controller;
 
 import com.ethiotour.backend.domain.enums.AccountStatus;
 import com.ethiotour.backend.domain.enums.Role;
+import com.ethiotour.backend.domain.model.RefreshToken;
 import com.ethiotour.backend.domain.model.User;
+import com.ethiotour.backend.repository.RefreshTokenRepository;
 import com.ethiotour.backend.repository.UserRepository;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,9 +15,15 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -30,6 +39,9 @@ class AuthControllerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -153,5 +165,68 @@ class AuthControllerIntegrationTest {
                         .content("{\"email\":\"login.disabled@example.com\",\"password\":\"Password123\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("FORBIDDEN"));
+    }
+
+    @Test
+    void refreshRotatesTokenAndLogoutRevokesFurtherUse() throws Exception {
+        User user = userRepository.save(User.registerVisitor(
+                "refresh.user@example.com",
+                passwordEncoder.encode("Password123"),
+                "Refresh User"
+        ));
+
+        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"refresh.user@example.com\",\"password\":\"Password123\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String initialRefreshToken = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.data.refreshToken");
+
+        // Verify SHA-256 hash stored, not raw token
+        assertThat(refreshTokenRepository.findByTokenHash(initialRefreshToken)).isEmpty();
+
+        MvcResult refreshResult = mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + initialRefreshToken + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.data.refreshToken").isNotEmpty())
+                .andReturn();
+
+        String rotatedRefreshToken = JsonPath.read(refreshResult.getResponse().getContentAsString(), "$.data.refreshToken");
+        assertThat(rotatedRefreshToken).isNotEqualTo(initialRefreshToken);
+
+        // Old rotated token can no longer be used
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + initialRefreshToken + "\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
+
+        // Logout invalidates the current refresh token
+        mockMvc.perform(post("/api/v1/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
+
+        // Expired token rejected with 401
+        String expiredRaw = "expired-opaque-token";
+        String expiredHash = HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256").digest(expiredRaw.getBytes(StandardCharsets.UTF_8)));
+        refreshTokenRepository.save(RefreshToken.issue(user.getId(), expiredHash, Instant.now().minusSeconds(30)));
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + expiredRaw + "\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
     }
 }
