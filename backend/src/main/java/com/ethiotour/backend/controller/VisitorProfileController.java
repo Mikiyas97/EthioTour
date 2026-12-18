@@ -1,5 +1,6 @@
 package com.ethiotour.backend.controller;
 
+import com.ethiotour.backend.dto.request.UpdatePreferencesRequest;
 import com.ethiotour.backend.dto.request.UpdateProfileRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
 import com.ethiotour.backend.dto.response.VisitorProfileResponse;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -55,5 +57,20 @@ public class VisitorProfileController {
                 request.bio()
         );
         return ResponseEntity.ok(ApiResponse.ok("Profile updated", VisitorProfileResponse.fromView(view)));
+    }
+
+    @PatchMapping("/preferences")
+    @Operation(summary = "Update travel preferences", description = "Updates preferred currency (USD/ETB), travel style, and travel interests.")
+    public ResponseEntity<ApiResponse<VisitorProfileResponse>> updatePreferences(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody UpdatePreferencesRequest request
+    ) {
+        var view = visitorProfileService.updatePreferences(
+                principal.getId(),
+                request.preferredCurrency(),
+                request.travelStyle(),
+                request.travelInterests()
+        );
+        return ResponseEntity.ok(ApiResponse.ok("Preferences updated", VisitorProfileResponse.fromView(view)));
     }
 }
