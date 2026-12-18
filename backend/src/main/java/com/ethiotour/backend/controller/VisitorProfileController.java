@@ -1,10 +1,16 @@
 package com.ethiotour.backend.controller;
 
+import com.ethiotour.backend.domain.enums.AccountStatus;
+import com.ethiotour.backend.domain.enums.DomainErrorCode;
+import com.ethiotour.backend.domain.exception.DomainException;
+import com.ethiotour.backend.dto.request.UpdateAccountStatusRequest;
 import com.ethiotour.backend.dto.request.UpdatePreferencesRequest;
 import com.ethiotour.backend.dto.request.UpdateProfileRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
+import com.ethiotour.backend.dto.response.UserSummaryResponse;
 import com.ethiotour.backend.dto.response.VisitorProfileResponse;
 import com.ethiotour.backend.security.AuthenticatedUser;
+import com.ethiotour.backend.service.UserAccountService;
 import com.ethiotour.backend.service.VisitorProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -29,9 +35,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class VisitorProfileController {
 
     private final VisitorProfileService visitorProfileService;
+    private final UserAccountService userAccountService;
 
-    public VisitorProfileController(VisitorProfileService visitorProfileService) {
+    public VisitorProfileController(
+            VisitorProfileService visitorProfileService,
+            UserAccountService userAccountService
+    ) {
         this.visitorProfileService = visitorProfileService;
+        this.userAccountService = userAccountService;
     }
 
     @GetMapping
@@ -72,5 +83,21 @@ public class VisitorProfileController {
                 request.travelInterests()
         );
         return ResponseEntity.ok(ApiResponse.ok("Preferences updated", VisitorProfileResponse.fromView(view)));
+    }
+
+    @PatchMapping("/status")
+    @Operation(summary = "Deactivate own account", description = "Deactivates the authenticated visitor's account and revokes all active refresh tokens.")
+    public ResponseEntity<ApiResponse<UserSummaryResponse>> updateStatus(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody UpdateAccountStatusRequest request
+    ) {
+        if (request.status() != AccountStatus.DEACTIVATED) {
+            throw new DomainException(
+                    DomainErrorCode.BUSINESS_RULE_VIOLATION,
+                    "Self-service status update only supports account deactivation"
+            );
+        }
+        var updated = userAccountService.deactivateAccount(principal.getId(), principal.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Account deactivated", UserSummaryResponse.fromDomain(updated)));
     }
 }

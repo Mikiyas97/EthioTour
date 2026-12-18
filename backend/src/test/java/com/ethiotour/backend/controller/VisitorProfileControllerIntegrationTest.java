@@ -1,8 +1,10 @@
 package com.ethiotour.backend.controller;
 
+import com.ethiotour.backend.domain.enums.AccountStatus;
 import com.ethiotour.backend.domain.model.User;
 import com.ethiotour.backend.repository.UserRepository;
 import com.ethiotour.backend.security.JwtTokenProvider;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,9 +14,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -126,5 +131,51 @@ class VisitorProfileControllerIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"preferredCurrency\":\"EUR\",\"travelStyle\":\"ADVENTURE\",\"travelInterests\":[]}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void statusDeactivationAppliesOnlyToCallerAndRevokesRefreshTokens() throws Exception {
+        User caller = userRepository.save(User.registerVisitor(
+                "self.deactivate@example.com",
+                passwordEncoder.encode("Password123"),
+                "Caller User"
+        ));
+        User bystander = userRepository.save(User.registerVisitor(
+                "bystander@example.com",
+                passwordEncoder.encode("Password123"),
+                "Bystander User"
+        ));
+
+        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"self.deactivate@example.com\",\"password\":\"Password123\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String accessToken = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.data.accessToken");
+        String refreshToken = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.data.refreshToken");
+
+        // Attempt to tamper with target userId in body/query/header; only caller is deactivated
+        String payload = "{\"status\":\"DEACTIVATED\",\"userId\":\"" + bystander.getId() + "\"}";
+        mockMvc.perform(patch("/api/v1/profile/status?userId=" + bystander.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                        .header("X-User-Id", bystander.getId().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(caller.getId().toString()))
+                .andExpect(jsonPath("$.data.status").value("DEACTIVATED"));
+
+        assertThat(userRepository.findById(bystander.getId()).orElseThrow().getStatus())
+                .isEqualTo(AccountStatus.ACTIVE);
+
+        mockMvc.perform(get("/api/v1/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
+                .andExpect(status().isUnauthorized());
     }
 }
