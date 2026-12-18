@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -24,7 +25,7 @@ import java.util.HexFormat;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -228,5 +229,64 @@ class AuthControllerIntegrationTest {
                         .content("{\"refreshToken\":\"" + expiredRaw + "\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void meReturnsCurrentUserAndAdminRoutesEnforceRoleAdmin() throws Exception {
+        userRepository.save(User.registerVisitor(
+                "me.visitor@example.com",
+                passwordEncoder.encode("Password123"),
+                "Visitor Me"
+        ));
+        Instant now = Instant.now();
+        userRepository.save(new User(
+                UUID.randomUUID(),
+                "me.admin@example.com",
+                passwordEncoder.encode("AdminPass123"),
+                "Admin Me",
+                Role.ADMIN,
+                AccountStatus.ACTIVE,
+                now,
+                now
+        ));
+
+        MvcResult visitorLogin = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"me.visitor@example.com\",\"password\":\"Password123\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String visitorToken = JsonPath.read(visitorLogin.getResponse().getContentAsString(), "$.data.accessToken");
+
+        MvcResult adminLogin = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"me.admin@example.com\",\"password\":\"AdminPass123\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = JsonPath.read(adminLogin.getResponse().getContentAsString(), "$.data.accessToken");
+
+        // Unauthenticated /me -> 401
+        mockMvc.perform(get("/api/v1/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
+
+        // Valid visitor JWT on /me -> 200
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + visitorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.email").value("me.visitor@example.com"))
+                .andExpect(jsonPath("$.data.role").value("VISITOR"))
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
+
+        // Visitor on /api/v1/admin/** -> 403 Forbidden
+        mockMvc.perform(get("/api/v1/admin/placeholder")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + visitorToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.errorCode").value("FORBIDDEN"));
+
+        // Admin passes RBAC filter on /api/v1/admin/**
+        mockMvc.perform(get("/api/v1/admin/placeholder")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isNotFound());
     }
 }

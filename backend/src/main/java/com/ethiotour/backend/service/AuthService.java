@@ -70,6 +70,12 @@ public class AuthService {
         return issueSession(user);
     }
 
+    @Transactional(readOnly = true)
+    public User getCurrentUser(java.util.UUID userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new DomainException(DomainErrorCode.UNAUTHORIZED, "Authenticated user not found"));
+    }
+
     @Transactional
     public void logout(String rawRefreshToken) {
         refreshTokenService.revokeToken(rawRefreshToken);

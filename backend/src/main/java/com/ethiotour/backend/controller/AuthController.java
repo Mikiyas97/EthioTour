@@ -7,13 +7,17 @@ import com.ethiotour.backend.dto.request.RegisterRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
 import com.ethiotour.backend.dto.response.AuthTokenResponse;
 import com.ethiotour.backend.dto.response.UserSummaryResponse;
+import com.ethiotour.backend.security.AuthenticatedUser;
 import com.ethiotour.backend.service.AuthService;
 import com.ethiotour.backend.service.AuthService.AuthSession;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -60,6 +64,17 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody RefreshTokenRequest request) {
         authService.logout(request.refreshToken());
         return ResponseEntity.ok(ApiResponse.ok("Logged out successfully", null));
+    }
+
+    @GetMapping("/me")
+    @Operation(
+            summary = "Get current authenticated user",
+            description = "Returns non-sensitive identity, role, and account status for the caller's Bearer token.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    public ResponseEntity<ApiResponse<UserSummaryResponse>> me(@AuthenticationPrincipal AuthenticatedUser principal) {
+        User currentUser = authService.getCurrentUser(principal.getId());
+        return ResponseEntity.ok(ApiResponse.ok(UserSummaryResponse.fromDomain(currentUser)));
     }
 
     private AuthTokenResponse toTokenResponse(AuthSession session) {
