@@ -49,6 +49,10 @@ public class SecurityConfig {
     };
 
     private static final String[] PUBLIC_GET_ENDPOINTS = {
+            "/api/v1/experiences/**",
+            "/api/v1/packages/**",
+            "/api/v1/food-culture/**",
+            "/api/v1/accommodations/**"
             "/api/v1/destinations/**",
             "/api/v1/events/**"
     };
