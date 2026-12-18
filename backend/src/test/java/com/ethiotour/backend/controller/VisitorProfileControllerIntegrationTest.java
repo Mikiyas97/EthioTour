@@ -1,0 +1,90 @@
+package com.ethiotour.backend.controller;
+
+import com.ethiotour.backend.domain.model.User;
+import com.ethiotour.backend.repository.UserRepository;
+import com.ethiotour.backend.security.JwtTokenProvider;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class VisitorProfileControllerIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
+    @Test
+    void profileGetInitializesDefaultsAndPutUpdatesOwnedProfile() throws Exception {
+        User owner = userRepository.save(User.registerVisitor(
+                "profile.owner@example.com",
+                passwordEncoder.encode("Password123"),
+                "Dawit Mekonnen"
+        ));
+        String token = jwtTokenProvider.generateAccessToken(owner);
+
+        // Unauthenticated -> 401
+        mockMvc.perform(get("/api/v1/profile"))
+                .andExpect(status().isUnauthorized());
+
+        // First GET auto-initializes defaults
+        mockMvc.perform(get("/api/v1/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.userId").value(owner.getId().toString()))
+                .andExpect(jsonPath("$.data.displayName").value("Dawit Mekonnen"))
+                .andExpect(jsonPath("$.data.preferredCurrency").value("USD"))
+                .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
+
+        // PUT updates profile strictly for authenticated owner (ignores client userId/role tampering)
+        String updatePayload = """
+                {
+                  "userId": "00000000-0000-0000-0000-000000000000",
+                  "role": "ADMIN",
+                  "displayName": "Dawit M.",
+                  "phone": "+251911000000",
+                  "country": "Ethiopia",
+                  "bio": "Lalibela and Simien Mountains enthusiast"
+                }
+                """;
+
+        mockMvc.perform(put("/api/v1/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updatePayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.userId").value(owner.getId().toString()))
+                .andExpect(jsonPath("$.data.role").value("VISITOR"))
+                .andExpect(jsonPath("$.data.displayName").value("Dawit M."))
+                .andExpect(jsonPath("$.data.phone").value("+251911000000"))
+                .andExpect(jsonPath("$.data.country").value("Ethiopia"));
+
+        mockMvc.perform(put("/api/v1/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"displayName\":\" \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+}
