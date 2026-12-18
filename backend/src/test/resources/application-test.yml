@@ -6,13 +6,19 @@ spring:
     driver-class-name: org.h2.Driver
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     show-sql: false
   flyway:
-    enabled: false
+    enabled: true
 
 springdoc:
   api-docs:
     enabled: true
   swagger-ui:
     enabled: true
+
+app:
+  jwt:
+    secret: test-only-jwt-signing-secret-with-at-least-32-bytes
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000

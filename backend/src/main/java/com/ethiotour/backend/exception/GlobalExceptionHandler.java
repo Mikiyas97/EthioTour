@@ -31,7 +31,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ApiResponse<Void>> handleDomainException(DomainException ex) {
         HttpStatus status = mapDomainError(ex.getErrorCode());
-        return ResponseEntity.status(status).body(ApiResponse.error(ex.getMessage()));
+        if (status.is5xxServerError()) {
+            log.error("Domain error [{}]: {}", ex.getErrorCode(), ex.getMessage(), ex);
+        } else {
+            log.warn("Domain error [{}]: {}", ex.getErrorCode(), ex.getMessage());
+        }
+        return ResponseEntity.status(status)
+                .body(ApiResponse.error(ex.getErrorCode().name(), ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -39,7 +45,11 @@ public class GlobalExceptionHandler {
         List<FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
                 .map(this::toFieldErrorDetail)
                 .toList();
-        return ResponseEntity.badRequest().body(ApiResponse.error("Validation failed", errors));
+        log.warn("Request validation failed on {} field(s): {}",
+                errors.size(),
+                errors.stream().map(FieldErrorDetail::field).toList());
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error(DomainErrorCode.VALIDATION_ERROR.name(), "Validation failed", errors));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -47,34 +57,46 @@ public class GlobalExceptionHandler {
         List<FieldErrorDetail> errors = ex.getConstraintViolations().stream()
                 .map(v -> new FieldErrorDetail(v.getPropertyPath().toString(), v.getMessage()))
                 .toList();
-        return ResponseEntity.badRequest().body(ApiResponse.error("Validation failed", errors));
+        log.warn("Constraint validation failed on {} field(s): {}",
+                errors.size(),
+                errors.stream().map(FieldErrorDetail::field).toList());
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error(DomainErrorCode.VALIDATION_ERROR.name(), "Validation failed", errors));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnreadableMessage(HttpMessageNotReadableException ex) {
-        return ResponseEntity.badRequest().body(ApiResponse.error("Malformed request payload"));
+        log.warn("Malformed request payload: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error(DomainErrorCode.VALIDATION_ERROR.name(), "Malformed request payload"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNotFound(NoResourceFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error("Resource not found"));
+        log.info("Resource not found: {}", ex.getResourcePath());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error(DomainErrorCode.NOT_FOUND.name(), "Resource not found"));
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiResponse<Void>> handleAuthentication(AuthenticationException ex) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Authentication required"));
+        log.warn("Authentication failure: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error("UNAUTHORIZED", "Authentication required"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error("Access denied"));
+        log.warn("Access denied: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("FORBIDDEN", "Access denied"));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) {
         log.error("Unhandled exception", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("An unexpected internal error occurred"));
+                .body(ApiResponse.error(DomainErrorCode.INTERNAL_ERROR.name(), "An unexpected internal error occurred"));
     }
 
     private FieldErrorDetail toFieldErrorDetail(FieldError fieldError) {
@@ -85,6 +107,8 @@ public class GlobalExceptionHandler {
     private HttpStatus mapDomainError(DomainErrorCode errorCode) {
         return switch (errorCode) {
             case VALIDATION_ERROR -> HttpStatus.BAD_REQUEST;
+            case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case BUSINESS_RULE_VIOLATION -> HttpStatus.UNPROCESSABLE_CONTENT;
