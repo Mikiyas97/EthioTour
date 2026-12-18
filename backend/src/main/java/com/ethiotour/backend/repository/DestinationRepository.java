@@ -1,0 +1,20 @@
+package com.ethiotour.backend.repository;
+
+import com.ethiotour.backend.domain.model.Destination;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Persistence boundary for tourism destination catalog queries.
+ */
+public interface DestinationRepository {
+
+    Page<Destination> search(String query, String region, String category, Pageable pageable);
+
+    Optional<Destination> findById(UUID id);
+
+    Optional<Destination> findBySlug(String slug);
+}
