@@ -53,9 +53,9 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
-                                writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required"))
+                                writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"))
                         .accessDeniedHandler((request, response, accessDeniedException) ->
-                                writeJsonError(response, HttpServletResponse.SC_FORBIDDEN, "Access denied"))
+                                writeJsonError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "Access denied"))
                 )
                 .build();
     }
@@ -74,11 +74,12 @@ public class SecurityConfig {
         return source;
     }
 
-    private void writeJsonError(HttpServletResponse response, int status, String message) throws IOException {
+    private void writeJsonError(HttpServletResponse response, int status, String errorCode, String message) throws IOException {
         response.setStatus(status);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        String body = "{\"success\":false,\"message\":\"" + message + "\",\"timestamp\":\"" + Instant.now() + "\"}";
+        String body = "{\"success\":false,\"message\":\"" + message + "\",\"errorCode\":\"" + errorCode
+                + "\",\"timestamp\":\"" + Instant.now() + "\"}";
         response.getWriter().write(body);
     }
 }
