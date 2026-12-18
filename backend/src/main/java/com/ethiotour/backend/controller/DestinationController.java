@@ -2,6 +2,7 @@ package com.ethiotour.backend.controller;
 
 import com.ethiotour.backend.domain.model.Destination;
 import com.ethiotour.backend.dto.response.ApiResponse;
+import com.ethiotour.backend.dto.response.DestinationDetailDto;
 import com.ethiotour.backend.dto.response.DestinationSummaryDto;
 import com.ethiotour.backend.dto.response.PagedResponse;
 import com.ethiotour.backend.service.DestinationService;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -50,5 +52,18 @@ public class DestinationController {
     ) {
         Page<Destination> results = destinationService.listDestinations(q, region, category, page, size, sort);
         return ResponseEntity.ok(ApiResponse.ok(PagedResponse.from(results, DestinationSummaryDto::fromDomain)));
+    }
+
+    @GetMapping("/{idOrSlug}")
+    @Operation(
+            summary = "Get destination details",
+            description = "Resolves a single destination by UUID identifier or URL slug and returns its full detail payload."
+    )
+    public ResponseEntity<ApiResponse<DestinationDetailDto>> getDestination(
+            @Parameter(description = "Destination UUID id or slug")
+            @PathVariable String idOrSlug
+    ) {
+        Destination destination = destinationService.getByIdOrSlug(idOrSlug);
+        return ResponseEntity.ok(ApiResponse.ok(DestinationDetailDto.fromDomain(destination)));
     }
 }

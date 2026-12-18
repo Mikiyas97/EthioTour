@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * JPA-backed implementation of {@link DestinationRepository} encapsulating dynamic Specification queries.
@@ -50,6 +52,16 @@ public class JpaDestinationRepository implements DestinationRepository {
         };
 
         return destinationJpaRepository.findAll(spec, pageable).map(DestinationEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Destination> findById(UUID id) {
+        return destinationJpaRepository.findById(id).map(DestinationEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Destination> findBySlug(String slug) {
+        return destinationJpaRepository.findBySlug(slug).map(DestinationEntity::toDomain);
     }
 
     private static String escapeLike(String value) {

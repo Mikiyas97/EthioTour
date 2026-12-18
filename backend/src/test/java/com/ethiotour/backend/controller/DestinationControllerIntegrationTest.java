@@ -147,9 +147,50 @@ class DestinationControllerIntegrationTest {
     void exposesOpenApiSpecAndProtectsNonGetRequests() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.paths['/api/v1/destinations'].get").exists());
+                .andExpect(jsonPath("$.paths['/api/v1/destinations'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/destinations/{idOrSlug}'].get").exists());
 
         mockMvc.perform(post("/api/v1/destinations"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void fetchesDestinationDetailsByUuidAndSlug() throws Exception {
+        String lalibelaId = "00000000-0000-0000-0001-000000000010";
+        String lalibelaSlug = "lalibela-rock-hewn-churches";
+
+        mockMvc.perform(get("/api/v1/destinations/{idOrSlug}", lalibelaId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.id").value(lalibelaId))
+                .andExpect(jsonPath("$.data.code").value("ETD-10"))
+                .andExpect(jsonPath("$.data.slug").value(lalibelaSlug))
+                .andExpect(jsonPath("$.data.name").value("Lalibela Rock-Hewn Churches"))
+                .andExpect(jsonPath("$.data.description").isNotEmpty())
+                .andExpect(jsonPath("$.data.highlights.length()").value(3))
+                .andExpect(jsonPath("$.data.bestTimeToVisit").value("October to March"))
+                .andExpect(jsonPath("$.data.featured").value(true));
+
+        mockMvc.perform(get("/api/v1/destinations/{idOrSlug}", lalibelaSlug))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(lalibelaId))
+                .andExpect(jsonPath("$.data.slug").value(lalibelaSlug));
+
+        mockMvc.perform(get("/api/v1/destinations/{idOrSlug}", "LALIBELA-ROCK-HEWN-CHURCHES"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(lalibelaId));
+    }
+
+    @Test
+    void returnsNotFoundForUnknownDestinationUuidOrSlug() throws Exception {
+        mockMvc.perform(get("/api/v1/destinations/{idOrSlug}", "00000000-0000-0000-0099-000000000999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("NOT_FOUND"));
+
+        mockMvc.perform(get("/api/v1/destinations/{idOrSlug}", "non-existent-destination-slug"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("NOT_FOUND"));
     }
 }
