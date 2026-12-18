@@ -16,10 +16,19 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AccessTokenService accessTokenService;
+    private final RefreshTokenService refreshTokenService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            AccessTokenService accessTokenService,
+            RefreshTokenService refreshTokenService
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.accessTokenService = accessTokenService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Transactional
@@ -31,5 +40,28 @@ public class AuthService {
         String passwordHash = passwordEncoder.encode(rawPassword);
         User newVisitor = User.registerVisitor(normalizedEmail, passwordHash, fullName);
         return userRepository.save(newVisitor);
+    }
+
+    @Transactional
+    public AuthSession login(String email, String rawPassword) {
+        String normalizedEmail = User.normalizeEmail(email);
+        User user = userRepository.findByEmail(normalizedEmail)
+                .filter(candidate -> passwordEncoder.matches(rawPassword, candidate.getPasswordHash()))
+                .orElseThrow(() -> new DomainException(DomainErrorCode.UNAUTHORIZED, "Invalid email or password"));
+
+        if (!user.isActive()) {
+            throw new DomainException(DomainErrorCode.FORBIDDEN, "Account is deactivated");
+        }
+
+        return issueSession(user);
+    }
+
+    private AuthSession issueSession(User user) {
+        String accessToken = accessTokenService.generateAccessToken(user);
+        String refreshToken = refreshTokenService.issueRefreshToken(user.getId());
+        return new AuthSession(user, accessToken, refreshToken, accessTokenService.getAccessTokenExpirationSeconds());
+    }
+
+    public record AuthSession(User user, String accessToken, String refreshToken, long expiresInSeconds) {
     }
 }
