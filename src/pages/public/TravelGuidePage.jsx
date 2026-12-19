@@ -51,7 +51,7 @@ export default function TravelGuidePage() {
           <h5 className="font-display fw-bold mb-1">Ready to explore specific regions?</h5>
           <p className="text-muted small mb-0">Filter all 50 destinations by region, category, or safety guidance.</p>
         </div>
-        <Link to="/destinations" className="btn btn-coral px-4 flex-shrink-0">Browse Destinations</Link>
+        <Link to="/destinations" className="btn btn-forest px-4 flex-shrink-0">Browse Destinations</Link>
       </div>
     </div>
   );

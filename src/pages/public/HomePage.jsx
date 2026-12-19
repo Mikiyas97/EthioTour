@@ -143,7 +143,7 @@ export default function HomePage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <button type="submit" className="btn btn-coral btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 flex-shrink-0">
+            <button type="submit" className="btn btn-forest btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 flex-shrink-0">
               Search <ArrowRight size={14} />
             </button>
           </form>
@@ -241,7 +241,7 @@ export default function HomePage() {
                   className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
                   style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
                 >
-                  <Heart size={16} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+                  <Heart size={16} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
                 </button>
                 <div className="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white">
                   <div
@@ -339,7 +339,7 @@ export default function HomePage() {
               <Link to="/guide" className="btn btn-outline-ink px-4 py-2.5 d-inline-flex align-items-center gap-2">
                 <ShieldCheck size={16} /> Travel Guide
               </Link>
-              <Link to={siteContent.promoBanner.targetUrl || '/tours'} className="btn btn-coral px-4 py-2.5 d-inline-flex align-items-center gap-2">
+              <Link to={siteContent.promoBanner.targetUrl || '/tours'} className="btn btn-forest px-4 py-2.5 d-inline-flex align-items-center gap-2">
                 <MapPin size={16} /> Browse Circuits
               </Link>
             </div>

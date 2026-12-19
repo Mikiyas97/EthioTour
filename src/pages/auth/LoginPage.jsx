@@ -87,7 +87,7 @@ export default function LoginPage() {
                 />
               </div>
             </div>
-            <button type="submit" className="btn btn-coral w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
+            <button type="submit" className="btn btn-forest w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
               Sign In <ArrowRight size={16} />
             </button>
           </form>

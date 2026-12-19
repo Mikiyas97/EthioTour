@@ -84,7 +84,7 @@ export default function DestinationsPage() {
             type="button"
             onClick={() => setUnescoOnly((v) => !v)}
             className={`btn w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-1 ${
-              unescoOnly ? 'btn-coral' : 'btn-outline-ink'
+              unescoOnly ? 'btn-forest' : 'btn-outline-ink'
             }`}
           >
             <Award size={15} /> UNESCO
@@ -118,7 +118,7 @@ export default function DestinationsPage() {
           icon={Compass}
           title="No destinations match your filters"
           description="Try clearing a region or category filter to view more places."
-          action={<button type="button" onClick={clearAll} className="btn btn-coral btn-sm px-4">Reset Filters</button>}
+          action={<button type="button" onClick={clearAll} className="btn btn-forest btn-sm px-4">Reset Filters</button>}
         />
       )}
     </div>

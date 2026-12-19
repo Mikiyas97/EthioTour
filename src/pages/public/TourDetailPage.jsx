@@ -17,7 +17,7 @@ export default function TourDetailPage() {
   if (!tour) {
     return (
       <div className="container py-5">
-        <EmptyState title="Tour package not found" action={<Link to="/tours" className="btn btn-coral btn-sm px-4">All Tours</Link>} />
+        <EmptyState title="Tour package not found" action={<Link to="/tours" className="btn btn-forest btn-sm px-4">All Tours</Link>} />
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function TourDetailPage() {
                     <CalendarPlus size={15} /> Trip
                   </button>
                   <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1">
-                    <Heart size={15} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+                    <Heart size={15} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
                   </button>
                 </div>
               </div>

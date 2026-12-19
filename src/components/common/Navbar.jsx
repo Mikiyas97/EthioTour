@@ -91,7 +91,7 @@ export default function Navbar() {
                 <Link to="/login" className="btn btn-sm btn-outline-ink px-3 py-2 d-none d-sm-inline-flex">
                   Sign In
                 </Link>
-                <Link to="/signup" className="btn btn-sm btn-coral px-3 py-2">
+                <Link to="/signup" className="btn btn-sm btn-forest px-3 py-2">
                   Get Started
                 </Link>
               </>

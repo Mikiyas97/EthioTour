@@ -87,7 +87,7 @@ export default function AdminToursPage() {
           <h1 className="font-display fw-bold h3 mb-1">Tour Package Management</h1>
           <p className="text-muted small mb-0">Create and publish itineraries linked to Ethiopian destinations.</p>
         </div>
-        <button type="button" onClick={() => setEditing({ ...BLANK_TOUR })} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button type="button" onClick={() => setEditing({ ...BLANK_TOUR })} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
           <Plus size={16} /> Create Package
         </button>
       </div>
@@ -179,7 +179,7 @@ export default function AdminToursPage() {
                         key={d.id}
                         type="button"
                         onClick={() => toggleDest(d.id)}
-                        className={`btn btn-sm py-0 px-2 ${editing.destinationIds.includes(d.id) ? 'btn-coral' : 'btn-outline-ink'}`}
+                        className={`btn btn-sm py-0 px-2 ${editing.destinationIds.includes(d.id) ? 'btn-forest' : 'btn-outline-ink'}`}
                         style={{ fontSize: '0.75rem' }}
                       >
                         {d.name}
@@ -220,7 +220,7 @@ export default function AdminToursPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-coral btn-sm px-4">Save Package</button>
+                <button type="submit" className="btn btn-forest btn-sm px-4">Save Package</button>
               </div>
             </form>
           </div>

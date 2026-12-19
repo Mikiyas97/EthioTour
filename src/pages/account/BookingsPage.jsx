@@ -37,7 +37,7 @@ export default function BookingsPage() {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`btn btn-sm ${filter === tab.key ? 'btn-coral' : 'btn-outline-ink'}`}
+            className={`btn btn-sm ${filter === tab.key ? 'btn-forest' : 'btn-outline-ink'}`}
           >
             {tab.label}
           </button>
@@ -101,7 +101,7 @@ export default function BookingsPage() {
           icon={CalendarCheck}
           title="No bookings yet"
           description="Explore curated tour packages or accommodations to submit a simulated booking."
-          action={<Link to="/tours" className="btn btn-coral btn-sm px-4">Browse Tours</Link>}
+          action={<Link to="/tours" className="btn btn-forest btn-sm px-4">Browse Tours</Link>}
         />
       )}
     </div>

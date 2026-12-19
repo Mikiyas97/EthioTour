@@ -19,7 +19,7 @@ export default function ExperienceDetailPage() {
       <div className="container py-5">
         <EmptyState
           title="Experience not found"
-          action={<Link to="/experiences" className="btn btn-coral btn-sm px-4">All Experiences</Link>}
+          action={<Link to="/experiences" className="btn btn-forest btn-sm px-4">All Experiences</Link>}
         />
       </div>
     );
@@ -61,11 +61,11 @@ export default function ExperienceDetailPage() {
               </div>
             </div>
             <div className="d-flex gap-2">
-              <button type="button" onClick={() => setTripOpen(true)} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+              <button type="button" onClick={() => setTripOpen(true)} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
                 <CalendarPlus size={15} /> Add to Trip
               </button>
               <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1">
-                <Heart size={15} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} /> {saved ? 'Saved' : 'Save'}
+                <Heart size={15} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} /> {saved ? 'Saved' : 'Save'}
               </button>
             </div>
           </div>

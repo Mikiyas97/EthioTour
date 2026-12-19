@@ -37,7 +37,7 @@ export default function ProfilePage() {
           <p className="text-muted small mb-0">Manage your contact details and view account activity.</p>
         </div>
         {currentUser.role === 'admin' && (
-          <Link to="/admin" className="btn btn-coral btn-sm d-inline-flex align-items-center gap-2 px-3">
+          <Link to="/admin" className="btn btn-forest btn-sm d-inline-flex align-items-center gap-2 px-3">
             <Shield size={15} /> Open Admin Console
           </Link>
         )}
@@ -86,7 +86,7 @@ export default function ProfilePage() {
             </div>
           </div>
           <div className="d-flex align-items-center gap-3 mt-1">
-            <button type="submit" className="btn btn-coral px-4">Save Changes</button>
+            <button type="submit" className="btn btn-forest px-4">Save Changes</button>
             {savedNotice && (
               <span className="small text-success d-inline-flex align-items-center gap-1">
                 <Check size={15} /> Saved
