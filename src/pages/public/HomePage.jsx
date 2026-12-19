@@ -5,13 +5,30 @@ import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { ExperienceCard, TourCard, HotelCard } from '../../components/cards/EntityCards';
 
-const HERO_SPOTLIGHT_IDS = ['lalibela', 'bluenile', 'gondar', 'simienmountains', 'laketana'];
+const HERO_SPOTLIGHT_IDS = [
+  'lalibela',
+  'bluenile',
+  'gondar',
+  'balemountains',
+  'laketana',
+  'simienmountains',
+  'ertaalevolcano',
+  'hararjugol',
+  'danakildepression',
+];
+
+function getArcDiff(idx, centerIdx, total) {
+  let diff = (idx - centerIdx + total) % total;
+  if (diff > Math.floor(total / 2)) diff -= total;
+  return Math.max(-4, Math.min(4, diff));
+}
 
 export default function HomePage() {
   const { destinations, experiences, tours, hotels, regions, siteContent } = useAppData();
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [search, setSearch] = useState('');
-  const [activeIdx, setActiveIdx] = useState(2);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [prevIdx, setPrevIdx] = useState(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const navigate = useNavigate();
 
@@ -21,30 +38,30 @@ export default function HomePage() {
     const picked = HERO_SPOTLIGHT_IDS
       .map((id) => publishedDests.find((d) => d.id === id))
       .filter(Boolean);
-    return picked.length === 5 ? picked : publishedDests.slice(0, 5);
+    return picked.length >= 5 ? picked : publishedDests.slice(0, 9);
   }, [publishedDests]);
+
+  const stepTo = (nextIndex) => {
+    setActiveIdx((current) => {
+      if (nextIndex === current) return current;
+      setPrevIdx(current);
+      return nextIndex;
+    });
+  };
 
   useEffect(() => {
     if (!isPlaying || spotlightDests.length <= 1) return undefined;
     const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % spotlightDests.length);
-    }, 5000);
+      setActiveIdx((current) => {
+        setPrevIdx(current);
+        return (current + 1) % spotlightDests.length;
+      });
+    }, 4200);
     return () => clearInterval(timer);
   }, [isPlaying, spotlightDests.length]);
 
   const activeSpot = spotlightDests[activeIdx] || spotlightDests[0];
   const activeRegionName = regions.find((r) => r.id === activeSpot?.regionId)?.name || 'Ethiopia';
-
-  // Arrange fan order so the active card sits centered at slot 2
-  const orderedFan = useMemo(() => {
-    if (spotlightDests.length < 5) return spotlightDests.map((d, i) => ({ dest: d, origIdx: i, isCenter: i === activeIdx }));
-    const slots = [];
-    for (let offset = -2; offset <= 2; offset += 1) {
-      const idx = (activeIdx + offset + spotlightDests.length) % spotlightDests.length;
-      slots.push({ dest: spotlightDests[idx], origIdx: idx, isCenter: offset === 0 });
-    }
-    return slots;
-  }, [spotlightDests, activeIdx]);
 
   const featuredDests = siteContent.featuredDestinationIds
     .map((id) => publishedDests.find((d) => d.id === id))
@@ -57,16 +74,6 @@ export default function HomePage() {
     }
     return combined.slice(0, 6);
   }, [featuredDests, publishedDests]);
-
-  const handleToggleDestFavorite = (e, destId) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!currentUser) {
-      navigate('/login');
-      return;
-    }
-    toggleFavorite('destinations', destId);
-  };
 
   const featuredExps = siteContent.featuredExperienceIds
     .map((id) => experiences.find((e) => e.id === id && e.isPublished))
@@ -88,92 +95,123 @@ export default function HomePage() {
     navigate(search.trim() ? `/destinations?q=${encodeURIComponent(search.trim())}` : '/destinations');
   };
 
+  const handleToggleDestFavorite = (e, destId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!currentUser) {
+      navigate('/login');
+      return;
+    }
+    toggleFavorite('destinations', destId);
+  };
+
   return (
     <div className="bg-white">
-      {/* Editorial Hero with Centered Search & 5-Card Staggered Showcase */}
-      <section className="container pt-3 pb-5">
-        <div className="et-home-hero">
-          <img
-            src={activeSpot?.imageUrl || siteContent.heroImageUrl}
-            alt={activeSpot?.name || 'Ethiopia'}
-            className="et-home-hero-bg"
-          />
-          <div className="et-home-hero-scrim" />
+      {/* Full-Screen Editorial Hero with Crossfading Ken Burns Reel & 3D Rotating Arc */}
+      <section className="et-home-hero" aria-label="Featured Ethiopia showcase">
+        <div className={`et-hero-reel ${isPlaying ? '' : 'is-paused'}`} aria-hidden="true">
+          {spotlightDests.map((slide, idx) => {
+            const isActive = idx === activeIdx;
+            const isLeaving = idx === prevIdx && prevIdx !== activeIdx;
+            const motionClass = `motion-${idx % 4}`;
+            return (
+              <div
+                key={slide.id}
+                className={`et-hero-slide ${motionClass} ${isActive ? 'is-active' : ''} ${isLeaving ? 'is-leaving' : ''}`}
+              >
+                <img src={slide.imageUrl} alt={slide.name} className="et-hero-slide-img" />
+              </div>
+            );
+          })}
+        </div>
 
-          <div className="position-relative z-1 w-100 d-flex flex-column align-items-center">
-            <span className="et-hero-eyebrow mb-2">Land of Origins</span>
+        <div className="et-home-hero-scrim" aria-hidden="true" />
 
-            <h1 className="font-display fw-bold text-white display-4 mb-3" style={{ maxWidth: 740 }}>
-              Discover Ethiopia.
-            </h1>
+        <div className="container position-relative z-1 d-flex flex-column align-items-center my-auto pt-4">
+          <span className="et-hero-eyebrow mb-3">Land of Origins</span>
 
-            <p className="small mb-4 d-none d-md-block" style={{ maxWidth: 560, color: 'rgba(255,255,255,0.85)' }}>
-              {siteContent.heroSubtitle}
-            </p>
+          <h1 className="font-display fw-bold text-white display-3 mb-4" style={{ maxWidth: 760 }}>
+            Discover Ethiopia.
+          </h1>
 
-            <form onSubmit={handleHeroSearch} className="et-hero-search">
-              <Search size={18} className="text-muted flex-shrink-0 me-2" />
-              <input
-                type="text"
-                className="form-control px-1 py-1"
-                placeholder="Search destinations or regions..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <button type="submit" className="btn btn-coral btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 flex-shrink-0">
-                Search <ArrowRight size={14} />
-              </button>
-            </form>
+          <form onSubmit={handleHeroSearch} className="et-hero-search">
+            <Search size={18} className="text-muted flex-shrink-0 me-2" />
+            <input
+              type="text"
+              className="form-control px-1 py-1"
+              placeholder="Search destinations or regions..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <button type="submit" className="btn btn-coral btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 flex-shrink-0">
+              Search <ArrowRight size={14} />
+            </button>
+          </form>
+        </div>
 
-            {/* 5-Card Staggered Showcase */}
-            <div className="et-hero-fan" role="list" aria-label="Featured Ethiopian destinations">
-              {orderedFan.map(({ dest, origIdx, isCenter }) => (
+        {/* Bottom 3D Perspective Rotating Arc + Active Caption */}
+        <div className="container position-relative z-1 d-flex flex-column align-items-center w-100 mt-auto">
+          <div
+            className="et-hero-arc"
+            role="group"
+            aria-label="Rotating Ethiopia landmarks"
+            onMouseEnter={() => setIsPlaying(false)}
+            onMouseLeave={() => setIsPlaying(true)}
+          >
+            {spotlightDests.map((dest, idx) => {
+              const total = spotlightDests.length;
+              const clampedDiff = getArcDiff(idx, activeIdx, total);
+              const prevDiff = prevIdx === null ? clampedDiff : getArcDiff(idx, prevIdx, total);
+              const wrapped = Math.abs(clampedDiff - prevDiff) > 2;
+
+              return (
                 <button
                   key={dest.id}
                   type="button"
-                  onClick={() => (isCenter ? navigate(`/destinations/${dest.id}`) : setActiveIdx(origIdx))}
-                  className={`et-fan-card ${isCenter ? 'active' : ''}`}
-                  title={isCenter ? `Open ${dest.name}` : `Preview ${dest.name}`}
+                  onClick={() => (clampedDiff === 0 ? navigate(`/destinations/${dest.id}`) : stepTo(idx))}
+                  className={`et-hero-arc-card is-pos-${clampedDiff} ${wrapped ? 'no-transition' : ''}`}
+                  aria-current={clampedDiff === 0 ? 'true' : 'false'}
+                  tabIndex={Math.abs(clampedDiff) <= 2 ? 0 : -1}
+                  title={clampedDiff === 0 ? `Open ${dest.name}` : `Show ${dest.name}`}
                 >
                   <img src={dest.imageUrl} alt={dest.name} />
                 </button>
-              ))}
-            </div>
-
-            {/* Bottom Caption + Slideshow Toggle */}
-            {activeSpot && (
-              <div className="d-flex align-items-center justify-content-center gap-3 mt-3 pt-1">
-                <Link
-                  to={`/destinations/${activeSpot.id}`}
-                  className="text-decoration-none text-white small d-inline-flex align-items-center gap-2"
-                >
-                  <span className="fw-semibold">{activeSpot.name}</span>
-                  <span style={{ color: 'rgba(255,255,255,0.68)' }}>· {activeRegionName} Region</span>
-                  <ArrowUpRight size={14} style={{ color: 'var(--et-accent)' }} />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((p) => !p)}
-                  aria-label={isPlaying ? 'Pause showcase' : 'Play showcase'}
-                  className="rounded-circle border d-inline-flex align-items-center justify-content-center"
-                  style={{
-                    width: 28,
-                    height: 28,
-                    backgroundColor: 'rgba(17,17,19,0.55)',
-                    borderColor: 'rgba(255,255,255,0.35)',
-                    color: '#ffffff',
-                  }}
-                >
-                  {isPlaying ? <Pause size={12} /> : <Play size={12} />}
-                </button>
-              </div>
-            )}
+              );
+            })}
           </div>
+
+          {activeSpot && (
+            <div className="d-flex align-items-center justify-content-center gap-3 mt-2">
+              <Link
+                to={`/destinations/${activeSpot.id}`}
+                className="text-decoration-none text-white small d-inline-flex align-items-center gap-2"
+              >
+                <span className="fw-semibold fs-6">{activeSpot.name}</span>
+                <span style={{ color: 'rgba(255,255,255,0.72)' }}>· {activeRegionName} Region</span>
+                <ArrowUpRight size={15} style={{ color: 'var(--et-accent)' }} />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setIsPlaying((p) => !p)}
+                aria-label={isPlaying ? 'Pause showcase' : 'Play showcase'}
+                className="rounded-circle border d-inline-flex align-items-center justify-content-center"
+                style={{
+                  width: 32,
+                  height: 32,
+                  backgroundColor: 'rgba(17,17,19,0.58)',
+                  borderColor: 'rgba(255,255,255,0.35)',
+                  color: '#ffffff',
+                }}
+              >
+                {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Featured Destinations (6-card Bento Editorial Grid) */}
-      <section className="container py-4">
+      <section className="container py-5">
         <div className="d-flex justify-content-between align-items-end mb-4">
           <div>
             <h2 className="font-display fw-bold h3 mb-1">Featured Destinations</h2>

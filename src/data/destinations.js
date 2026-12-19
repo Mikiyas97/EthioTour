@@ -98,9 +98,9 @@ export const initialDestinations = [
     "openingHoursRaw": "2:00AM – 11:00 AM Lc",
     "openingHoursDisplay": "2:00AM – 11:00 AM Lc (Ethiopian Local Time)",
     "bestSeason": "Oct - May (Dry Season)",
-    "imageUrl": "/images/simien-mountains.jpg",
+    "imageUrl": "/images/bale-mountains.jpg",
     "gallery": [
-      "/images/simien-mountains.jpg",
+      "/images/bale-mountains.jpg",
       "/images/ethiopian-coffee.jpg",
       "/images/ethiopian-lodge.jpg"
     ],
@@ -206,9 +206,9 @@ export const initialDestinations = [
     "openingHoursRaw": "2:00 AM – 10:30 AM  LC",
     "openingHoursDisplay": "2:00 AM – 10:30 AM  LC (Ethiopian Local Time)",
     "bestSeason": "Oct - May (Dry Season)",
-    "imageUrl": "/images/blue-nile-falls.jpg",
+    "imageUrl": "/images/lake-tana.jpg",
     "gallery": [
-      "/images/blue-nile-falls.jpg",
+      "/images/lake-tana.jpg",
       "/images/ethiopian-coffee.jpg",
       "/images/ethiopian-lodge.jpg"
     ],
@@ -258,9 +258,9 @@ export const initialDestinations = [
     "openingHoursRaw": "Night hikes usually start around 6:00 PM",
     "openingHoursDisplay": "Night hikes usually start around 6:00 PM",
     "bestSeason": "Nov - Feb (Cooler Desert Season)",
-    "imageUrl": "/images/danakil-depression.jpg",
+    "imageUrl": "/images/erta-ale.jpg",
     "gallery": [
-      "/images/danakil-depression.jpg",
+      "/images/erta-ale.jpg",
       "/images/ethiopian-coffee.jpg",
       "/images/ethiopian-lodge.jpg"
     ],
