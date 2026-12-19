@@ -1,12 +1,16 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:ethiotour_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:ethiotour_test;MODE=MySQL;DB_CLOSE_DELAY=-1
     username: sa
     password:
     driver-class-name: org.h2.Driver
   jpa:
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate:
+        type:
+          preferred_uuid_jdbc_type: CHAR
     show-sql: false
   flyway:
     enabled: true
@@ -22,3 +26,7 @@ app:
     secret: test-only-jwt-signing-secret-with-at-least-32-bytes
     access-token-expiration-ms: 900000
     refresh-token-expiration-ms: 604800000
+  gemini:
+    api-key: ""
+    model: gemini-flash-latest
+    base-url: https://generativelanguage.googleapis.com/v1beta

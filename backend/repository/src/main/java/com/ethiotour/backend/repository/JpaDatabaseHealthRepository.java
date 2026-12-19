@@ -24,7 +24,7 @@ public class JpaDatabaseHealthRepository implements DatabaseHealthRepository {
     public ServiceHealth checkDatabaseHealth() {
         try {
             entityManager.createNativeQuery("SELECT 1").getSingleResult();
-            return new ServiceHealth("database", SystemStatus.UP, "PostgreSQL connection healthy");
+            return new ServiceHealth("database", SystemStatus.UP, "MySQL connection healthy");
         } catch (Exception ex) {
             log.warn("Database health check failed: {}", ex.getMessage());
             return new ServiceHealth("database", SystemStatus.DOWN, "Database unreachable");
