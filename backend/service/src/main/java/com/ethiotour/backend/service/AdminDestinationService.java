@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -47,7 +48,13 @@ public class AdminDestinationService {
             String sort
     ) {
         Pageable pageable = CatalogQuerySupport.buildPageable(page, size, sort, ALLOWED_SORT_FIELDS, "code");
-        return destinationRepository.search(normalizeOptional(query), normalizeOptional(region), normalizeOptional(category), pageable);
+        return destinationRepository.search(
+                normalizeOptional(query),
+                normalizeOptional(region),
+                normalizeOptional(category),
+                false,
+                pageable
+        );
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +77,38 @@ public class AdminDestinationService {
             String imageUrl,
             boolean featured
     ) {
+        return createDestination(
+                code, slug, name, region, category,
+                category != null && !category.isBlank() ? List.of(category) : List.of(),
+                summary, description, null, null, null, null, null, null,
+                highlights, bestTimeToVisit, imageUrl, List.of(), false, featured, true
+        );
+    }
+
+    @Transactional
+    public Destination createDestination(
+            String code,
+            String slug,
+            String name,
+            String region,
+            String category,
+            List<String> categories,
+            String summary,
+            String description,
+            String culturalNote,
+            String safetyGuideline,
+            String ticketPriceRaw,
+            BigDecimal entryFeeEtb,
+            String openingHoursRaw,
+            String openingHoursDisplay,
+            List<String> highlights,
+            String bestTimeToVisit,
+            String imageUrl,
+            List<String> gallery,
+            boolean unesco,
+            boolean featured,
+            boolean published
+    ) {
         String normalizedCode = normalizeRequired(code, "Code");
         String normalizedSlug = normalizeSlug(slug);
 
@@ -87,19 +126,30 @@ public class AdminDestinationService {
         }
 
         Instant now = Instant.now();
+        String primaryCategory = normalizePrimaryCategory(category, categories);
         Destination destination = new Destination(
                 UUID.randomUUID(),
                 normalizedCode,
                 normalizedSlug,
                 normalizeRequired(name, "Name"),
                 normalizeRequired(region, "Region"),
-                normalizeRequired(category, "Category"),
+                primaryCategory,
+                normalizeStringList(categories, false),
                 normalizeRequired(summary, "Summary"),
                 normalizeRequired(description, "Description"),
+                normalizeOptional(culturalNote),
+                normalizeOptional(safetyGuideline),
+                normalizeOptional(ticketPriceRaw),
+                entryFeeEtb,
+                normalizeOptional(openingHoursRaw),
+                normalizeOptional(openingHoursDisplay),
                 normalizeHighlights(highlights),
                 normalizeOptional(bestTimeToVisit),
                 normalizeOptional(imageUrl),
+                normalizeStringList(gallery, false),
+                unesco,
                 featured,
+                published,
                 now,
                 now
         );
@@ -122,6 +172,43 @@ public class AdminDestinationService {
             boolean featured
     ) {
         Destination existing = getDestinationById(id);
+        return updateDestination(
+                id, code, slug, name, region, category,
+                existing.getCategories(), summary, description,
+                existing.getCulturalNote(), existing.getSafetyGuideline(),
+                existing.getTicketPriceRaw(), existing.getEntryFeeEtb(),
+                existing.getOpeningHoursRaw(), existing.getOpeningHoursDisplay(),
+                highlights, bestTimeToVisit, imageUrl, existing.getGallery(),
+                existing.isUnesco(), featured, existing.isPublished()
+        );
+    }
+
+    @Transactional
+    public Destination updateDestination(
+            UUID id,
+            String code,
+            String slug,
+            String name,
+            String region,
+            String category,
+            List<String> categories,
+            String summary,
+            String description,
+            String culturalNote,
+            String safetyGuideline,
+            String ticketPriceRaw,
+            BigDecimal entryFeeEtb,
+            String openingHoursRaw,
+            String openingHoursDisplay,
+            List<String> highlights,
+            String bestTimeToVisit,
+            String imageUrl,
+            List<String> gallery,
+            boolean unesco,
+            boolean featured,
+            boolean published
+    ) {
+        Destination existing = getDestinationById(id);
         String normalizedCode = normalizeRequired(code, "Code");
         String normalizedSlug = normalizeSlug(slug);
 
@@ -140,19 +227,62 @@ public class AdminDestinationService {
             );
         }
 
+        String primaryCategory = normalizePrimaryCategory(category, categories);
         Destination updated = new Destination(
                 existing.getId(),
                 normalizedCode,
                 normalizedSlug,
                 normalizeRequired(name, "Name"),
                 normalizeRequired(region, "Region"),
-                normalizeRequired(category, "Category"),
+                primaryCategory,
+                normalizeStringList(categories, false),
                 normalizeRequired(summary, "Summary"),
                 normalizeRequired(description, "Description"),
+                normalizeOptional(culturalNote),
+                normalizeOptional(safetyGuideline),
+                normalizeOptional(ticketPriceRaw),
+                entryFeeEtb,
+                normalizeOptional(openingHoursRaw),
+                normalizeOptional(openingHoursDisplay),
                 normalizeHighlights(highlights),
                 normalizeOptional(bestTimeToVisit),
                 normalizeOptional(imageUrl),
+                normalizeStringList(gallery, false),
+                unesco,
                 featured,
+                published,
+                existing.getCreatedAt(),
+                Instant.now()
+        );
+        return destinationRepository.save(updated);
+    }
+
+    @Transactional
+    public Destination updatePublishStatus(UUID id, boolean published) {
+        Destination existing = getDestinationById(id);
+        Destination updated = new Destination(
+                existing.getId(),
+                existing.getCode(),
+                existing.getSlug(),
+                existing.getName(),
+                existing.getRegion(),
+                existing.getCategory(),
+                existing.getCategories(),
+                existing.getSummary(),
+                existing.getDescription(),
+                existing.getCulturalNote(),
+                existing.getSafetyGuideline(),
+                existing.getTicketPriceRaw(),
+                existing.getEntryFeeEtb(),
+                existing.getOpeningHoursRaw(),
+                existing.getOpeningHoursDisplay(),
+                existing.getHighlights(),
+                existing.getBestTimeToVisit(),
+                existing.getImageUrl(),
+                existing.getGallery(),
+                existing.isUnesco(),
+                existing.isFeatured(),
+                published,
                 existing.getCreatedAt(),
                 Instant.now()
         );
@@ -163,6 +293,16 @@ public class AdminDestinationService {
     public void deleteDestination(UUID id) {
         getDestinationById(id);
         destinationRepository.deleteById(id);
+    }
+
+    private String normalizePrimaryCategory(String category, List<String> categories) {
+        if (category != null && !category.isBlank()) {
+            return category.trim();
+        }
+        if (categories != null && !categories.isEmpty()) {
+            return normalizeRequired(categories.getFirst(), "Category");
+        }
+        throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Category must not be blank");
     }
 
     private String normalizeSlug(String slug) {
@@ -184,16 +324,18 @@ public class AdminDestinationService {
     }
 
     private List<String> normalizeHighlights(List<String> raw) {
+        return normalizeStringList(raw, true);
+    }
+
+    private List<String> normalizeStringList(List<String> raw, boolean forbidCommas) {
         if (raw == null || raw.isEmpty()) {
             return List.of();
         }
         return raw.stream()
+                .filter(item -> item != null && !item.isBlank())
                 .map(item -> {
-                    if (item == null || item.isBlank()) {
-                        throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Highlight entries must not be blank");
-                    }
                     String trimmed = item.trim();
-                    if (trimmed.contains(",")) {
+                    if (forbidCommas && trimmed.contains(",")) {
                         throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Highlight entries must not contain commas");
                     }
                     return trimmed;

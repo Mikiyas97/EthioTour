@@ -12,7 +12,11 @@ import java.util.UUID;
  */
 public interface DestinationRepository {
 
-    Page<Destination> search(String query, String region, String category, Pageable pageable);
+    default Page<Destination> search(String query, String region, String category, Pageable pageable) {
+        return search(query, region, category, false, pageable);
+    }
+
+    Page<Destination> search(String query, String region, String category, boolean publishedOnly, Pageable pageable);
 
     Optional<Destination> findById(UUID id);
 
@@ -25,4 +29,6 @@ public interface DestinationRepository {
     Destination save(Destination destination);
 
     void deleteById(UUID id);
+
+    long countAll();
 }

@@ -1,6 +1,8 @@
 package com.ethiotour.backend.service.repository;
 
 import com.ethiotour.backend.domain.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -17,4 +19,8 @@ public interface UserRepository {
     boolean existsByEmail(String email);
 
     User save(User user);
+
+    Page<User> findAll(Pageable pageable);
+
+    long countAll();
 }

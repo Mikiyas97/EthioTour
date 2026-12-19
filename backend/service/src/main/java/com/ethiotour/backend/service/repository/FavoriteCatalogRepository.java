@@ -10,11 +10,20 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Persistence boundary for validating and batch-loading destination and experience metadata.
+ * Persistence boundary for validating and batch-loading catalog metadata across favorites and trips.
  */
 public interface FavoriteCatalogRepository {
 
     Optional<CatalogItemSummary> findSummary(ContentType contentType, UUID contentId);
 
-    Map<CatalogKey, CatalogItemSummary> findSummariesBatch(Set<UUID> destinationIds, Set<UUID> experienceIds);
+    default Map<CatalogKey, CatalogItemSummary> findSummariesBatch(Set<UUID> destinationIds, Set<UUID> experienceIds) {
+        return findSummariesBatch(destinationIds, experienceIds, Set.of(), Set.of());
+    }
+
+    Map<CatalogKey, CatalogItemSummary> findSummariesBatch(
+            Set<UUID> destinationIds,
+            Set<UUID> experienceIds,
+            Set<UUID> tourPackageIds,
+            Set<UUID> accommodationIds
+    );
 }

@@ -62,7 +62,7 @@ public class DestinationService {
         }
 
         Pageable pageable = PageRequest.of(page, size, parseSort(sort));
-        return destinationRepository.search(normalize(query), normalize(region), normalize(category), pageable);
+        return destinationRepository.search(normalize(query), normalize(region), normalize(category), true, pageable);
     }
 
     @Transactional(readOnly = true)

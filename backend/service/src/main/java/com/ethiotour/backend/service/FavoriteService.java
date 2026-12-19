@@ -17,11 +17,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Coordinates visitor favorite creation, batch-enriched listing, and ownership-enforced removal.
+ * Coordinates visitor favorite creation, toggling, batch-enriched listing, and ownership-enforced removal.
  */
 @Service
 public class FavoriteService {
@@ -47,12 +48,7 @@ public class FavoriteService {
             String metadataSnapshot,
             String notes
     ) {
-        if (contentType != ContentType.DESTINATION && contentType != ContentType.EXPERIENCE) {
-            throw new DomainException(
-                    DomainErrorCode.VALIDATION_ERROR,
-                    "Favorites only support DESTINATION or EXPERIENCE content types"
-            );
-        }
+        validateSupportedType(contentType);
         if (contentId == null) {
             throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Content ID must not be null");
         }
@@ -76,8 +72,32 @@ public class FavoriteService {
         return new FavoriteView(saved, summary);
     }
 
+    @Transactional
+    public ToggleFavoriteResult toggleFavorite(UUID visitorId, ContentType contentType, UUID contentId) {
+        validateSupportedType(contentType);
+        if (contentId == null) {
+            throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Content ID must not be null");
+        }
+
+        Optional<Favorite> existing = favoriteRepository.findByVisitorIdAndContentTypeAndContentId(
+                visitorId, contentType, contentId
+        );
+        if (existing.isPresent()) {
+            favoriteRepository.deleteById(existing.get().getId());
+            return new ToggleFavoriteResult(false, null);
+        }
+
+        FavoriteView added = addFavorite(visitorId, contentType, contentId, null, null);
+        return new ToggleFavoriteResult(true, added);
+    }
+
     @Transactional(readOnly = true)
     public Page<FavoriteView> listFavorites(UUID visitorId, int page, int size) {
+        return listFavorites(visitorId, null, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<FavoriteView> listFavorites(UUID visitorId, ContentType contentType, int page, int size) {
         if (page < 0) {
             throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Page index must be 0 or greater");
         }
@@ -87,27 +107,38 @@ public class FavoriteService {
                     "Page size must be between 1 and " + MAX_PAGE_SIZE
             );
         }
+        if (contentType != null) {
+            validateSupportedType(contentType);
+        }
 
         Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"))
         );
-        Page<Favorite> favorites = favoriteRepository.findByVisitorId(visitorId, pageable);
+        Page<Favorite> favorites = contentType != null
+                ? favoriteRepository.findByVisitorIdAndContentType(visitorId, contentType, pageable)
+                : favoriteRepository.findByVisitorId(visitorId, pageable);
 
         Set<UUID> destinationIds = new HashSet<>();
         Set<UUID> experienceIds = new HashSet<>();
+        Set<UUID> tourPackageIds = new HashSet<>();
+        Set<UUID> accommodationIds = new HashSet<>();
         for (Favorite favorite : favorites.getContent()) {
-            if (favorite.getContentType() == ContentType.DESTINATION) {
-                destinationIds.add(favorite.getContentId());
-            } else if (favorite.getContentType() == ContentType.EXPERIENCE) {
-                experienceIds.add(favorite.getContentId());
+            switch (favorite.getContentType()) {
+                case DESTINATION -> destinationIds.add(favorite.getContentId());
+                case EXPERIENCE -> experienceIds.add(favorite.getContentId());
+                case TOUR_PACKAGE -> tourPackageIds.add(favorite.getContentId());
+                case ACCOMMODATION -> accommodationIds.add(favorite.getContentId());
+                default -> { }
             }
         }
 
         Map<CatalogKey, CatalogItemSummary> summaries = favoriteCatalogRepository.findSummariesBatch(
                 destinationIds,
-                experienceIds
+                experienceIds,
+                tourPackageIds,
+                accommodationIds
         );
 
         return favorites.map(favorite -> new FavoriteView(
@@ -134,6 +165,21 @@ public class FavoriteService {
         favoriteRepository.deleteById(favoriteId);
     }
 
+    private void validateSupportedType(ContentType contentType) {
+        if (contentType != ContentType.DESTINATION
+                && contentType != ContentType.EXPERIENCE
+                && contentType != ContentType.TOUR_PACKAGE
+                && contentType != ContentType.ACCOMMODATION) {
+            throw new DomainException(
+                    DomainErrorCode.VALIDATION_ERROR,
+                    "Favorites only support DESTINATION, EXPERIENCE, TOUR_PACKAGE, or ACCOMMODATION content types"
+            );
+        }
+    }
+
     public record FavoriteView(Favorite favorite, CatalogItemSummary itemSummary) {
+    }
+
+    public record ToggleFavoriteResult(boolean favorited, FavoriteView favorite) {
     }
 }

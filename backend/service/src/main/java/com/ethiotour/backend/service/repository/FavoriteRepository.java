@@ -19,7 +19,15 @@ public interface FavoriteRepository {
 
     Optional<Favorite> findByIdAndVisitorId(UUID id, UUID visitorId);
 
+    Optional<Favorite> findByVisitorIdAndContentTypeAndContentId(
+            UUID visitorId,
+            ContentType contentType,
+            UUID contentId
+    );
+
     Page<Favorite> findByVisitorId(UUID visitorId, Pageable pageable);
+
+    Page<Favorite> findByVisitorIdAndContentType(UUID visitorId, ContentType contentType, Pageable pageable);
 
     boolean existsByVisitorIdAndContentTypeAndContentId(UUID visitorId, ContentType contentType, UUID contentId);
 

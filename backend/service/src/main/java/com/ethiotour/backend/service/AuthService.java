@@ -4,10 +4,14 @@ import com.ethiotour.backend.domain.enums.DomainErrorCode;
 import com.ethiotour.backend.domain.exception.DomainException;
 import com.ethiotour.backend.domain.model.RefreshToken;
 import com.ethiotour.backend.domain.model.User;
+import com.ethiotour.backend.domain.model.VisitorProfile;
 import com.ethiotour.backend.service.repository.UserRepository;
+import com.ethiotour.backend.service.repository.VisitorProfileRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 /**
  * Coordinates authentication registration and credential workflows.
@@ -16,17 +20,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final VisitorProfileRepository visitorProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final AccessTokenService accessTokenService;
     private final RefreshTokenService refreshTokenService;
 
     public AuthService(
             UserRepository userRepository,
+            VisitorProfileRepository visitorProfileRepository,
             PasswordEncoder passwordEncoder,
             AccessTokenService accessTokenService,
             RefreshTokenService refreshTokenService
     ) {
         this.userRepository = userRepository;
+        this.visitorProfileRepository = visitorProfileRepository;
         this.passwordEncoder = passwordEncoder;
         this.accessTokenService = accessTokenService;
         this.refreshTokenService = refreshTokenService;
@@ -34,13 +41,24 @@ public class AuthService {
 
     @Transactional
     public User registerVisitor(String fullName, String email, String rawPassword) {
+        return registerVisitor(fullName, email, rawPassword, null, null);
+    }
+
+    @Transactional
+    public User registerVisitor(String fullName, String email, String rawPassword, String phone, String country) {
         String normalizedEmail = User.normalizeEmail(email);
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new DomainException(DomainErrorCode.CONFLICT, "An account with this email already exists");
         }
         String passwordHash = passwordEncoder.encode(rawPassword);
         User newVisitor = User.registerVisitor(normalizedEmail, passwordHash, fullName);
-        return userRepository.save(newVisitor);
+        User saved = userRepository.save(newVisitor);
+
+        VisitorProfile profile = VisitorProfile.createDefault(saved);
+        String effectiveCountry = (country == null || country.isBlank()) ? "Ethiopia" : country.trim();
+        profile.updateDetails(saved.getFullName(), phone, effectiveCountry, null);
+        visitorProfileRepository.save(profile);
+        return saved;
     }
 
     @Transactional
@@ -71,7 +89,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public User getCurrentUser(java.util.UUID userId) {
+    public User getCurrentUser(UUID userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new DomainException(DomainErrorCode.UNAUTHORIZED, "Authenticated user not found"));
     }
@@ -79,6 +97,10 @@ public class AuthService {
     @Transactional
     public void logout(String rawRefreshToken) {
         refreshTokenService.revokeToken(rawRefreshToken);
+    }
+
+    public AuthSession createSessionFor(User user) {
+        return issueSession(user);
     }
 
     private AuthSession issueSession(User user) {
