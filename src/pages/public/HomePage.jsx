@@ -327,19 +327,32 @@ export default function HomePage() {
       {/* Concise Editorial Travel Guide Strip */}
       {siteContent.promoBanner?.enabled && (
         <section className="container pb-5">
-          <div className="et-card p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+          <div
+            className="p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4 rounded-4"
+            style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff', boxShadow: '0 14px 32px rgba(23, 77, 58, 0.18)' }}
+          >
             <div style={{ maxWidth: 620 }}>
-              <div className="d-flex align-items-center gap-2 small fw-semibold mb-2" style={{ color: 'var(--et-accent)' }}>
+              <div className="d-flex align-items-center gap-2 small fw-semibold mb-2" style={{ color: '#f7bc5a' }}>
                 <Compass size={16} /> Practical Planning
               </div>
-              <h3 className="font-display fw-bold h4 mb-2">{siteContent.promoBanner.title}</h3>
-              <p className="text-muted small mb-0">{siteContent.promoBanner.subtitle}</p>
+              <h3 className="font-display fw-bold h4 text-white mb-2">{siteContent.promoBanner.title}</h3>
+              <p className="small mb-0" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
+                {siteContent.promoBanner.subtitle}
+              </p>
             </div>
             <div className="d-flex flex-wrap gap-2 flex-shrink-0">
-              <Link to="/guide" className="btn btn-outline-ink px-4 py-2.5 d-inline-flex align-items-center gap-2">
+              <Link
+                to="/guide"
+                className="btn px-4 py-2.5 d-inline-flex align-items-center gap-2 fw-semibold"
+                style={{ borderRadius: 12, border: '1px solid rgba(255, 255, 255, 0.35)', color: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
+              >
                 <ShieldCheck size={16} /> Travel Guide
               </Link>
-              <Link to={siteContent.promoBanner.targetUrl || '/tours'} className="btn btn-forest px-4 py-2.5 d-inline-flex align-items-center gap-2">
+              <Link
+                to={siteContent.promoBanner.targetUrl || '/tours'}
+                className="btn px-4 py-2.5 d-inline-flex align-items-center gap-2 fw-semibold"
+                style={{ borderRadius: 12, backgroundColor: '#ffffff', color: 'var(--et-accent)' }}
+              >
                 <MapPin size={16} /> Browse Circuits
               </Link>
             </div>
