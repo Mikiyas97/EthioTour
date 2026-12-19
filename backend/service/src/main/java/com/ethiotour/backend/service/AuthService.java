@@ -4,7 +4,7 @@ import com.ethiotour.backend.domain.enums.DomainErrorCode;
 import com.ethiotour.backend.domain.exception.DomainException;
 import com.ethiotour.backend.domain.model.RefreshToken;
 import com.ethiotour.backend.domain.model.User;
-import com.ethiotour.backend.repository.UserRepository;
+import com.ethiotour.backend.service.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

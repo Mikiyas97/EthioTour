@@ -11,15 +11,15 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Enforces package-level dependency boundaries across Presentation, Business, and Domain layers.
+ * Enforces package- and module-level dependency boundaries across Domain, Service, Repository, and Controller layers.
  */
 class ArchitectureDependencyTest {
 
-    private static final Path MAIN_JAVA = Path.of("src", "main", "java", "com", "ethiotour", "backend");
+    private static final Path BACKEND_ROOT = resolveBackendRoot();
 
     @Test
     void domainHasNoFrameworkOrOuterLayerDependencies() throws IOException {
-        assertPackageDoesNotImport("domain", List.of(
+        assertPackageDoesNotImport("domain", "domain", List.of(
                 "com.ethiotour.backend.controller",
                 "com.ethiotour.backend.service",
                 "com.ethiotour.backend.repository",
@@ -30,48 +30,70 @@ class ArchitectureDependencyTest {
                 "org.springframework",
                 "jakarta.persistence",
                 "jakarta.servlet"
-        ));
+        ), List.of());
     }
 
     @Test
-    void serviceDoesNotDependOnPresentationOrServletApis() throws IOException {
-        assertPackageDoesNotImport("service", List.of(
+    void serviceDoesNotDependOnPresentationRepositoryImplsOrPersistence() throws IOException {
+        assertPackageDoesNotImport("service", "service", List.of(
                 "com.ethiotour.backend.controller",
+                "com.ethiotour.backend.repository",
                 "com.ethiotour.backend.dto",
                 "com.ethiotour.backend.security",
                 "com.ethiotour.backend.exception",
                 "org.springframework.web",
                 "jakarta.servlet",
                 "jakarta.persistence"
-        ));
+        ), List.of());
     }
 
     @Test
-    void repositoryDoesNotDependOnControllerOrService() throws IOException {
-        assertPackageDoesNotImport("repository", List.of(
+    void repositoryDoesNotDependOnControllerDtoOrServiceImplementations() throws IOException {
+        assertPackageDoesNotImport("repository", "repository", List.of(
                 "com.ethiotour.backend.controller",
                 "com.ethiotour.backend.service",
-                "com.ethiotour.backend.dto"
-        ));
+                "com.ethiotour.backend.dto",
+                "com.ethiotour.backend.security",
+                "com.ethiotour.backend.config",
+                "com.ethiotour.backend.exception"
+        ), List.of("com.ethiotour.backend.service.repository."));
     }
 
     @Test
     void controllerDoesNotDependOnRepositoryOrPersistence() throws IOException {
-        assertPackageDoesNotImport("controller", List.of(
+        assertPackageDoesNotImport("controller", "controller", List.of(
                 "com.ethiotour.backend.repository",
                 "jakarta.persistence"
-        ));
+        ), List.of());
     }
 
     @Test
     void securityDoesNotDependOnController() throws IOException {
-        assertPackageDoesNotImport("security", List.of(
+        assertPackageDoesNotImport("controller", "security", List.of(
                 "com.ethiotour.backend.controller"
-        ));
+        ), List.of());
     }
 
-    private void assertPackageDoesNotImport(String subPackage, List<String> forbiddenPrefixes) throws IOException {
-        Path packageDir = MAIN_JAVA.resolve(subPackage);
+    private static Path resolveBackendRoot() {
+        Path cwd = Path.of("").toAbsolutePath();
+        if (Files.isDirectory(cwd.resolve("domain")) && Files.isDirectory(cwd.resolve("controller"))) {
+            return cwd;
+        }
+        Path parent = cwd.getParent();
+        if (parent != null && Files.isDirectory(parent.resolve("domain"))) {
+            return parent;
+        }
+        return cwd;
+    }
+
+    private void assertPackageDoesNotImport(
+            String moduleName,
+            String subPackage,
+            List<String> forbiddenPrefixes,
+            List<String> allowedPrefixes
+    ) throws IOException {
+        Path packageDir = BACKEND_ROOT.resolve(moduleName)
+                .resolve(Path.of("src", "main", "java", "com", "ethiotour", "backend", subPackage));
         assertThat(packageDir).isDirectory();
 
         try (Stream<Path> files = Files.walk(packageDir)) {
@@ -83,6 +105,11 @@ class ArchitectureDependencyTest {
                 for (String line : lines) {
                     String trimmed = line.trim();
                     if (trimmed.startsWith("import ")) {
+                        boolean explicitlyAllowed = allowedPrefixes.stream()
+                                .anyMatch(allowed -> trimmed.startsWith("import " + allowed));
+                        if (explicitlyAllowed) {
+                            continue;
+                        }
                         for (String forbidden : forbiddenPrefixes) {
                             assertThat(trimmed)
                                     .withFailMessage("File %s violates architecture boundary by importing %s", file, forbidden)

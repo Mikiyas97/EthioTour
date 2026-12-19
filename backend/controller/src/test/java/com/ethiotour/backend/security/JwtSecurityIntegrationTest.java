@@ -2,7 +2,7 @@ package com.ethiotour.backend.security;
 
 import com.ethiotour.backend.config.JwtProperties;
 import com.ethiotour.backend.domain.model.User;
-import com.ethiotour.backend.repository.UserRepository;
+import com.ethiotour.backend.service.repository.UserRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;

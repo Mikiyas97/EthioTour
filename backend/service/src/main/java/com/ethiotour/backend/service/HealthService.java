@@ -3,7 +3,7 @@ package com.ethiotour.backend.service;
 import com.ethiotour.backend.domain.enums.SystemStatus;
 import com.ethiotour.backend.domain.valueobject.ServiceHealth;
 import com.ethiotour.backend.domain.valueobject.SystemHealth;
-import com.ethiotour.backend.repository.DatabaseHealthRepository;
+import com.ethiotour.backend.service.repository.DatabaseHealthRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

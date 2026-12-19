@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.VisitorProfileRepository;
 import com.ethiotour.backend.domain.model.VisitorProfile;
 import com.ethiotour.backend.repository.entity.VisitorProfileEntity;
 import com.ethiotour.backend.repository.jpa.VisitorProfileJpaRepository;

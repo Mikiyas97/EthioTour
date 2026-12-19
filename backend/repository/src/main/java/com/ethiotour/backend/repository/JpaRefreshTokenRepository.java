@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.RefreshTokenRepository;
 import com.ethiotour.backend.domain.model.RefreshToken;
 import com.ethiotour.backend.repository.entity.RefreshTokenEntity;
 import com.ethiotour.backend.repository.jpa.RefreshTokenJpaRepository;

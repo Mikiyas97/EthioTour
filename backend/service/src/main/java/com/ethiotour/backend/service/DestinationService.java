@@ -3,7 +3,7 @@ package com.ethiotour.backend.service;
 import com.ethiotour.backend.domain.enums.DomainErrorCode;
 import com.ethiotour.backend.domain.exception.DomainException;
 import com.ethiotour.backend.domain.model.Destination;
-import com.ethiotour.backend.repository.DestinationRepository;
+import com.ethiotour.backend.service.repository.DestinationRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

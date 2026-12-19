@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.ExperienceRepository;
 import com.ethiotour.backend.domain.model.Experience;
 import com.ethiotour.backend.repository.entity.ExperienceEntity;
 import com.ethiotour.backend.repository.jpa.ExperienceJpaRepository;

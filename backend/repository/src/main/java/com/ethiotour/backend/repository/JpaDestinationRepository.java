@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.DestinationRepository;
 import com.ethiotour.backend.domain.model.Destination;
 import com.ethiotour.backend.repository.entity.DestinationEntity;
 import com.ethiotour.backend.repository.jpa.DestinationJpaRepository;

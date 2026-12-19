@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.EventFestivalRepository;
 import com.ethiotour.backend.domain.model.EventFestival;
 import com.ethiotour.backend.repository.entity.EventFestivalEntity;
 import com.ethiotour.backend.repository.jpa.EventFestivalJpaRepository;

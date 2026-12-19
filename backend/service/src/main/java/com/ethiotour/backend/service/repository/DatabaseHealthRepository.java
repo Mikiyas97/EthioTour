@@ -1,4 +1,4 @@
-package com.ethiotour.backend.repository;
+package com.ethiotour.backend.service.repository;
 
 import com.ethiotour.backend.domain.valueobject.ServiceHealth;
 

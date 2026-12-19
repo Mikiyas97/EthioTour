@@ -1,5 +1,7 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.FavoriteRepository;
+import com.ethiotour.backend.service.repository.UserRepository;
 import com.ethiotour.backend.domain.enums.ContentType;
 import com.ethiotour.backend.domain.enums.DomainErrorCode;
 import com.ethiotour.backend.domain.exception.DomainException;

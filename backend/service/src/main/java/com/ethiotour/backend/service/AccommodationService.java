@@ -1,7 +1,7 @@
 package com.ethiotour.backend.service;
 
 import com.ethiotour.backend.domain.model.Accommodation;
-import com.ethiotour.backend.repository.AccommodationRepository;
+import com.ethiotour.backend.service.repository.AccommodationRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

@@ -6,7 +6,7 @@ import com.ethiotour.backend.domain.exception.DomainException;
 import com.ethiotour.backend.domain.model.TourPackage;
 import com.ethiotour.backend.domain.valueobject.PackagePriceEstimate;
 import com.ethiotour.backend.domain.valueobject.PackagePricingCalculator;
-import com.ethiotour.backend.repository.TourPackageRepository;
+import com.ethiotour.backend.service.repository.TourPackageRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

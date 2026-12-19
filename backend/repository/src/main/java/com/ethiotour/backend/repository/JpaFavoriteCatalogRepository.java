@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.FavoriteCatalogRepository;
 import com.ethiotour.backend.domain.enums.ContentType;
 import com.ethiotour.backend.domain.valueobject.CatalogItemSummary;
 import com.ethiotour.backend.domain.valueobject.CatalogItemSummary.CatalogKey;

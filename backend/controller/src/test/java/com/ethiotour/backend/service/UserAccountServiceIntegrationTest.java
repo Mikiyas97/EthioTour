@@ -5,7 +5,7 @@ import com.ethiotour.backend.domain.enums.DomainErrorCode;
 import com.ethiotour.backend.domain.enums.Role;
 import com.ethiotour.backend.domain.exception.DomainException;
 import com.ethiotour.backend.domain.model.User;
-import com.ethiotour.backend.repository.UserRepository;
+import com.ethiotour.backend.service.repository.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

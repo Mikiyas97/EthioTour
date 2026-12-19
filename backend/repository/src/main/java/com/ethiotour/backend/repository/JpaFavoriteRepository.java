@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.FavoriteRepository;
 import com.ethiotour.backend.domain.enums.ContentType;
 import com.ethiotour.backend.domain.model.Favorite;
 import com.ethiotour.backend.repository.entity.FavoriteEntity;

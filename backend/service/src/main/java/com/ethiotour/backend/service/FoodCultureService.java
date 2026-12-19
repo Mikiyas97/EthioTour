@@ -1,7 +1,7 @@
 package com.ethiotour.backend.service;
 
 import com.ethiotour.backend.domain.model.FoodCultureItem;
-import com.ethiotour.backend.repository.FoodCultureRepository;
+import com.ethiotour.backend.service.repository.FoodCultureRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

@@ -6,8 +6,8 @@ import com.ethiotour.backend.domain.enums.TravelStyle;
 import com.ethiotour.backend.domain.exception.DomainException;
 import com.ethiotour.backend.domain.model.User;
 import com.ethiotour.backend.domain.model.VisitorProfile;
-import com.ethiotour.backend.repository.UserRepository;
-import com.ethiotour.backend.repository.VisitorProfileRepository;
+import com.ethiotour.backend.service.repository.UserRepository;
+import com.ethiotour.backend.service.repository.VisitorProfileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

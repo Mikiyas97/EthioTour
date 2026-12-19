@@ -1,7 +1,7 @@
 package com.ethiotour.backend.service;
 
 import com.ethiotour.backend.domain.model.Experience;
-import com.ethiotour.backend.repository.ExperienceRepository;
+import com.ethiotour.backend.service.repository.ExperienceRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

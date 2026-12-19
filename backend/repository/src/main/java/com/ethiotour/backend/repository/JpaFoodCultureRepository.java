@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.FoodCultureRepository;
 import com.ethiotour.backend.domain.model.FoodCultureItem;
 import com.ethiotour.backend.repository.entity.FoodCultureEntity;
 import com.ethiotour.backend.repository.jpa.FoodCultureJpaRepository;

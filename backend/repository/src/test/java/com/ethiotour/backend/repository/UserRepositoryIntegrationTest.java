@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.UserRepository;
 import com.ethiotour.backend.domain.enums.AccountStatus;
 import com.ethiotour.backend.domain.enums.Role;
 import com.ethiotour.backend.domain.model.User;

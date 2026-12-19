@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.UserRepository;
 import com.ethiotour.backend.domain.model.User;
 import com.ethiotour.backend.repository.entity.UserEntity;
 import com.ethiotour.backend.repository.jpa.UserJpaRepository;

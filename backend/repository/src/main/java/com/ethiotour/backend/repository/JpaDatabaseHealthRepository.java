@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository;
 
+import com.ethiotour.backend.service.repository.DatabaseHealthRepository;
 import com.ethiotour.backend.domain.enums.SystemStatus;
 import com.ethiotour.backend.domain.valueobject.ServiceHealth;
 import jakarta.persistence.EntityManager;

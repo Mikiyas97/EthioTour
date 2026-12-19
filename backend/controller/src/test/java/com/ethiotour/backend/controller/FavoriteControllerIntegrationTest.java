@@ -1,7 +1,7 @@
 package com.ethiotour.backend.controller;
 
 import com.ethiotour.backend.domain.model.User;
-import com.ethiotour.backend.repository.UserRepository;
+import com.ethiotour.backend.service.repository.UserRepository;
 import com.ethiotour.backend.security.JwtTokenProvider;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
