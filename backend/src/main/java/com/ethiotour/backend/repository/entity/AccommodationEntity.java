@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.Accommodation;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -64,5 +65,23 @@ public class AccommodationEntity extends BaseCatalogEntity {
 
     public BigDecimal getNightlyRateUsd() {
         return nightlyRateUsd;
+    }
+
+    public Accommodation toDomain() {
+        return new Accommodation(
+                id,
+                slug,
+                name,
+                region,
+                category,
+                accommodationType,
+                priceTier,
+                nightlyRateUsd,
+                summary,
+                description,
+                imageUrl,
+                createdAt,
+                updatedAt
+        );
     }
 }
