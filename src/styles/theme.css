@@ -208,26 +208,128 @@ h1, h2, h3, h4, h5, h6,
   color: #ffffff;
 }
 
-/* Home Hero */
+/* Home Hero (Interactive Editorial Showcase adapted to Pure White + Coral theme) */
 .et-home-hero {
   position: relative;
   border-radius: 20px;
   overflow: hidden;
-  min-height: 460px;
+  min-height: 580px;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3.5rem 1.25rem 2.25rem;
+  background-color: #111113;
 }
-.et-home-hero img {
+.et-home-hero-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 0.6s ease;
 }
 .et-home-hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(17, 17, 19, 0.84) 0%, rgba(17, 17, 19, 0.36) 55%, rgba(17, 17, 19, 0.14) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(17, 17, 19, 0.56) 0%,
+    rgba(17, 17, 19, 0.62) 55%,
+    rgba(17, 17, 19, 0.84) 100%
+  );
+}
+.et-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+}
+.et-hero-eyebrow::before,
+.et-hero-eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background-color: var(--et-accent);
+}
+.et-hero-search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 14px;
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+.et-hero-search input {
+  border: 0;
+  background: transparent;
+  color: var(--et-ink);
+  box-shadow: none !important;
+  font-size: 0.94rem;
+}
+.et-hero-fan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 960px;
+  margin-top: 2rem;
+}
+.et-fan-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  padding: 0;
+  background: #111113;
+  cursor: pointer;
+  flex: 1 1 0;
+  max-width: 165px;
+  height: 145px;
+  opacity: 0.84;
+  transition: transform 0.3s ease, border-color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
+}
+.et-fan-card:hover {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+.et-fan-card.active {
+  flex: 1.35 1 0;
+  max-width: 220px;
+  height: 185px;
+  opacity: 1;
+  border-color: var(--et-accent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.et-fan-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 767.98px) {
+  .et-home-hero {
+    min-height: 490px;
+    padding: 2.5rem 1rem 1.75rem;
+  }
+  .et-fan-card:nth-child(1),
+  .et-fan-card:nth-child(5) {
+    display: none;
+  }
+  .et-fan-card {
+    height: 112px;
+  }
+  .et-fan-card.active {
+    height: 140px;
+  }
 }
 
 /* Destination Detail Hero (adapted from reference screenshot on pure white body) */
