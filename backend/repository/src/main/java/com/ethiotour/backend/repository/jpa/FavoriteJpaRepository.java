@@ -13,7 +13,15 @@ public interface FavoriteJpaRepository extends JpaRepository<FavoriteEntity, UUI
 
     Page<FavoriteEntity> findByVisitorId(UUID visitorId, Pageable pageable);
 
+    Page<FavoriteEntity> findByVisitorIdAndContentType(UUID visitorId, ContentType contentType, Pageable pageable);
+
     Optional<FavoriteEntity> findByIdAndVisitorId(UUID id, UUID visitorId);
+
+    Optional<FavoriteEntity> findByVisitorIdAndContentTypeAndContentId(
+            UUID visitorId,
+            ContentType contentType,
+            UUID contentId
+    );
 
     boolean existsByVisitorIdAndContentTypeAndContentId(UUID visitorId, ContentType contentType, UUID contentId);
 }

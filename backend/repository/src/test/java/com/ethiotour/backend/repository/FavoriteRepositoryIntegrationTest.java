@@ -50,10 +50,15 @@ class FavoriteRepositoryIntegrationTest {
     private EntityManager entityManager;
 
     @Test
-    void domainModelRejectsUnsupportedContentTypes() {
+    void domainModelAllowsAllCatalogTypesAndRejectsUnsupportedOrNullTypes() {
         UUID visitorId = UUID.randomUUID();
 
-        assertThatThrownBy(() -> Favorite.create(visitorId, ContentType.TOUR_PACKAGE, COFFEE_EXPERIENCE_ID, null, null))
+        assertThat(Favorite.create(visitorId, ContentType.TOUR_PACKAGE, COFFEE_EXPERIENCE_ID, null, null).getContentType())
+                .isEqualTo(ContentType.TOUR_PACKAGE);
+        assertThat(Favorite.create(visitorId, ContentType.ACCOMMODATION, COFFEE_EXPERIENCE_ID, null, null).getContentType())
+                .isEqualTo(ContentType.ACCOMMODATION);
+
+        assertThatThrownBy(() -> Favorite.create(visitorId, ContentType.EVENT_FESTIVAL, COFFEE_EXPERIENCE_ID, null, null))
                 .isInstanceOf(DomainException.class)
                 .extracting(ex -> ((DomainException) ex).getErrorCode())
                 .isEqualTo(DomainErrorCode.VALIDATION_ERROR);

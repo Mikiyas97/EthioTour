@@ -29,9 +29,13 @@ public class JpaDestinationRepository implements DestinationRepository {
     }
 
     @Override
-    public Page<Destination> search(String query, String region, String category, Pageable pageable) {
+    public Page<Destination> search(String query, String region, String category, boolean publishedOnly, Pageable pageable) {
         Specification<DestinationEntity> spec = (root, criteriaQuery, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            if (publishedOnly) {
+                predicates.add(cb.isTrue(root.get("published")));
+            }
 
             if (query != null && !query.isBlank()) {
                 String pattern = "%" + escapeLike(query.trim().toLowerCase(Locale.ROOT)) + "%";
@@ -83,6 +87,11 @@ public class JpaDestinationRepository implements DestinationRepository {
     @Override
     public void deleteById(UUID id) {
         destinationJpaRepository.deleteById(id);
+    }
+
+    @Override
+    public long countAll() {
+        return destinationJpaRepository.count();
     }
 
     private static String escapeLike(String value) {

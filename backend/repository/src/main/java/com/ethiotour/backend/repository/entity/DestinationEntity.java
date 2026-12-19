@@ -5,8 +5,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,96 +18,94 @@ public class DestinationEntity extends BaseCatalogEntity {
     private String code;
 
     @Column(columnDefinition = "TEXT")
+    private String categories;
+
+    @Column(name = "cultural_note", columnDefinition = "TEXT")
+    private String culturalNote;
+
+    @Column(name = "safety_guideline", columnDefinition = "TEXT")
+    private String safetyGuideline;
+
+    @Column(name = "ticket_price_raw", length = 100)
+    private String ticketPriceRaw;
+
+    @Column(name = "entry_fee_etb", precision = 12, scale = 2)
+    private BigDecimal entryFeeEtb;
+
+    @Column(name = "opening_hours_raw", length = 120)
+    private String openingHoursRaw;
+
+    @Column(name = "opening_hours_display", length = 200)
+    private String openingHoursDisplay;
+
+    @Column(columnDefinition = "TEXT")
     private String highlights;
 
     @Column(name = "best_time_to_visit", length = 150)
     private String bestTimeToVisit;
 
+    @Column(columnDefinition = "TEXT")
+    private String gallery;
+
+    @Column(nullable = false)
+    private boolean unesco;
+
     @Column(nullable = false)
     private boolean featured;
 
-    protected DestinationEntity() {
-    }
+    @Column(nullable = false)
+    private boolean published = true;
 
-    public void apply(
-            UUID id,
-            String code,
-            String slug,
-            String name,
-            String region,
-            String category,
-            String summary,
-            String description,
-            String highlights,
-            String bestTimeToVisit,
-            String imageUrl,
-            boolean featured,
-            Instant createdAt,
-            Instant updatedAt
-    ) {
-        this.id = id;
-        this.code = code;
-        this.slug = slug;
-        this.name = name;
-        this.region = region;
-        this.category = category;
-        this.summary = summary;
-        this.description = description;
-        this.highlights = highlights;
-        this.bestTimeToVisit = bestTimeToVisit;
-        this.imageUrl = imageUrl;
-        this.featured = featured;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+    protected DestinationEntity() {
     }
 
     public String getCode() {
         return code;
     }
 
-    public String getHighlights() {
-        return highlights;
-    }
-
-    public String getBestTimeToVisit() {
-        return bestTimeToVisit;
-    }
-
     public boolean isFeatured() {
         return featured;
     }
 
+    public boolean isPublished() {
+        return published;
+    }
+
     public static DestinationEntity fromDomain(Destination destination) {
         DestinationEntity entity = new DestinationEntity();
-        String joinedHighlights = destination.getHighlights().isEmpty()
-                ? null
-                : String.join(",", destination.getHighlights());
-        entity.apply(
-                destination.getId(),
-                destination.getCode(),
-                destination.getSlug(),
-                destination.getName(),
-                destination.getRegion(),
-                destination.getCategory(),
-                destination.getSummary(),
-                destination.getDescription(),
-                joinedHighlights,
-                destination.getBestTimeToVisit(),
-                destination.getImageUrl(),
-                destination.isFeatured(),
-                destination.getCreatedAt(),
-                destination.getUpdatedAt()
-        );
+        entity.id = destination.getId();
+        entity.code = destination.getCode();
+        entity.slug = destination.getSlug();
+        entity.name = destination.getName();
+        entity.region = destination.getRegion();
+        entity.category = destination.getCategory();
+        entity.categories = EntityCodec.joinPipe(destination.getCategories());
+        entity.summary = destination.getSummary();
+        entity.description = destination.getDescription();
+        entity.culturalNote = destination.getCulturalNote();
+        entity.safetyGuideline = destination.getSafetyGuideline();
+        entity.ticketPriceRaw = destination.getTicketPriceRaw();
+        entity.entryFeeEtb = destination.getEntryFeeEtb();
+        entity.openingHoursRaw = destination.getOpeningHoursRaw();
+        entity.openingHoursDisplay = destination.getOpeningHoursDisplay();
+        entity.highlights = EntityCodec.joinComma(destination.getHighlights());
+        entity.bestTimeToVisit = destination.getBestTimeToVisit();
+        entity.imageUrl = destination.getImageUrl();
+        entity.gallery = EntityCodec.joinPipe(destination.getGallery());
+        entity.unesco = destination.isUnesco();
+        entity.featured = destination.isFeatured();
+        entity.published = destination.isPublished();
+        entity.createdAt = destination.getCreatedAt();
+        entity.updatedAt = destination.getUpdatedAt();
         return entity;
     }
 
     public Destination toDomain() {
-        List<String> parsedHighlights = (highlights == null || highlights.isBlank())
-                ? List.of()
-                : Arrays.stream(highlights.split(","))
-                        .map(String::trim)
-                        .filter(item -> !item.isEmpty())
-                        .toList();
+        List<String> parsedCategories = EntityCodec.splitPipe(categories);
+        if (parsedCategories.isEmpty() && category != null && !category.isBlank()) {
+            parsedCategories = List.of(category);
+        }
+        List<String> parsedGallery = EntityCodec.splitPipe(gallery);
         return new Destination(
                 id,
                 code,
@@ -115,12 +113,22 @@ public class DestinationEntity extends BaseCatalogEntity {
                 name,
                 region,
                 category,
+                parsedCategories,
                 summary,
                 description,
-                parsedHighlights,
+                culturalNote,
+                safetyGuideline,
+                ticketPriceRaw,
+                entryFeeEtb,
+                openingHoursRaw,
+                openingHoursDisplay,
+                EntityCodec.splitComma(highlights),
                 bestTimeToVisit,
                 imageUrl,
+                parsedGallery,
+                unesco,
                 featured,
+                published,
                 createdAt,
                 updatedAt
         );

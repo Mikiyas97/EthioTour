@@ -12,4 +12,6 @@ public interface TourPackageJpaRepository extends JpaRepository<TourPackageEntit
     Optional<TourPackageEntity> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    long countByPublishedTrue();
 }

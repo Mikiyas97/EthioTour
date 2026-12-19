@@ -31,9 +31,11 @@ public class JpaAccommodationRepository implements AccommodationRepository {
             String region,
             String accommodationType,
             String priceTier,
+            boolean publishedOnly,
             Pageable pageable
     ) {
         Specification<AccommodationEntity> spec = CatalogSpecifications.combineAnd(
+                publishedOnly ? CatalogSpecifications.equalValue("published", true) : null,
                 CatalogSpecifications.searchText(
                         query,
                         "name",
@@ -59,5 +61,25 @@ public class JpaAccommodationRepository implements AccommodationRepository {
     @Override
     public Optional<Accommodation> findBySlug(String slug) {
         return accommodationJpaRepository.findBySlug(slug).map(AccommodationEntity::toDomain);
+    }
+
+    @Override
+    public boolean existsBySlug(String slug) {
+        return accommodationJpaRepository.existsBySlug(slug);
+    }
+
+    @Override
+    public Accommodation save(Accommodation accommodation) {
+        return accommodationJpaRepository.save(AccommodationEntity.fromDomain(accommodation)).toDomain();
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        accommodationJpaRepository.deleteById(id);
+    }
+
+    @Override
+    public long countAll() {
+        return accommodationJpaRepository.count();
     }
 }

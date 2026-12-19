@@ -26,8 +26,16 @@ public class JpaExperienceRepository implements ExperienceRepository {
     }
 
     @Override
-    public Page<Experience> findAll(String query, String category, String region, UUID destinationId, Pageable pageable) {
+    public Page<Experience> findAll(
+            String query,
+            String category,
+            String region,
+            UUID destinationId,
+            boolean publishedOnly,
+            Pageable pageable
+    ) {
         Specification<ExperienceEntity> spec = CatalogSpecifications.combineAnd(
+                publishedOnly ? CatalogSpecifications.equalValue("published", true) : null,
                 CatalogSpecifications.searchText(query, "name", "summary", "description", "region", "category"),
                 CatalogSpecifications.equalIgnoreCase("category", category),
                 CatalogSpecifications.equalIgnoreCase("region", region),
@@ -44,5 +52,20 @@ public class JpaExperienceRepository implements ExperienceRepository {
     @Override
     public Optional<Experience> findBySlug(String slug) {
         return experienceJpaRepository.findBySlug(slug).map(ExperienceEntity::toDomain);
+    }
+
+    @Override
+    public boolean existsBySlug(String slug) {
+        return experienceJpaRepository.existsBySlug(slug);
+    }
+
+    @Override
+    public Experience save(Experience experience) {
+        return experienceJpaRepository.save(ExperienceEntity.fromDomain(experience)).toDomain();
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        experienceJpaRepository.deleteById(id);
     }
 }

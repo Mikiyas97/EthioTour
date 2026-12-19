@@ -4,6 +4,8 @@ import com.ethiotour.backend.service.repository.UserRepository;
 import com.ethiotour.backend.domain.model.User;
 import com.ethiotour.backend.repository.entity.UserEntity;
 import com.ethiotour.backend.repository.jpa.UserJpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -39,5 +41,15 @@ public class JpaUserRepository implements UserRepository {
     @Override
     public User save(User user) {
         return userJpaRepository.save(UserEntity.fromDomain(user)).toDomain();
+    }
+
+    @Override
+    public Page<User> findAll(Pageable pageable) {
+        return userJpaRepository.findAll(pageable).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public long countAll() {
+        return userJpaRepository.count();
     }
 }

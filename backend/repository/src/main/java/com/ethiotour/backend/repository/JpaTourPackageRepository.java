@@ -31,9 +31,11 @@ public class JpaTourPackageRepository implements TourPackageRepository {
             Integer durationDays,
             String category,
             String region,
+            boolean publishedOnly,
             Pageable pageable
     ) {
         Specification<TourPackageEntity> spec = CatalogSpecifications.combineAnd(
+                publishedOnly ? CatalogSpecifications.equalValue("published", true) : null,
                 CatalogSpecifications.searchText(query, "name", "summary", "description", "highlights", "region", "category"),
                 CatalogSpecifications.equalValue("durationDays", durationDays),
                 CatalogSpecifications.equalIgnoreCase("category", category),
@@ -50,5 +52,25 @@ public class JpaTourPackageRepository implements TourPackageRepository {
     @Override
     public Optional<TourPackage> findBySlug(String slug) {
         return tourPackageJpaRepository.findBySlug(slug).map(TourPackageEntity::toDomain);
+    }
+
+    @Override
+    public boolean existsBySlug(String slug) {
+        return tourPackageJpaRepository.existsBySlug(slug);
+    }
+
+    @Override
+    public TourPackage save(TourPackage tourPackage) {
+        return tourPackageJpaRepository.save(TourPackageEntity.fromDomain(tourPackage)).toDomain();
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        tourPackageJpaRepository.deleteById(id);
+    }
+
+    @Override
+    public long countPublished() {
+        return tourPackageJpaRepository.countByPublishedTrue();
     }
 }

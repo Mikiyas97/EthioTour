@@ -40,8 +40,24 @@ public class JpaFavoriteRepository implements FavoriteRepository {
     }
 
     @Override
+    public Optional<Favorite> findByVisitorIdAndContentTypeAndContentId(
+            UUID visitorId,
+            ContentType contentType,
+            UUID contentId
+    ) {
+        return favoriteJpaRepository.findByVisitorIdAndContentTypeAndContentId(visitorId, contentType, contentId)
+                .map(FavoriteEntity::toDomain);
+    }
+
+    @Override
     public Page<Favorite> findByVisitorId(UUID visitorId, Pageable pageable) {
         return favoriteJpaRepository.findByVisitorId(visitorId, pageable).map(FavoriteEntity::toDomain);
+    }
+
+    @Override
+    public Page<Favorite> findByVisitorIdAndContentType(UUID visitorId, ContentType contentType, Pageable pageable) {
+        return favoriteJpaRepository.findByVisitorIdAndContentType(visitorId, contentType, pageable)
+                .map(FavoriteEntity::toDomain);
     }
 
     @Override
