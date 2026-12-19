@@ -25,9 +25,9 @@ import { DestinationCard, HotelCard, TourCard, ExperienceCard } from '../../comp
 const TABS = [
   { key: 'overview', label: 'Overview', icon: Info },
   { key: 'culture', label: 'Culture & History', icon: Landmark },
-  { key: 'safety', label: 'Safety & Practical', icon: ShieldAlert },
+  { key: 'safety', label: 'Safety & Info', icon: ShieldAlert },
   { key: 'hotels', label: 'Hotels', icon: Building2 },
-  { key: 'tours', label: 'Tours & Experiences', icon: Compass },
+  { key: 'tours', label: 'Tours & Exp.', icon: Compass },
   { key: 'photos', label: 'Photos', icon: ImageIcon },
 ];
 

@@ -50,7 +50,7 @@ export default function HomePage() {
             <h1 className="font-display fw-bold text-white display-5 mb-3">
               {siteContent.heroTitle}
             </h1>
-            <p className="text-white-50 mb-4 fs-6" style={{ maxWidth: 600 }}>
+            <p className="mb-4 fs-6" style={{ maxWidth: 600, color: 'rgba(255, 255, 255, 0.88)' }}>
               {siteContent.heroSubtitle}
             </p>
             <form onSubmit={handleHeroSearch} style={{ maxWidth: 560 }}>

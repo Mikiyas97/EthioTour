@@ -291,13 +291,13 @@ h1, h2, h3, h4, h5, h6,
 .et-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1rem;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
   border-radius: 10px;
   border: 0;
   background: transparent;
   color: var(--et-muted);
-  font-size: 0.875rem;
+  font-size: 0.84rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
