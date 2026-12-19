@@ -2,6 +2,7 @@ package com.ethiotour.backend.repository;
 
 import com.ethiotour.backend.domain.model.ItineraryDay;
 import com.ethiotour.backend.repository.entity.ItineraryDayEntity;
+import com.ethiotour.backend.repository.jpa.DestinationJpaRepository;
 import com.ethiotour.backend.repository.jpa.ItineraryDayJpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -17,9 +18,14 @@ import java.util.UUID;
 public class JpaItineraryDayRepository implements ItineraryDayRepository {
 
     private final ItineraryDayJpaRepository itineraryDayJpaRepository;
+    private final DestinationJpaRepository destinationJpaRepository;
 
-    public JpaItineraryDayRepository(ItineraryDayJpaRepository itineraryDayJpaRepository) {
+    public JpaItineraryDayRepository(
+            ItineraryDayJpaRepository itineraryDayJpaRepository,
+            DestinationJpaRepository destinationJpaRepository
+    ) {
         this.itineraryDayJpaRepository = itineraryDayJpaRepository;
+        this.destinationJpaRepository = destinationJpaRepository;
     }
 
     @Override
@@ -58,6 +64,11 @@ public class JpaItineraryDayRepository implements ItineraryDayRepository {
     @Override
     public boolean existsByItineraryIdAndDayDateAndIdNot(UUID itineraryId, LocalDate dayDate, UUID excludeId) {
         return itineraryDayJpaRepository.existsByItineraryIdAndDayDateAndIdNot(itineraryId, dayDate, excludeId);
+    }
+
+    @Override
+    public boolean destinationExists(UUID destinationId) {
+        return destinationJpaRepository.existsById(destinationId);
     }
 
     @Override

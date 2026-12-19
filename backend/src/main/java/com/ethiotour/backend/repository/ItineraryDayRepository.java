@@ -26,5 +26,7 @@ public interface ItineraryDayRepository {
 
     boolean existsByItineraryIdAndDayDateAndIdNot(UUID itineraryId, LocalDate dayDate, UUID excludeId);
 
+    boolean destinationExists(UUID destinationId);
+
     void deleteById(UUID id);
 }
