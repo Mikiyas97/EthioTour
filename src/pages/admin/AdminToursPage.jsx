@@ -1,0 +1,231 @@
+import { useState } from 'react';
+import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
+import { useAppData } from '../../context/AppDataContext';
+
+const BLANK_TOUR = {
+  id: '',
+  title: '',
+  summary: '',
+  durationDays: 3,
+  durationLabel: '3 Days / 2 Nights',
+  destinationIds: ['lalibela'],
+  pricePerPersonEtb: 18000,
+  difficulty: 'Moderate',
+  imageUrl: '/images/lalibela-churches.jpg',
+  isPublished: true,
+  inclusionsText: 'Accommodation\nLocal guide\nPark entrance fees',
+  exclusionsText: 'Domestic flights\nPersonal insurance',
+  itinerary: [{ day: 1, title: 'Arrival & Historic Sites', destinationId: 'lalibela', description: 'Guided exploration.' }],
+};
+
+export default function AdminToursPage() {
+  const { tours, destinations, saveTour, deleteTour } = useAppData();
+  const [editing, setEditing] = useState(null);
+
+  const openEdit = (t) => {
+    setEditing({
+      ...t,
+      inclusionsText: (t.inclusions || []).join('\n'),
+      exclusionsText: (t.exclusions || []).join('\n'),
+    });
+  };
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    const id = editing.id || `tour-${Date.now()}`;
+    const payload = {
+      id,
+      title: editing.title,
+      summary: editing.summary,
+      durationDays: Number(editing.durationDays),
+      durationLabel: editing.durationLabel || `${editing.durationDays} Days`,
+      destinationIds: editing.destinationIds,
+      pricePerPersonEtb: Number(editing.pricePerPersonEtb),
+      difficulty: editing.difficulty,
+      imageUrl: editing.imageUrl,
+      isFeatured: Boolean(editing.isFeatured),
+      isPublished: Boolean(editing.isPublished),
+      isSampleData: true,
+      inclusions: editing.inclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
+      exclusions: editing.exclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
+      itinerary: editing.itinerary,
+    };
+    saveTour(payload);
+    setEditing(null);
+  };
+
+  const toggleDest = (dId) => {
+    setEditing((prev) => ({
+      ...prev,
+      destinationIds: prev.destinationIds.includes(dId)
+        ? prev.destinationIds.filter((x) => x !== dId)
+        : [...prev.destinationIds, dId],
+    }));
+  };
+
+  const addDay = () => {
+    setEditing((prev) => ({
+      ...prev,
+      itinerary: [
+        ...prev.itinerary,
+        { day: prev.itinerary.length + 1, title: '', destinationId: prev.destinationIds[0] || 'lalibela', description: '' },
+      ],
+    }));
+  };
+
+  const updateDay = (idx, field, val) => {
+    setEditing((prev) => ({
+      ...prev,
+      itinerary: prev.itinerary.map((d, i) => (i === idx ? { ...d, [field]: val } : d)),
+    }));
+  };
+
+  return (
+    <div>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 className="font-display fw-bold h3 mb-1">Tour Package Management</h1>
+          <p className="text-muted small mb-0">Create and publish itineraries linked to Ethiopian destinations.</p>
+        </div>
+        <button type="button" onClick={() => setEditing({ ...BLANK_TOUR })} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+          <Plus size={16} /> Create Package
+        </button>
+      </div>
+
+      <div className="et-card p-3">
+        <div className="table-responsive">
+          <table className="table align-middle small mb-0">
+            <thead>
+              <tr className="text-muted">
+                <th>Package</th>
+                <th>Duration</th>
+                <th>Stops</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th className="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tours.map((t) => (
+                <tr key={t.id}>
+                  <td className="fw-semibold">{t.title}</td>
+                  <td>{t.durationLabel}</td>
+                  <td>{t.destinationIds.length} stops</td>
+                  <td className="fw-semibold">{t.pricePerPersonEtb.toLocaleString()} ETB</td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => saveTour({ ...t, isPublished: !t.isPublished })}
+                      className={`btn btn-sm py-0 px-2 ${t.isPublished ? 'btn-outline-success' : 'btn-outline-secondary'}`}
+                    >
+                      {t.isPublished ? <><Eye size={12} className="me-1" />Published</> : <><EyeOff size={12} className="me-1" />Hidden</>}
+                    </button>
+                  </td>
+                  <td className="text-end">
+                    <div className="d-inline-flex gap-1">
+                      <button type="button" onClick={() => openEdit(t)} className="btn btn-outline-ink btn-sm py-1 px-2"><Edit2 size={13} /></button>
+                      <button type="button" onClick={() => { if (window.confirm(`Delete ${t.title}?`)) deleteTour(t.id); }} className="btn btn-outline-danger btn-sm py-1 px-2"><Trash2 size={13} /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {editing && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
+          <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+              <div className="modal-header">
+                <h5 className="modal-title font-display fw-bold">{editing.id ? 'Edit Tour Package' : 'New Tour Package'}</h5>
+                <button type="button" className="btn-close" onClick={() => setEditing(null)} />
+              </div>
+              <div className="modal-body d-flex flex-column gap-3">
+                <div className="row g-3">
+                  <div className="col-md-8">
+                    <label className="form-label small fw-semibold">Package Title</label>
+                    <input type="text" className="form-control" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} required />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label small fw-semibold">Price / Person (ETB)</label>
+                    <input type="number" className="form-control" value={editing.pricePerPersonEtb} onChange={(e) => setEditing({ ...editing, pricePerPersonEtb: e.target.value })} required />
+                  </div>
+                </div>
+                <div className="row g-3">
+                  <div className="col-md-4">
+                    <label className="form-label small fw-semibold">Days</label>
+                    <input type="number" className="form-control" min={1} value={editing.durationDays} onChange={(e) => setEditing({ ...editing, durationDays: e.target.value })} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label small fw-semibold">Duration Label</label>
+                    <input type="text" className="form-control" value={editing.durationLabel} onChange={(e) => setEditing({ ...editing, durationLabel: e.target.value })} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label small fw-semibold">Image URL</label>
+                    <input type="text" className="form-control" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold">Summary</label>
+                  <textarea className="form-control" rows={2} value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} required />
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold">Destinations Covered (Click to toggle)</label>
+                  <div className="d-flex flex-wrap gap-1 border rounded-3 p-2" style={{ maxHeight: 130, overflowY: 'auto' }}>
+                    {destinations.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => toggleDest(d.id)}
+                        className={`btn btn-sm py-0 px-2 ${editing.destinationIds.includes(d.id) ? 'btn-coral' : 'btn-outline-ink'}`}
+                        style={{ fontSize: '0.75rem' }}
+                      >
+                        {d.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <label className="form-label small fw-semibold mb-0">Day-by-Day Itinerary</label>
+                    <button type="button" onClick={addDay} className="btn btn-outline-ink btn-sm">+ Add Day</button>
+                  </div>
+                  <div className="d-flex flex-column gap-2">
+                    {editing.itinerary.map((day, idx) => (
+                      <div key={idx} className="border rounded-3 p-2">
+                        <div className="row g-2">
+                          <div className="col-md-4">
+                            <input type="text" className="form-control form-control-sm" placeholder={`Day ${day.day} title`} value={day.title} onChange={(e) => updateDay(idx, 'title', e.target.value)} />
+                          </div>
+                          <div className="col-md-8">
+                            <input type="text" className="form-control form-control-sm" placeholder="Day description" value={day.description} onChange={(e) => updateDay(idx, 'description', e.target.value)} />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold">Inclusions (1 per line)</label>
+                    <textarea className="form-control form-control-sm" rows={3} value={editing.inclusionsText} onChange={(e) => setEditing({ ...editing, inclusionsText: e.target.value })} />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold">Exclusions (1 per line)</label>
+                    <textarea className="form-control form-control-sm" rows={3} value={editing.exclusionsText} onChange={(e) => setEditing({ ...editing, exclusionsText: e.target.value })} />
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit" className="btn btn-coral btn-sm px-4">Save Package</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
