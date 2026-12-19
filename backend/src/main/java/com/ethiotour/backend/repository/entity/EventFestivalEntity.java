@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.EventFestival;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -64,5 +65,43 @@ public class EventFestivalEntity extends BaseCatalogEntity {
 
     public String getLocation() {
         return location;
+    }
+
+    public static EventFestivalEntity fromDomain(EventFestival event) {
+        EventFestivalEntity entity = new EventFestivalEntity();
+        entity.apply(
+                event.getId(),
+                event.getSlug(),
+                event.getName(),
+                event.getRegion(),
+                event.getCategory(),
+                event.getEventMonth(),
+                event.getEventDate(),
+                event.getLocation(),
+                event.getSummary(),
+                event.getDescription(),
+                event.getImageUrl(),
+                event.getCreatedAt(),
+                event.getUpdatedAt()
+        );
+        return entity;
+    }
+
+    public EventFestival toDomain() {
+        return new EventFestival(
+                id,
+                slug,
+                name,
+                region,
+                category,
+                eventMonth,
+                eventDate,
+                location,
+                summary,
+                description,
+                imageUrl,
+                createdAt,
+                updatedAt
+        );
     }
 }

@@ -77,6 +77,30 @@ public class DestinationEntity extends BaseCatalogEntity {
         return featured;
     }
 
+    public static DestinationEntity fromDomain(Destination destination) {
+        DestinationEntity entity = new DestinationEntity();
+        String joinedHighlights = destination.getHighlights().isEmpty()
+                ? null
+                : String.join(",", destination.getHighlights());
+        entity.apply(
+                destination.getId(),
+                destination.getCode(),
+                destination.getSlug(),
+                destination.getName(),
+                destination.getRegion(),
+                destination.getCategory(),
+                destination.getSummary(),
+                destination.getDescription(),
+                joinedHighlights,
+                destination.getBestTimeToVisit(),
+                destination.getImageUrl(),
+                destination.isFeatured(),
+                destination.getCreatedAt(),
+                destination.getUpdatedAt()
+        );
+        return entity;
+    }
+
     public Destination toDomain() {
         List<String> parsedHighlights = (highlights == null || highlights.isBlank())
                 ? List.of()

@@ -64,6 +64,26 @@ public class JpaDestinationRepository implements DestinationRepository {
         return destinationJpaRepository.findBySlug(slug).map(DestinationEntity::toDomain);
     }
 
+    @Override
+    public boolean existsBySlug(String slug) {
+        return destinationJpaRepository.existsBySlug(slug);
+    }
+
+    @Override
+    public boolean existsByCodeIgnoreCase(String code) {
+        return destinationJpaRepository.existsByCodeIgnoreCase(code);
+    }
+
+    @Override
+    public Destination save(Destination destination) {
+        return destinationJpaRepository.save(DestinationEntity.fromDomain(destination)).toDomain();
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        destinationJpaRepository.deleteById(id);
+    }
+
     private static String escapeLike(String value) {
         return value
                 .replace("\\", "\\\\")

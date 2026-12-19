@@ -52,7 +52,7 @@ public class SecurityConfig {
             "/api/v1/experiences/**",
             "/api/v1/packages/**",
             "/api/v1/food-culture/**",
-            "/api/v1/accommodations/**"
+            "/api/v1/accommodations/**",
             "/api/v1/destinations/**",
             "/api/v1/events/**"
     };

@@ -17,4 +17,12 @@ public interface DestinationRepository {
     Optional<Destination> findById(UUID id);
 
     Optional<Destination> findBySlug(String slug);
+
+    boolean existsBySlug(String slug);
+
+    boolean existsByCodeIgnoreCase(String code);
+
+    Destination save(Destination destination);
+
+    void deleteById(UUID id);
 }
