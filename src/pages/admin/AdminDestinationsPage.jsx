@@ -1,0 +1,231 @@
+import { useState } from 'react';
+import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
+import { useAppData } from '../../context/AppDataContext';
+
+const ALL_CATEGORIES = [
+  'Historical & Heritage',
+  'Nature & Mountains',
+  'Wildlife & Parks',
+  'Lakes & Falls',
+  'Sacred Sites',
+  'Cities & Culture',
+];
+
+const BLANK_FORM = {
+  id: '',
+  name: '',
+  regionId: 'amhara',
+  categories: ['Historical & Heritage'],
+  shortSummary: '',
+  backgroundHistory: '',
+  culturalNote: '',
+  safetyGuideline: '',
+  ticketPriceRaw: '1000 birr',
+  entryFeeEtb: 1000,
+  openingHoursRaw: '2:00 AM – 11:00 AM LC',
+  openingHoursDisplay: '2:00 AM – 11:00 AM LC (Ethiopian Local Time)',
+  bestSeason: 'Oct - May (Dry Season)',
+  imageUrl: '/images/simien-mountains.jpg',
+  isUnesco: false,
+  isFeatured: false,
+  isPublished: true,
+};
+
+export default function AdminDestinationsPage() {
+  const { destinations, regions, saveDestination, deleteDestination } = useAppData();
+  const [query, setQuery] = useState('');
+  const [regionFilter, setRegionFilter] = useState('all');
+  const [editing, setEditing] = useState(null);
+
+  const filtered = destinations.filter((d) => {
+    if (regionFilter !== 'all' && d.regionId !== regionFilter) return false;
+    if (query.trim() && !d.name.toLowerCase().includes(query.toLowerCase())) return false;
+    return true;
+  });
+
+  const handleOpenNew = () => setEditing({ ...BLANK_FORM, isNew: true });
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    const slug = editing.id || editing.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const payload = {
+      ...editing,
+      id: slug || `dest-${Date.now()}`,
+      shortSummary: editing.shortSummary || editing.backgroundHistory.slice(0, 140),
+      gallery: editing.gallery || [editing.imageUrl, '/images/ethiopian-coffee.jpg'],
+      entryFeeEtb: editing.entryFeeEtb ? Number(editing.entryFeeEtb) : null,
+    };
+    delete payload.isNew;
+    saveDestination(payload);
+    setEditing(null);
+  };
+
+  const toggleCategory = (cat) => {
+    setEditing((prev) => ({
+      ...prev,
+      categories: prev.categories.includes(cat)
+        ? prev.categories.filter((c) => c !== cat)
+        : [...prev.categories, cat],
+    }));
+  };
+
+  return (
+    <div>
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 className="font-display fw-bold h3 mb-1">Destination Management</h1>
+          <p className="text-muted small mb-0">{destinations.length} destinations loaded from dataset &amp; custom entries.</p>
+        </div>
+        <button type="button" onClick={handleOpenNew} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+          <Plus size={16} /> Add Destination
+        </button>
+      </div>
+
+      <div className="row g-2 mb-3">
+        <div className="col-md-5">
+          <input type="text" className="form-control form-control-sm" placeholder="Search destinations..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <div className="col-md-3">
+          <select className="form-select form-select-sm" value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)}>
+            <option value="all">All Regions</option>
+            {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div className="et-card p-3">
+        <div className="table-responsive">
+          <table className="table align-middle small mb-0">
+            <thead>
+              <tr className="text-muted">
+                <th>Destination</th>
+                <th>Region</th>
+                <th>Categories</th>
+                <th>Entry Fee</th>
+                <th>Status</th>
+                <th className="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((d) => (
+                <tr key={d.id}>
+                  <td>
+                    <div className="d-flex align-items-center gap-2">
+                      <img src={d.imageUrl} alt={d.name} className="rounded-2 object-fit-cover" style={{ width: 40, height: 30 }} />
+                      <span className="fw-semibold">{d.name}</span>
+                    </div>
+                  </td>
+                  <td>{regions.find((r) => r.id === d.regionId)?.name || d.regionId}</td>
+                  <td>{d.categories.slice(0, 2).join(', ')}</td>
+                  <td>{d.ticketPriceRaw}</td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => saveDestination({ ...d, isPublished: !d.isPublished })}
+                      className={`btn btn-sm py-0 px-2 ${d.isPublished ? 'btn-outline-success' : 'btn-outline-secondary'}`}
+                    >
+                      {d.isPublished ? <><Eye size={12} className="me-1" />Published</> : <><EyeOff size={12} className="me-1" />Hidden</>}
+                    </button>
+                  </td>
+                  <td className="text-end">
+                    <div className="d-inline-flex gap-1">
+                      <button type="button" onClick={() => setEditing(d)} className="btn btn-outline-ink btn-sm py-1 px-2" aria-label="Edit">
+                        <Edit2 size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { if (window.confirm(`Delete ${d.name}?`)) deleteDestination(d.id); }}
+                        className="btn btn-outline-danger btn-sm py-1 px-2"
+                        aria-label="Delete"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {editing && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
+          <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+              <div className="modal-header">
+                <h5 className="modal-title font-display fw-bold">{editing.isNew ? 'Add Destination' : `Edit ${editing.name}`}</h5>
+                <button type="button" className="btn-close" onClick={() => setEditing(null)} />
+              </div>
+              <div className="modal-body d-flex flex-column gap-3">
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold">Name</label>
+                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold">Region</label>
+                    <select className="form-select" value={editing.regionId} onChange={(e) => setEditing({ ...editing, regionId: e.target.value })}>
+                      {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold">Categories</label>
+                  <div className="d-flex flex-wrap gap-2">
+                    {ALL_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => toggleCategory(cat)}
+                        className={`btn btn-sm ${editing.categories.includes(cat) ? 'btn-coral' : 'btn-outline-ink'}`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold">Ticket Price Label</label>
+                    <input type="text" className="form-control" value={editing.ticketPriceRaw} onChange={(e) => setEditing({ ...editing, ticketPriceRaw: e.target.value })} />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label small fw-semibold">Image URL</label>
+                    <input type="text" className="form-control" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold">Background &amp; History</label>
+                  <textarea className="form-control" rows={3} value={editing.backgroundHistory} onChange={(e) => setEditing({ ...editing, backgroundHistory: e.target.value })} required />
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold">Cultural Note</label>
+                  <textarea className="form-control" rows={2} value={editing.culturalNote} onChange={(e) => setEditing({ ...editing, culturalNote: e.target.value })} />
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold">Safety Guideline</label>
+                  <textarea className="form-control" rows={2} value={editing.safetyGuideline} onChange={(e) => setEditing({ ...editing, safetyGuideline: e.target.value })} />
+                </div>
+                <div className="d-flex gap-4">
+                  <div className="form-check">
+                    <input className="form-check-input" type="checkbox" checked={editing.isPublished} onChange={(e) => setEditing({ ...editing, isPublished: e.target.checked })} id="destPub" />
+                    <label className="form-check-label small" htmlFor="destPub">Published</label>
+                  </div>
+                  <div className="form-check">
+                    <input className="form-check-input" type="checkbox" checked={editing.isUnesco} onChange={(e) => setEditing({ ...editing, isUnesco: e.target.checked })} id="destUnesco" />
+                    <label className="form-check-label small" htmlFor="destUnesco">UNESCO Site</label>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit" className="btn btn-coral btn-sm px-4">Save Destination</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

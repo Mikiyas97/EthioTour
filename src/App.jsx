@@ -4,7 +4,8 @@ import { AuthProvider } from './context/AuthContext';
 import { AppDataProvider } from './context/AppDataContext';
 import PublicLayout from './layouts/PublicLayout';
 import AccountLayout from './layouts/AccountLayout';
-import { RequireAuth } from './components/common/RouteGuards';
+import AdminLayout from './layouts/AdminLayout';
+import { RequireAuth, RequireAdmin } from './components/common/RouteGuards';
 
 import HomePage from './pages/public/HomePage';
 import DestinationsPage from './pages/public/DestinationsPage';
@@ -24,6 +25,15 @@ import BookingsPage from './pages/account/BookingsPage';
 import FavoritesPage from './pages/account/FavoritesPage';
 import TripsPage from './pages/account/TripsPage';
 import BookingCheckoutPage from './pages/account/BookingCheckoutPage';
+
+import AdminOverviewPage from './pages/admin/AdminOverviewPage';
+import AdminDestinationsPage from './pages/admin/AdminDestinationsPage';
+import AdminToursPage from './pages/admin/AdminToursPage';
+import AdminHotelsPage from './pages/admin/AdminHotelsPage';
+import AdminExperiencesPage from './pages/admin/AdminExperiencesPage';
+import AdminBookingsPage from './pages/admin/AdminBookingsPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminContentPage from './pages/admin/AdminContentPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -67,6 +77,19 @@ export default function App() {
                 <Route path="/account/bookings" element={<BookingsPage />} />
                 <Route path="/account/favorites" element={<FavoritesPage />} />
                 <Route path="/account/trips" element={<TripsPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<RequireAdmin />}>
+              <Route element={<AdminLayout />}>
+                <Route path="/admin" element={<AdminOverviewPage />} />
+                <Route path="/admin/destinations" element={<AdminDestinationsPage />} />
+                <Route path="/admin/tours" element={<AdminToursPage />} />
+                <Route path="/admin/hotels" element={<AdminHotelsPage />} />
+                <Route path="/admin/experiences" element={<AdminExperiencesPage />} />
+                <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+                <Route path="/admin/users" element={<AdminUsersPage />} />
+                <Route path="/admin/content" element={<AdminContentPage />} />
               </Route>
             </Route>
           </Routes>
