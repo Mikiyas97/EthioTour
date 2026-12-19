@@ -71,12 +71,47 @@ h1, h2, h3, h4, h5, h6,
   color: var(--et-ink);
 }
 
-/* Navbar */
-.et-navbar {
-  background-color: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--et-border);
+/* Floating Solid White Navbar (no glassmorphism) */
+.et-navbar-wrap {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  padding: 0 16px;
+  pointer-events: none;
 }
+.et-navbar {
+  pointer-events: auto;
+  max-width: 1140px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  border: 1px solid var(--et-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(17, 17, 19, 0.06);
+}
+.et-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.1rem;
+}
+.et-mobile-drawer {
+  pointer-events: auto;
+  max-width: 1140px;
+  margin: 8px auto 0;
+  background-color: #ffffff;
+  border: 1px solid var(--et-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(17, 17, 19, 0.1);
+}
+
+/* Missing half-step spacing utilities for Bootstrap 5 */
+.px-2\.5 { padding-left: 0.65rem !important; padding-right: 0.65rem !important; }
+.py-1\.5 { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+.py-2\.5 { padding-top: 0.625rem !important; padding-bottom: 0.625rem !important; }
+.mt-0\.5 { margin-top: 0.125rem !important; }
 
 .et-nav-pill {
   padding: 0.45rem 0.95rem;

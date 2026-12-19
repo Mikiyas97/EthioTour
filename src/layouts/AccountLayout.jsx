@@ -15,7 +15,7 @@ export default function AccountLayout() {
   return (
     <div className="min-vh-100 d-flex flex-column bg-white">
       <Navbar />
-      <div className="container py-4 flex-grow-1 pb-5 pb-md-4">
+      <div className="container py-4 flex-grow-1 pb-5 pb-md-4" style={{ paddingTop: '96px' }}>
         <div className="et-tab-track mb-4" style={{ maxWidth: 560 }}>
           {accountLinks.map((link) => (
             <NavLink
