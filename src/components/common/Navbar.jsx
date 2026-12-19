@@ -23,92 +23,94 @@ export default function Navbar() {
   };
 
   return (
-    <header className="et-navbar sticky-top">
-      <div className="container py-2.5 d-flex align-items-center justify-content-between gap-3">
-        <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
-          <span
-            className="d-inline-flex align-items-center justify-content-center rounded-3"
-            style={{ width: 36, height: 36, backgroundColor: 'var(--et-accent)', color: '#ffffff' }}
-          >
-            <Compass size={20} />
-          </span>
-          <span className="font-display fw-bold fs-5" style={{ color: 'var(--et-ink)' }}>
-            Ethio<span style={{ color: 'var(--et-accent)' }}>Tour</span>
-          </span>
-        </Link>
-
-        <nav className="d-none d-lg-flex align-items-center gap-1" aria-label="Primary navigation">
-          {publicLinks.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => `et-nav-pill ${isActive ? 'active' : ''}`}
+    <header className="et-navbar-wrap">
+      <div className="et-navbar">
+        <div className="et-navbar-inner">
+          <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none flex-shrink-0">
+            <span
+              className="d-inline-flex align-items-center justify-content-center rounded-3"
+              style={{ width: 36, height: 36, backgroundColor: 'var(--et-accent)', color: '#ffffff' }}
             >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+              <Compass size={20} />
+            </span>
+            <span className="font-display fw-bold fs-5" style={{ color: 'var(--et-ink)' }}>
+              Ethio<span style={{ color: 'var(--et-accent)' }}>Tour</span>
+            </span>
+          </Link>
 
-        <div className="d-flex align-items-center gap-2">
-          {currentUser ? (
-            <>
-              <Link
-                to="/account/favorites"
-                className="et-icon-btn d-none d-sm-inline-flex"
-                title="Saved Favorites"
-                aria-label="Saved Favorites"
+          <nav className="d-none d-lg-flex align-items-center gap-1" aria-label="Primary navigation">
+            {publicLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `et-nav-pill ${isActive ? 'active' : ''}`}
               >
-                <Heart size={17} />
-              </Link>
-              <Link
-                to="/account/trips"
-                className="et-icon-btn d-none d-sm-inline-flex"
-                title="My Trips"
-                aria-label="My Trips"
-              >
-                <Map size={17} />
-              </Link>
-              <Link
-                to={currentUser.role === 'admin' ? '/admin' : '/account/profile'}
-                className="btn btn-sm btn-outline-ink d-inline-flex align-items-center gap-2 px-3 py-2"
-              >
-                <User size={15} />
-                <span className="d-none d-md-inline">{currentUser.name.split(' ')[0]}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="et-icon-btn d-none d-md-inline-flex"
-                title="Sign Out"
-                aria-label="Sign Out"
-              >
-                <LogOut size={16} />
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="btn btn-sm btn-outline-ink px-3 py-2 d-none d-sm-inline-flex">
-                Sign In
-              </Link>
-              <Link to="/signup" className="btn btn-sm btn-coral px-3 py-2">
-                Get Started
-              </Link>
-            </>
-          )}
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="et-icon-btn d-lg-none"
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          <div className="d-flex align-items-center gap-2 flex-shrink-0">
+            {currentUser ? (
+              <>
+                <Link
+                  to="/account/favorites"
+                  className="et-icon-btn d-none d-sm-inline-flex"
+                  title="Saved Favorites"
+                  aria-label="Saved Favorites"
+                >
+                  <Heart size={17} />
+                </Link>
+                <Link
+                  to="/account/trips"
+                  className="et-icon-btn d-none d-sm-inline-flex"
+                  title="My Trips"
+                  aria-label="My Trips"
+                >
+                  <Map size={17} />
+                </Link>
+                <Link
+                  to={currentUser.role === 'admin' ? '/admin' : '/account/profile'}
+                  className="btn btn-sm btn-outline-ink d-inline-flex align-items-center gap-2 px-3 py-2"
+                >
+                  <User size={15} />
+                  <span className="d-none d-md-inline">{currentUser.name.split(' ')[0]}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="et-icon-btn d-none d-md-inline-flex"
+                  title="Sign Out"
+                  aria-label="Sign Out"
+                >
+                  <LogOut size={16} />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-sm btn-outline-ink px-3 py-2 d-none d-sm-inline-flex">
+                  Sign In
+                </Link>
+                <Link to="/signup" className="btn btn-sm btn-coral px-3 py-2">
+                  Get Started
+                </Link>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="et-icon-btn d-lg-none"
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="d-lg-none border-top bg-white px-3 py-3">
+        <div className="d-lg-none et-mobile-drawer p-3">
           <div className="d-flex flex-column gap-1">
             {publicLinks.map((item) => (
               <NavLink
