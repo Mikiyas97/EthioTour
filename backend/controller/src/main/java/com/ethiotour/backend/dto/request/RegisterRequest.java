@@ -24,6 +24,12 @@ public record RegisterRequest(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
                 message = "Password must contain at least one uppercase letter, one lowercase letter, and one digit"
         )
-        String password
+        String password,
+
+        @Size(max = 40, message = "Phone must not exceed 40 characters")
+        String phone,
+
+        @Size(max = 100, message = "Country must not exceed 100 characters")
+        String country
 ) {
 }

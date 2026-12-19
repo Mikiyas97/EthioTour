@@ -40,7 +40,13 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "Register a new visitor account", description = "Creates an active VISITOR account. Any client-supplied role is ignored.")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> register(@Valid @RequestBody RegisterRequest request) {
-        User created = authService.registerVisitor(request.fullName(), request.email(), request.password());
+        User created = authService.registerVisitor(
+                request.fullName(),
+                request.email(),
+                request.password(),
+                request.phone(),
+                request.country()
+        );
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Visitor registered successfully", UserSummaryResponse.fromDomain(created)));
     }

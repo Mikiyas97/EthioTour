@@ -77,7 +77,7 @@ class FavoriteControllerIntegrationTest {
         mockMvc.perform(post("/api/v1/favorites")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"contentType\":\"TOUR_PACKAGE\",\"contentId\":\"" + LALIBELA_DESTINATION_ID + "\"}"))
+                        .content("{\"contentType\":\"EVENT_FESTIVAL\",\"contentId\":\"" + LALIBELA_DESTINATION_ID + "\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
 

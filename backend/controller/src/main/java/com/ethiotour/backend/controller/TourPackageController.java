@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Public endpoints for browsing tour packages and calculating deterministic trip estimates.
  */
 @RestController
-@RequestMapping("/api/v1/packages")
+@RequestMapping({"/api/v1/packages", "/api/v1/tours"})
 @Tag(name = "Tour Packages", description = "Public tour package discovery, details, and price estimation")
 public class TourPackageController {
 

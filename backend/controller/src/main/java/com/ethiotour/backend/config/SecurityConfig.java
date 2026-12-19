@@ -28,12 +28,12 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 /**
- * Baseline stateless security configuration prepared for future authentication integration.
+ * Stateless security configuration for public discovery, authenticated visitor workflows, and admin endpoints.
  */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, GeminiProperties.class})
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
@@ -42,6 +42,7 @@ public class SecurityConfig {
             "/api/v1/auth/login",
             "/api/v1/auth/refresh",
             "/api/v1/auth/logout",
+            "/api/v1/travel-guide/ask",
             "/actuator/health",
             "/swagger-ui.html",
             "/swagger-ui/**",
@@ -49,12 +50,16 @@ public class SecurityConfig {
     };
 
     private static final String[] PUBLIC_GET_ENDPOINTS = {
+            "/api/v1/regions/**",
             "/api/v1/experiences/**",
             "/api/v1/packages/**",
+            "/api/v1/tours/**",
             "/api/v1/food-culture/**",
             "/api/v1/accommodations/**",
             "/api/v1/destinations/**",
-            "/api/v1/events/**"
+            "/api/v1/events/**",
+            "/api/v1/site-content/**",
+            "/api/v1/travel-guide/**"
     };
 
     @Bean

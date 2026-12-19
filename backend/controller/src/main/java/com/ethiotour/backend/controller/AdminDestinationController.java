@@ -2,6 +2,7 @@ package com.ethiotour.backend.controller;
 
 import com.ethiotour.backend.domain.model.Destination;
 import com.ethiotour.backend.dto.request.CreateDestinationRequest;
+import com.ethiotour.backend.dto.request.PublishStatusRequest;
 import com.ethiotour.backend.dto.request.UpdateDestinationRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
 import com.ethiotour.backend.dto.response.DestinationDetailDto;
@@ -19,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -56,12 +58,22 @@ public class AdminDestinationController {
                 request.name(),
                 request.region(),
                 request.category(),
+                request.categories(),
                 request.summary(),
                 request.description(),
+                request.culturalNote(),
+                request.safetyGuideline(),
+                request.ticketPriceRaw(),
+                request.entryFeeEtb(),
+                request.openingHoursRaw(),
+                request.openingHoursDisplay(),
                 request.highlights(),
                 request.bestTimeToVisit(),
                 request.imageUrl(),
-                Boolean.TRUE.equals(request.featured())
+                request.gallery(),
+                Boolean.TRUE.equals(request.unesco()),
+                Boolean.TRUE.equals(request.featured()),
+                request.published() == null || request.published()
         );
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Destination created", DestinationDetailDto.fromDomain(created)));
@@ -111,14 +123,34 @@ public class AdminDestinationController {
                 request.name(),
                 request.region(),
                 request.category(),
+                request.categories(),
                 request.summary(),
                 request.description(),
+                request.culturalNote(),
+                request.safetyGuideline(),
+                request.ticketPriceRaw(),
+                request.entryFeeEtb(),
+                request.openingHoursRaw(),
+                request.openingHoursDisplay(),
                 request.highlights(),
                 request.bestTimeToVisit(),
                 request.imageUrl(),
-                Boolean.TRUE.equals(request.featured())
+                request.gallery(),
+                Boolean.TRUE.equals(request.unesco()),
+                Boolean.TRUE.equals(request.featured()),
+                request.published() == null || request.published()
         );
         return ResponseEntity.ok(ApiResponse.ok("Destination updated", DestinationDetailDto.fromDomain(updated)));
+    }
+
+    @PatchMapping("/{id}/publish")
+    @Operation(summary = "Toggle destination publish status", description = "Publishes or hides a destination from public endpoints. Requires ROLE_ADMIN.")
+    public ResponseEntity<ApiResponse<DestinationDetailDto>> updatePublishStatus(
+            @PathVariable UUID id,
+            @RequestBody PublishStatusRequest request
+    ) {
+        Destination updated = adminDestinationService.updatePublishStatus(id, request.published());
+        return ResponseEntity.ok(ApiResponse.ok("Destination visibility updated", DestinationDetailDto.fromDomain(updated)));
     }
 
     @DeleteMapping("/{id}")

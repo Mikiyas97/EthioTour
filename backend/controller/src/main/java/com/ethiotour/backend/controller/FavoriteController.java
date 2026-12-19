@@ -1,5 +1,6 @@
 package com.ethiotour.backend.controller;
 
+import com.ethiotour.backend.domain.enums.ContentType;
 import com.ethiotour.backend.dto.request.CreateFavoriteRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
 import com.ethiotour.backend.dto.response.FavoriteResponse;
@@ -7,6 +8,7 @@ import com.ethiotour.backend.dto.response.PagedResponse;
 import com.ethiotour.backend.security.AuthenticatedUser;
 import com.ethiotour.backend.service.FavoriteService;
 import com.ethiotour.backend.service.FavoriteService.FavoriteView;
+import com.ethiotour.backend.service.FavoriteService.ToggleFavoriteResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -28,11 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * Authenticated visitor endpoints for managing saved favorite destinations and experiences.
+ * Authenticated visitor endpoints for managing saved favorite destinations, experiences, tours, and accommodations.
  */
 @RestController
 @RequestMapping("/api/v1/favorites")
-@Tag(name = "Favorites", description = "Save, list, and remove authenticated visitor favorites")
+@Tag(name = "Favorites", description = "Save, toggle, list, and remove authenticated visitor favorites")
 @SecurityRequirement(name = "bearerAuth")
 public class FavoriteController {
 
@@ -45,7 +47,7 @@ public class FavoriteController {
     @PostMapping
     @Operation(
             summary = "Add item to favorites",
-            description = "Saves a destination or experience to the authenticated visitor's favorites."
+            description = "Saves a destination, experience, tour package, or accommodation to the authenticated visitor's favorites."
     )
     public ResponseEntity<ApiResponse<FavoriteResponse>> addFavorite(
             @AuthenticationPrincipal AuthenticatedUser principal,
@@ -62,6 +64,27 @@ public class FavoriteController {
                 .body(ApiResponse.ok("Favorite added", FavoriteResponse.fromView(created)));
     }
 
+    @PostMapping("/toggle")
+    @Operation(
+            summary = "Toggle item in favorites",
+            description = "Adds the item if absent or removes it if already saved."
+    )
+    public ResponseEntity<ApiResponse<ToggleFavoriteResponse>> toggleFavorite(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody CreateFavoriteRequest request
+    ) {
+        ToggleFavoriteResult result = favoriteService.toggleFavorite(
+                principal.getId(),
+                request.contentType(),
+                request.contentId()
+        );
+        FavoriteResponse favDto = result.favorite() != null ? FavoriteResponse.fromView(result.favorite()) : null;
+        return ResponseEntity.ok(ApiResponse.ok(
+                result.favorited() ? "Favorite added" : "Favorite removed",
+                new ToggleFavoriteResponse(result.favorited(), favDto)
+        ));
+    }
+
     @GetMapping
     @Operation(
             summary = "List visitor favorites",
@@ -69,12 +92,14 @@ public class FavoriteController {
     )
     public ResponseEntity<ApiResponse<PagedResponse<FavoriteResponse>>> listFavorites(
             @AuthenticationPrincipal AuthenticatedUser principal,
+            @Parameter(description = "Optional filter by content type")
+            @RequestParam(required = false) ContentType contentType,
             @Parameter(description = "Zero-based page index")
             @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Page size (1-100)")
             @RequestParam(defaultValue = "20") int size
     ) {
-        Page<FavoriteView> favorites = favoriteService.listFavorites(principal.getId(), page, size);
+        Page<FavoriteView> favorites = favoriteService.listFavorites(principal.getId(), contentType, page, size);
         return ResponseEntity.ok(ApiResponse.ok(PagedResponse.from(favorites, FavoriteResponse::fromView)));
     }
 
@@ -89,5 +114,8 @@ public class FavoriteController {
     ) {
         favoriteService.removeFavorite(principal.getId(), id);
         return ResponseEntity.ok(ApiResponse.ok("Favorite removed", null));
+    }
+
+    public record ToggleFavoriteResponse(boolean favorited, FavoriteResponse favorite) {
     }
 }

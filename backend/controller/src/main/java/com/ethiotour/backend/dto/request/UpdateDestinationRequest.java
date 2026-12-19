@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -46,6 +47,16 @@ public record UpdateDestinationRequest(
         @Size(max = 500, message = "Image URL must not exceed 500 characters")
         String imageUrl,
 
-        Boolean featured
+        Boolean featured,
+        List<String> categories,
+        String culturalNote,
+        String safetyGuideline,
+        String ticketPriceRaw,
+        BigDecimal entryFeeEtb,
+        String openingHoursRaw,
+        String openingHoursDisplay,
+        List<String> gallery,
+        Boolean unesco,
+        Boolean published
 ) {
 }
