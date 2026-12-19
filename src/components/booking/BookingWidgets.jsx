@@ -13,7 +13,6 @@ export function TourBookingWidget({ tour }) {
   const [travelDate, setTravelDate] = useState('2027-02-15');
   const [travelers, setTravelers] = useState(2);
   const [contactName, setContactName] = useState(currentUser?.name || '');
-  const [contactEmail, setContactEmail] = useState(currentUser?.email || '');
   const [contactPhone, setContactPhone] = useState(currentUser?.phone || '');
   const [notes, setNotes] = useState('');
   const [step, setStep] = useState('form'); // form | review | confirmed
@@ -39,7 +38,7 @@ export function TourBookingWidget({ tour }) {
       totalPriceEtb: total,
       contactInfo: {
         name: contactName || currentUser.name,
-        email: contactEmail || currentUser.email,
+        email: currentUser.email,
         phone: contactPhone || currentUser.phone || 'Not provided',
       },
       tourDetails: { travelDate, travelers, notes },
@@ -175,7 +174,6 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
   const [checkOut, setCheckOut] = useState('2027-02-13');
   const [guests, setGuests] = useState(2);
   const [guestName, setGuestName] = useState(currentUser?.name || '');
-  const [guestPhone, setGuestPhone] = useState(currentUser?.phone || '');
   const [step, setStep] = useState('form');
   const [createdBooking, setCreatedBooking] = useState(null);
 
@@ -206,7 +204,7 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
       contactInfo: {
         name: guestName || currentUser.name,
         email: currentUser.email,
-        phone: guestPhone || currentUser.phone || 'Not provided',
+        phone: currentUser.phone || 'Not provided',
       },
       hotelDetails: {
         checkIn,

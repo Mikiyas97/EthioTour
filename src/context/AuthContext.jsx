@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { initialUsers, initialFavorites, initialTrips } from '../data/demoSeed';
 import { readStorage, writeStorage } from '../services/storage';
 
@@ -66,9 +66,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Favorites scoped to active user
-  const userFavorites = currentUserId
-    ? favoritesByUser[currentUserId] || { destinations: [], experiences: [], tours: [], hotels: [] }
-    : { destinations: [], experiences: [], tours: [], hotels: [] };
+  const userFavorites = useMemo(() => {
+    if (!currentUserId) return { destinations: [], experiences: [], tours: [], hotels: [] };
+    return favoritesByUser[currentUserId] || { destinations: [], experiences: [], tours: [], hotels: [] };
+  }, [currentUserId, favoritesByUser]);
 
   const isFavorite = useCallback((kind, itemId) => {
     return (userFavorites[kind] || []).includes(itemId);
