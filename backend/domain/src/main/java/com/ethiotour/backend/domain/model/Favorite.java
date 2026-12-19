@@ -33,10 +33,13 @@ public class Favorite {
         if (visitorId == null) {
             throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Visitor ID must not be null");
         }
-        if (contentType != ContentType.DESTINATION && contentType != ContentType.EXPERIENCE) {
+        if (contentType != ContentType.DESTINATION
+                && contentType != ContentType.EXPERIENCE
+                && contentType != ContentType.TOUR_PACKAGE
+                && contentType != ContentType.ACCOMMODATION) {
             throw new DomainException(
                     DomainErrorCode.VALIDATION_ERROR,
-                    "Favorites only support DESTINATION or EXPERIENCE content types"
+                    "Favorites only support DESTINATION, EXPERIENCE, TOUR_PACKAGE, or ACCOMMODATION content types"
             );
         }
         if (contentId == null) {
