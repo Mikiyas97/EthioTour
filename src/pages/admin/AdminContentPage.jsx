@@ -58,13 +58,13 @@ export default function AdminContentPage() {
         </div>
 
         <div className="et-card p-4">
-          <h5 className="font-display fw-bold h6 mb-2">Featured Destinations (Max 4)</h5>
+          <h5 className="font-display fw-bold h6 mb-2">Featured Destinations (Max 6)</h5>
           <div className="d-flex flex-wrap gap-2">
             {destinations.filter((d) => d.isPublished).map((d) => (
               <button
                 key={d.id}
                 type="button"
-                onClick={() => toggleId('featuredDestinationIds', d.id, 4)}
+                onClick={() => toggleId('featuredDestinationIds', d.id, 6)}
                 className={`btn btn-sm ${form.featuredDestinationIds.includes(d.id) ? 'btn-coral' : 'btn-outline-ink'}`}
               >
                 {d.name}

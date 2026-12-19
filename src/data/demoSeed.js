@@ -471,7 +471,7 @@ export const initialSiteContent = {
   heroTitle: 'Discover Ethiopia, From Ancient Stone to Living Highlands',
   heroSubtitle: 'Explore 50 historic destinations, local cultural experiences, curated tour circuits, and highland lodges across Ethiopia.',
   heroImageUrl: '/images/simien-mountains.jpg',
-  featuredDestinationIds: ['lalibela', 'simienmountains', 'danakildepression', 'gondar'],
+  featuredDestinationIds: ['lalibela', 'simienmountains', 'hararjugol', 'aksum', 'balemountains', 'danakildepression'],
   featuredExperienceIds: ['exp-coffee-ceremony', 'exp-timket-gondar', 'exp-harar-old-town'],
   featuredTourIds: ['tour-northern-circuit', 'tour-danakil-expedition', 'tour-bale-sofomar'],
   featuredHotelIds: ['simien-lodge', 'bale-mountain-lodge', 'gheralta-lodge', 'kuriftu-resort-bishoftu'],

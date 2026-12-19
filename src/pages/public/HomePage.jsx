@@ -1,13 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MapPin, Compass, ShieldCheck, Search, Pause, Play } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Compass, ShieldCheck, Search, Pause, Play, Heart } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { DestinationCard, ExperienceCard, TourCard, HotelCard } from '../../components/cards/EntityCards';
+import { useAuth } from '../../context/AuthContext';
+import { ExperienceCard, TourCard, HotelCard } from '../../components/cards/EntityCards';
 
 const HERO_SPOTLIGHT_IDS = ['lalibela', 'bluenile', 'gondar', 'simienmountains', 'laketana'];
 
 export default function HomePage() {
   const { destinations, experiences, tours, hotels, regions, siteContent } = useAppData();
+  const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [search, setSearch] = useState('');
   const [activeIdx, setActiveIdx] = useState(2);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -47,7 +49,24 @@ export default function HomePage() {
   const featuredDests = siteContent.featuredDestinationIds
     .map((id) => publishedDests.find((d) => d.id === id))
     .filter(Boolean);
-  const displayedDests = (featuredDests.length ? featuredDests : publishedDests).slice(0, 4);
+  const displayedDests = useMemo(() => {
+    const combined = [...featuredDests];
+    for (const d of publishedDests) {
+      if (combined.length >= 6) break;
+      if (!combined.some((x) => x.id === d.id)) combined.push(d);
+    }
+    return combined.slice(0, 6);
+  }, [featuredDests, publishedDests]);
+
+  const handleToggleDestFavorite = (e, destId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!currentUser) {
+      navigate('/login');
+      return;
+    }
+    toggleFavorite('destinations', destId);
+  };
 
   const featuredExps = siteContent.featuredExperienceIds
     .map((id) => experiences.find((e) => e.id === id && e.isPublished))
@@ -153,7 +172,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Destinations */}
+      {/* Featured Destinations (6-card Bento Editorial Grid) */}
       <section className="container py-4">
         <div className="d-flex justify-content-between align-items-end mb-4">
           <div>
@@ -164,12 +183,46 @@ export default function HomePage() {
             All 50 places <ArrowRight size={15} />
           </Link>
         </div>
-        <div className="row g-4">
-          {displayedDests.map((dest) => (
-            <div key={dest.id} className="col-12 col-sm-6 col-lg-3">
-              <DestinationCard destination={dest} />
-            </div>
-          ))}
+        <div className="et-bento-grid">
+          {displayedDests.map((dest, idx) => {
+            const regionName = regions.find((r) => r.id === dest.regionId)?.name || dest.regionId;
+            const saved = isFavorite('destinations', dest.id);
+            const isWide = idx === 0 || idx === 5;
+            return (
+              <Link
+                key={dest.id}
+                to={`/destinations/${dest.id}`}
+                className={`et-bento-tile ${isWide ? 'span-2' : ''}`}
+              >
+                <img src={dest.imageUrl} alt={dest.name} loading="lazy" />
+                <div className="et-bento-scrim" />
+                <button
+                  type="button"
+                  onClick={(e) => handleToggleDestFavorite(e, dest.id)}
+                  aria-label={`Save ${dest.name}`}
+                  className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
+                  style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
+                >
+                  <Heart size={16} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+                </button>
+                <div className="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white">
+                  <div
+                    className="text-uppercase fw-semibold mb-1"
+                    style={{ fontSize: '0.72rem', letterSpacing: '0.1em', color: '#f7bc5a' }}
+                  >
+                    {regionName}
+                  </div>
+                  <h3 className="font-display fw-bold h4 text-white mb-1">{dest.name}</h3>
+                  <span
+                    className="text-uppercase fw-semibold d-inline-flex align-items-center gap-1"
+                    style={{ fontSize: '0.72rem', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.88)' }}
+                  >
+                    Explore <ArrowRight size={13} />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
