@@ -1,10 +1,13 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.Destination;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -72,5 +75,54 @@ public class DestinationEntity extends BaseCatalogEntity {
 
     public boolean isFeatured() {
         return featured;
+    }
+
+    public static DestinationEntity fromDomain(Destination destination) {
+        DestinationEntity entity = new DestinationEntity();
+        String joinedHighlights = destination.getHighlights().isEmpty()
+                ? null
+                : String.join(",", destination.getHighlights());
+        entity.apply(
+                destination.getId(),
+                destination.getCode(),
+                destination.getSlug(),
+                destination.getName(),
+                destination.getRegion(),
+                destination.getCategory(),
+                destination.getSummary(),
+                destination.getDescription(),
+                joinedHighlights,
+                destination.getBestTimeToVisit(),
+                destination.getImageUrl(),
+                destination.isFeatured(),
+                destination.getCreatedAt(),
+                destination.getUpdatedAt()
+        );
+        return entity;
+    }
+
+    public Destination toDomain() {
+        List<String> parsedHighlights = (highlights == null || highlights.isBlank())
+                ? List.of()
+                : Arrays.stream(highlights.split(","))
+                        .map(String::trim)
+                        .filter(item -> !item.isEmpty())
+                        .toList();
+        return new Destination(
+                id,
+                code,
+                slug,
+                name,
+                region,
+                category,
+                summary,
+                description,
+                parsedHighlights,
+                bestTimeToVisit,
+                imageUrl,
+                featured,
+                createdAt,
+                updatedAt
+        );
     }
 }

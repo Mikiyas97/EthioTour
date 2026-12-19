@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.FoodCultureItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -45,5 +46,21 @@ public class FoodCultureEntity extends BaseCatalogEntity {
 
     public String getItemType() {
         return itemType;
+    }
+
+    public FoodCultureItem toDomain() {
+        return new FoodCultureItem(
+                id,
+                slug,
+                name,
+                region,
+                category,
+                itemType,
+                summary,
+                description,
+                imageUrl,
+                createdAt,
+                updatedAt
+        );
     }
 }
