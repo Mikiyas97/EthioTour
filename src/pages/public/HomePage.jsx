@@ -1,16 +1,49 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, MapPin, Compass, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Compass, ShieldCheck, Search, Pause, Play } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { SearchActionBar } from '../../components/common/CommonUI';
 import { DestinationCard, ExperienceCard, TourCard, HotelCard } from '../../components/cards/EntityCards';
+
+const HERO_SPOTLIGHT_IDS = ['lalibela', 'bluenile', 'gondar', 'simienmountains', 'laketana'];
 
 export default function HomePage() {
   const { destinations, experiences, tours, hotels, regions, siteContent } = useAppData();
   const [search, setSearch] = useState('');
+  const [activeIdx, setActiveIdx] = useState(2);
+  const [isPlaying, setIsPlaying] = useState(true);
   const navigate = useNavigate();
 
-  const publishedDests = destinations.filter((d) => d.isPublished);
+  const publishedDests = useMemo(() => destinations.filter((d) => d.isPublished), [destinations]);
+
+  const spotlightDests = useMemo(() => {
+    const picked = HERO_SPOTLIGHT_IDS
+      .map((id) => publishedDests.find((d) => d.id === id))
+      .filter(Boolean);
+    return picked.length === 5 ? picked : publishedDests.slice(0, 5);
+  }, [publishedDests]);
+
+  useEffect(() => {
+    if (!isPlaying || spotlightDests.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % spotlightDests.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isPlaying, spotlightDests.length]);
+
+  const activeSpot = spotlightDests[activeIdx] || spotlightDests[0];
+  const activeRegionName = regions.find((r) => r.id === activeSpot?.regionId)?.name || 'Ethiopia';
+
+  // Arrange fan order so the active card sits centered at slot 2
+  const orderedFan = useMemo(() => {
+    if (spotlightDests.length < 5) return spotlightDests.map((d, i) => ({ dest: d, origIdx: i, isCenter: i === activeIdx }));
+    const slots = [];
+    for (let offset = -2; offset <= 2; offset += 1) {
+      const idx = (activeIdx + offset + spotlightDests.length) % spotlightDests.length;
+      slots.push({ dest: spotlightDests[idx], origIdx: idx, isCenter: offset === 0 });
+    }
+    return slots;
+  }, [spotlightDests, activeIdx]);
+
   const featuredDests = siteContent.featuredDestinationIds
     .map((id) => publishedDests.find((d) => d.id === id))
     .filter(Boolean);
@@ -38,33 +71,84 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
-      {/* Editorial Hero */}
-      <section className="container pt-4 pb-5">
+      {/* Editorial Hero with Centered Search & 5-Card Staggered Showcase */}
+      <section className="container pt-3 pb-5">
         <div className="et-home-hero">
-          <img src={siteContent.heroImageUrl} alt="Simien Mountains, Ethiopia" />
+          <img
+            src={activeSpot?.imageUrl || siteContent.heroImageUrl}
+            alt={activeSpot?.name || 'Ethiopia'}
+            className="et-home-hero-bg"
+          />
           <div className="et-home-hero-scrim" />
-          <div className="position-relative z-1 p-4 p-md-5 w-100" style={{ maxWidth: 780 }}>
-            <span className="badge rounded-pill px-3 py-2 mb-3 fw-semibold" style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff' }}>
-              50 Destinations Across {regions.length} Regions
-            </span>
-            <h1 className="font-display fw-bold text-white display-5 mb-3">
-              {siteContent.heroTitle}
+
+          <div className="position-relative z-1 w-100 d-flex flex-column align-items-center">
+            <span className="et-hero-eyebrow mb-2">Land of Origins</span>
+
+            <h1 className="font-display fw-bold text-white display-4 mb-3" style={{ maxWidth: 740 }}>
+              Discover Ethiopia.
             </h1>
-            <p className="mb-4 fs-6" style={{ maxWidth: 600, color: 'rgba(255, 255, 255, 0.88)' }}>
+
+            <p className="small mb-4 d-none d-md-block" style={{ maxWidth: 560, color: 'rgba(255,255,255,0.85)' }}>
               {siteContent.heroSubtitle}
             </p>
-            <form onSubmit={handleHeroSearch} style={{ maxWidth: 560 }}>
-              <SearchActionBar
+
+            <form onSubmit={handleHeroSearch} className="et-hero-search">
+              <Search size={18} className="text-muted flex-shrink-0 me-2" />
+              <input
+                type="text"
+                className="form-control px-1 py-1"
+                placeholder="Search destinations or regions..."
                 value={search}
-                onChange={setSearch}
-                placeholder="Search Lalibela, Simien, Danakil, Harar..."
-                rightAction={
-                  <button type="submit" className="btn btn-coral btn-sm px-3 py-2">
-                    Explore
-                  </button>
-                }
+                onChange={(e) => setSearch(e.target.value)}
               />
+              <button type="submit" className="btn btn-coral btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 flex-shrink-0">
+                Search <ArrowRight size={14} />
+              </button>
             </form>
+
+            {/* 5-Card Staggered Showcase */}
+            <div className="et-hero-fan" role="list" aria-label="Featured Ethiopian destinations">
+              {orderedFan.map(({ dest, origIdx, isCenter }) => (
+                <button
+                  key={dest.id}
+                  type="button"
+                  onClick={() => (isCenter ? navigate(`/destinations/${dest.id}`) : setActiveIdx(origIdx))}
+                  className={`et-fan-card ${isCenter ? 'active' : ''}`}
+                  title={isCenter ? `Open ${dest.name}` : `Preview ${dest.name}`}
+                >
+                  <img src={dest.imageUrl} alt={dest.name} />
+                </button>
+              ))}
+            </div>
+
+            {/* Bottom Caption + Slideshow Toggle */}
+            {activeSpot && (
+              <div className="d-flex align-items-center justify-content-center gap-3 mt-3 pt-1">
+                <Link
+                  to={`/destinations/${activeSpot.id}`}
+                  className="text-decoration-none text-white small d-inline-flex align-items-center gap-2"
+                >
+                  <span className="fw-semibold">{activeSpot.name}</span>
+                  <span style={{ color: 'rgba(255,255,255,0.68)' }}>· {activeRegionName} Region</span>
+                  <ArrowUpRight size={14} style={{ color: 'var(--et-accent)' }} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  aria-label={isPlaying ? 'Pause showcase' : 'Play showcase'}
+                  className="rounded-circle border d-inline-flex align-items-center justify-content-center"
+                  style={{
+                    width: 28,
+                    height: 28,
+                    backgroundColor: 'rgba(17,17,19,0.55)',
+                    borderColor: 'rgba(255,255,255,0.35)',
+                    color: '#ffffff',
+                  }}
+                >
+                  {isPlaying ? <Pause size={12} /> : <Play size={12} />}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
