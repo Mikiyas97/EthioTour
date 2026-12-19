@@ -27,8 +27,7 @@ export default function HomePage() {
   const { destinations, experiences, tours, hotels, regions, siteContent } = useAppData();
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [search, setSearch] = useState('');
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [prevIdx, setPrevIdx] = useState(null);
+  const [reel, setReel] = useState({ activeIdx: 0, prevIdx: null });
   const [isPlaying, setIsPlaying] = useState(true);
   const navigate = useNavigate();
 
@@ -42,23 +41,24 @@ export default function HomePage() {
   }, [publishedDests]);
 
   const stepTo = (nextIndex) => {
-    setActiveIdx((current) => {
-      if (nextIndex === current) return current;
-      setPrevIdx(current);
-      return nextIndex;
+    setReel((current) => {
+      if (nextIndex === current.activeIdx) return current;
+      return { activeIdx: nextIndex, prevIdx: current.activeIdx };
     });
   };
 
   useEffect(() => {
     if (!isPlaying || spotlightDests.length <= 1) return undefined;
     const timer = setInterval(() => {
-      setActiveIdx((current) => {
-        setPrevIdx(current);
-        return (current + 1) % spotlightDests.length;
-      });
+      setReel((current) => ({
+        activeIdx: (current.activeIdx + 1) % spotlightDests.length,
+        prevIdx: current.activeIdx,
+      }));
     }, 4200);
     return () => clearInterval(timer);
   }, [isPlaying, spotlightDests.length]);
+
+  const { activeIdx, prevIdx } = reel;
 
   const activeSpot = spotlightDests[activeIdx] || spotlightDests[0];
   const activeRegionName = regions.find((r) => r.id === activeSpot?.regionId)?.name || 'Ethiopia';
@@ -127,7 +127,7 @@ export default function HomePage() {
 
         <div className="et-home-hero-scrim" aria-hidden="true" />
 
-        <div className="container position-relative z-1 d-flex flex-column align-items-center my-auto pt-4">
+        <div className="container et-hero-foreground d-flex flex-column align-items-center my-auto pt-4">
           <span className="et-hero-eyebrow mb-3">Land of Origins</span>
 
           <h1 className="font-display fw-bold text-white display-3 mb-4" style={{ maxWidth: 760 }}>
@@ -150,7 +150,7 @@ export default function HomePage() {
         </div>
 
         {/* Bottom 3D Perspective Rotating Arc + Active Caption */}
-        <div className="container position-relative z-1 d-flex flex-column align-items-center w-100 mt-auto">
+        <div className="container et-hero-foreground d-flex flex-column align-items-center w-100 mt-auto">
           <div
             className="et-hero-arc"
             role="group"
