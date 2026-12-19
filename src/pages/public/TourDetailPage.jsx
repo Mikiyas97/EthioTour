@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ChevronLeft, Check, X, Heart, CalendarPlus, MapPin, Clock } from 'lucide-react';
+import { useAppData } from '../../context/AppDataContext';
+import { useAuth } from '../../context/AuthContext';
+import { TourBookingWidget } from '../../components/booking/BookingWidgets';
+import { AddToTripModal, EmptyState } from '../../components/common/CommonUI';
+
+export default function TourDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { tours, destinations } = useAppData();
+  const { currentUser, isFavorite, toggleFavorite } = useAuth();
+  const [tripOpen, setTripOpen] = useState(false);
+
+  const tour = tours.find((t) => t.id === id);
+  if (!tour) {
+    return (
+      <div className="container py-5">
+        <EmptyState title="Tour package not found" action={<Link to="/tours" className="btn btn-coral btn-sm px-4">All Tours</Link>} />
+      </div>
+    );
+  }
+
+  const coveredDestinations = tour.destinationIds
+    .map((dId) => destinations.find((d) => d.id === dId))
+    .filter(Boolean);
+  const saved = isFavorite('tours', tour.id);
+
+  const handleSave = () => {
+    if (!currentUser) {
+      navigate('/login');
+      return;
+    }
+    toggleFavorite('tours', tour.id);
+  };
+
+  return (
+    <div className="container py-4 py-md-5 bg-white">
+      <Link to="/tours" className="btn btn-outline-ink btn-sm mb-3 d-inline-flex align-items-center gap-1">
+        <ChevronLeft size={16} /> All Tours
+      </Link>
+
+      <div className="row g-4">
+        <div className="col-lg-8">
+          <div className="et-card overflow-hidden mb-4">
+            <div style={{ maxHeight: 380, overflow: 'hidden' }}>
+              <img src={tour.imageUrl} alt={tour.title} className="w-100 object-fit-cover" style={{ maxHeight: 380 }} />
+            </div>
+            <div className="p-4">
+              <div className="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                  <div className="d-flex flex-wrap gap-2 mb-2">
+                    <span className="badge rounded-pill px-3 py-1" style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff' }}>
+                      <Clock size={12} className="me-1" /> {tour.durationLabel}
+                    </span>
+                    <span className="badge rounded-pill bg-light text-dark border px-3 py-1">{tour.difficulty}</span>
+                  </div>
+                  <h1 className="font-display fw-bold h2 mb-2">{tour.title}</h1>
+                  <p className="text-muted mb-0">{tour.summary}</p>
+                </div>
+                <div className="d-flex gap-2">
+                  <button type="button" onClick={() => setTripOpen(true)} className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1">
+                    <CalendarPlus size={15} /> Trip
+                  </button>
+                  <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1">
+                    <Heart size={15} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Destinations Covered */}
+          <div className="et-card p-4 mb-4">
+            <h3 className="font-display fw-bold h5 mb-3">Destinations Covered</h3>
+            <div className="d-flex flex-wrap gap-2">
+              {coveredDestinations.map((dest) => (
+                <Link
+                  key={dest.id}
+                  to={`/destinations/${dest.id}`}
+                  className="btn btn-outline-ink btn-sm d-inline-flex align-items-center gap-1"
+                >
+                  <MapPin size={13} style={{ color: 'var(--et-accent)' }} /> {dest.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Day-by-Day Itinerary */}
+          <div className="et-card p-4 mb-4">
+            <h3 className="font-display fw-bold h5 mb-3">Day-by-Day Itinerary</h3>
+            <div className="d-flex flex-column gap-3">
+              {tour.itinerary.map((stop) => (
+                <div key={stop.day} className="d-flex gap-3 pb-3 border-bottom">
+                  <span
+                    className="badge rounded-pill d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    style={{ width: 58, height: 28, backgroundColor: 'var(--et-accent-soft)', color: 'var(--et-accent)' }}
+                  >
+                    Day {stop.day}
+                  </span>
+                  <div>
+                    <h6 className="font-display fw-semibold mb-1">{stop.title}</h6>
+                    <p className="text-muted small mb-0">{stop.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Included / Excluded */}
+          <div className="row g-3">
+            <div className="col-md-6">
+              <div className="et-card p-4 h-100">
+                <h5 className="font-display fw-bold h6 mb-3">Included Services</h5>
+                <ul className="list-unstyled small d-flex flex-column gap-2 mb-0">
+                  {tour.inclusions.map((inc, idx) => (
+                    <li key={idx} className="d-flex align-items-start gap-2">
+                      <Check size={15} className="text-success flex-shrink-0 mt-0.5" />
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="et-card p-4 h-100">
+                <h5 className="font-display fw-bold h6 mb-3">Excluded</h5>
+                <ul className="list-unstyled small d-flex flex-column gap-2 mb-0 text-muted">
+                  {tour.exclusions.map((exc, idx) => (
+                    <li key={idx} className="d-flex align-items-start gap-2">
+                      <X size={15} className="text-danger flex-shrink-0 mt-0.5" />
+                      <span>{exc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sticky Booking Widget */}
+        <div className="col-lg-4">
+          <div className="sticky-top" style={{ top: 88 }}>
+            <TourBookingWidget tour={tour} />
+          </div>
+        </div>
+      </div>
+
+      <AddToTripModal isOpen={tripOpen} onClose={() => setTripOpen(false)} kind="tour" itemId={tour.id} itemTitle={tour.title} />
+    </div>
+  );
+}
