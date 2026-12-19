@@ -42,7 +42,7 @@ export default function FavoritesPage() {
         savedDests.length > 0 ? (
           <div className="row g-4">{savedDests.map((d) => <div key={d.id} className="col-12 col-md-6 col-lg-4"><DestinationCard destination={d} /></div>)}</div>
         ) : (
-          <EmptyState icon={Heart} title="No saved destinations" action={<Link to="/destinations" className="btn btn-coral btn-sm px-4">Explore Destinations</Link>} />
+          <EmptyState icon={Heart} title="No saved destinations" action={<Link to="/destinations" className="btn btn-forest btn-sm px-4">Explore Destinations</Link>} />
         )
       )}
 
@@ -50,7 +50,7 @@ export default function FavoritesPage() {
         savedExps.length > 0 ? (
           <div className="row g-4">{savedExps.map((e) => <div key={e.id} className="col-12 col-md-6 col-lg-4"><ExperienceCard experience={e} /></div>)}</div>
         ) : (
-          <EmptyState icon={Heart} title="No saved experiences" action={<Link to="/experiences" className="btn btn-coral btn-sm px-4">Explore Experiences</Link>} />
+          <EmptyState icon={Heart} title="No saved experiences" action={<Link to="/experiences" className="btn btn-forest btn-sm px-4">Explore Experiences</Link>} />
         )
       )}
 
@@ -58,7 +58,7 @@ export default function FavoritesPage() {
         savedTours.length > 0 ? (
           <div className="row g-4">{savedTours.map((t) => <div key={t.id} className="col-12 col-md-6 col-lg-4"><TourCard tour={t} /></div>)}</div>
         ) : (
-          <EmptyState icon={Heart} title="No saved tours" action={<Link to="/tours" className="btn btn-coral btn-sm px-4">Browse Tours</Link>} />
+          <EmptyState icon={Heart} title="No saved tours" action={<Link to="/tours" className="btn btn-forest btn-sm px-4">Browse Tours</Link>} />
         )
       )}
 
@@ -66,7 +66,7 @@ export default function FavoritesPage() {
         savedHotels.length > 0 ? (
           <div className="row g-4">{savedHotels.map((h) => <div key={h.id} className="col-12 col-md-6 col-lg-4"><HotelCard hotel={h} /></div>)}</div>
         ) : (
-          <EmptyState icon={Heart} title="No saved hotels" action={<Link to="/hotels" className="btn btn-coral btn-sm px-4">Browse Hotels</Link>} />
+          <EmptyState icon={Heart} title="No saved hotels" action={<Link to="/hotels" className="btn btn-forest btn-sm px-4">Browse Hotels</Link>} />
         )
       )}
     </div>

@@ -76,7 +76,7 @@ export default function AdminDestinationsPage() {
           <h1 className="font-display fw-bold h3 mb-1">Destination Management</h1>
           <p className="text-muted small mb-0">{destinations.length} destinations loaded from dataset &amp; custom entries.</p>
         </div>
-        <button type="button" onClick={handleOpenNew} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button type="button" onClick={handleOpenNew} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
           <Plus size={16} /> Add Destination
         </button>
       </div>
@@ -178,7 +178,7 @@ export default function AdminDestinationsPage() {
                         key={cat}
                         type="button"
                         onClick={() => toggleCategory(cat)}
-                        className={`btn btn-sm ${editing.categories.includes(cat) ? 'btn-coral' : 'btn-outline-ink'}`}
+                        className={`btn btn-sm ${editing.categories.includes(cat) ? 'btn-forest' : 'btn-outline-ink'}`}
                       >
                         {cat}
                       </button>
@@ -220,7 +220,7 @@ export default function AdminDestinationsPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-coral btn-sm px-4">Save Destination</button>
+                <button type="submit" className="btn btn-forest btn-sm px-4">Save Destination</button>
               </div>
             </form>
           </div>

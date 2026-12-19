@@ -125,7 +125,7 @@ export default function AdminBookingsPage() {
                     key={st}
                     type="button"
                     onClick={() => { updateBookingStatus(selected.id, st); setSelected({ ...selected, status: st }); }}
-                    className={`btn btn-sm ${selected.status === st ? 'btn-coral' : 'btn-outline-ink'}`}
+                    className={`btn btn-sm ${selected.status === st ? 'btn-forest' : 'btn-outline-ink'}`}
                   >
                     {st.charAt(0).toUpperCase() + st.slice(1)}
                   </button>

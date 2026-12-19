@@ -73,7 +73,7 @@ export default function AdminHotelsPage() {
           <h1 className="font-display fw-bold h3 mb-1">Hotel &amp; Room Management</h1>
           <p className="text-muted small mb-0">{hotels.length} accommodations with sample room rates and amenities.</p>
         </div>
-        <button type="button" onClick={() => setEditing({ ...BLANK_HOTEL })} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button type="button" onClick={() => setEditing({ ...BLANK_HOTEL })} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
           <Plus size={16} /> Add Hotel
         </button>
       </div>
@@ -184,7 +184,7 @@ export default function AdminHotelsPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-coral btn-sm px-4">Save Hotel</button>
+                <button type="submit" className="btn btn-forest btn-sm px-4">Save Hotel</button>
               </div>
             </form>
           </div>

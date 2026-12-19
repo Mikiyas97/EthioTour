@@ -61,7 +61,7 @@ export function TourBookingWidget({ tour }) {
           Your simulated tour booking is currently <strong>Pending</strong> review in the Admin Dashboard.
         </p>
         <div className="d-flex flex-column gap-2">
-          <button type="button" onClick={() => navigate('/account/bookings')} className="btn btn-coral w-100">
+          <button type="button" onClick={() => navigate('/account/bookings')} className="btn btn-forest w-100">
             View My Bookings
           </button>
           <button type="button" onClick={() => setStep('form')} className="btn btn-outline-ink btn-sm w-100">
@@ -139,7 +139,7 @@ export function TourBookingWidget({ tour }) {
             <span className="font-display fw-bold fs-5">{total.toLocaleString()} ETB</span>
           </div>
 
-          <button type="submit" className="btn btn-coral w-100 py-2.5">
+          <button type="submit" className="btn btn-forest w-100 py-2.5">
             {currentUser ? 'Review Booking' : 'Sign In to Book Tour'}
           </button>
         </form>
@@ -156,7 +156,7 @@ export function TourBookingWidget({ tour }) {
           </div>
           <div className="d-flex gap-2 mt-2">
             <button type="button" onClick={() => setStep('form')} className="btn btn-outline-ink btn-sm flex-grow-1">Edit</button>
-            <button type="button" onClick={handleConfirm} className="btn btn-coral btn-sm flex-grow-1">Confirm Request</button>
+            <button type="button" onClick={handleConfirm} className="btn btn-forest btn-sm flex-grow-1">Confirm Request</button>
           </div>
         </div>
       )}
@@ -233,7 +233,7 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
           Simulated booking for <strong>{activeRoom.name}</strong> ({nights} nights) is <strong>Pending</strong>.
         </p>
         <div className="d-flex flex-column gap-2">
-          <button type="button" onClick={() => navigate('/account/bookings')} className="btn btn-coral w-100">
+          <button type="button" onClick={() => navigate('/account/bookings')} className="btn btn-forest w-100">
             View My Bookings
           </button>
           <button type="button" onClick={() => setStep('form')} className="btn btn-outline-ink btn-sm w-100">
@@ -300,7 +300,7 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
             <span className="font-display fw-bold fs-5">{total.toLocaleString()} ETB</span>
           </div>
 
-          <button type="submit" disabled={!dateValid} className="btn btn-coral w-100 py-2.5">
+          <button type="submit" disabled={!dateValid} className="btn btn-forest w-100 py-2.5">
             {currentUser ? 'Review Stay' : 'Sign In to Book Stay'}
           </button>
         </form>
@@ -317,7 +317,7 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
           </div>
           <div className="d-flex gap-2 mt-2">
             <button type="button" onClick={() => setStep('form')} className="btn btn-outline-ink btn-sm flex-grow-1">Edit</button>
-            <button type="button" onClick={handleConfirm} className="btn btn-coral btn-sm flex-grow-1">Confirm Stay</button>
+            <button type="button" onClick={handleConfirm} className="btn btn-forest btn-sm flex-grow-1">Confirm Stay</button>
           </div>
         </div>
       )}

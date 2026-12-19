@@ -39,7 +39,7 @@ export default function AdminExperiencesPage() {
           <h1 className="font-display fw-bold h3 mb-1">Experience Management</h1>
           <p className="text-muted small mb-0">Organize cultural, culinary, festival, and adventure activities.</p>
         </div>
-        <button type="button" onClick={() => setEditing({ ...BLANK_EXP })} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button type="button" onClick={() => setEditing({ ...BLANK_EXP })} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
           <Plus size={16} /> Add Experience
         </button>
       </div>
@@ -124,7 +124,7 @@ export default function AdminExperiencesPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-coral btn-sm px-4">Save Experience</button>
+                <button type="submit" className="btn btn-forest btn-sm px-4">Save Experience</button>
               </div>
             </form>
           </div>

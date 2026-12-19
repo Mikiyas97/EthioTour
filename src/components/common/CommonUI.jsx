@@ -117,7 +117,7 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
             </p>
             <div className="d-flex gap-2 justify-content-end">
               <button type="button" className="btn btn-outline-ink btn-sm px-3" onClick={onClose}>Cancel</button>
-              <button type="button" className="btn btn-coral btn-sm px-4" onClick={() => navigate('/login')}>Sign In</button>
+              <button type="button" className="btn btn-forest btn-sm px-4" onClick={() => navigate('/login')}>Sign In</button>
             </div>
           </div>
         </div>
@@ -184,7 +184,7 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              <button type="submit" className="btn btn-coral btn-sm px-3">Create &amp; Add</button>
+              <button type="submit" className="btn btn-forest btn-sm px-3">Create &amp; Add</button>
             </div>
           </form>
         </div>

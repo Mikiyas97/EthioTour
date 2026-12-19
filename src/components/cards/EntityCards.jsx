@@ -51,7 +51,7 @@ export function DestinationCard({ destination }) {
           className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
           style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
         >
-          <Heart size={16} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+          <Heart size={16} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
         </button>
 
         {destination.entryFeeEtb !== null && (
@@ -102,7 +102,7 @@ export function ExperienceCard({ experience }) {
           className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
           style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
         >
-          <Heart size={16} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+          <Heart size={16} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
         </button>
       </div>
       <div className="p-3 p-md-4">
@@ -141,7 +141,7 @@ export function TourCard({ tour }) {
           className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
           style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
         >
-          <Heart size={16} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+          <Heart size={16} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
         </button>
         <span
           className="position-absolute bottom-0 end-0 m-3 badge rounded-pill px-3 py-1 fw-semibold"
@@ -187,7 +187,7 @@ export function HotelCard({ hotel }) {
           className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
           style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
         >
-          <Heart size={16} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+          <Heart size={16} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
         </button>
         <span
           className="position-absolute bottom-0 end-0 m-3 badge rounded-pill px-2.5 py-1 fw-semibold"

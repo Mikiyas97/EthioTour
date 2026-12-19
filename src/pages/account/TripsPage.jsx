@@ -44,7 +44,7 @@ export default function TripsPage() {
           <h1 className="font-display fw-bold h3 mb-1">My Trips &amp; Itineraries</h1>
           <p className="text-muted small mb-0">Organize destinations, stays, and experiences into travel plans.</p>
         </div>
-        <button type="button" onClick={() => setShowNew((v) => !v)} className="btn btn-coral btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button type="button" onClick={() => setShowNew((v) => !v)} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
           <Plus size={16} /> New Trip
         </button>
       </div>
@@ -71,7 +71,7 @@ export default function TripsPage() {
             </div>
           </div>
           <div className="d-flex gap-2 mt-3">
-            <button type="submit" className="btn btn-coral btn-sm px-4">Create Trip</button>
+            <button type="submit" className="btn btn-forest btn-sm px-4">Create Trip</button>
             <button type="button" onClick={() => setShowNew(false)} className="btn btn-outline-ink btn-sm">Cancel</button>
           </div>
         </form>
@@ -127,7 +127,7 @@ export default function TripsPage() {
           icon={Map}
           title="No trip itineraries yet"
           description="Create a trip board and add Ethiopian destinations, hotels, and tours."
-          action={<button type="button" onClick={() => setShowNew(true)} className="btn btn-coral btn-sm px-4">Create First Trip</button>}
+          action={<button type="button" onClick={() => setShowNew(true)} className="btn btn-forest btn-sm px-4">Create First Trip</button>}
         />
       )}
     </div>

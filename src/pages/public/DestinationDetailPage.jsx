@@ -50,7 +50,7 @@ export default function DestinationDetailPage() {
           icon={MapPin}
           title="Destination not found"
           description="This place may have been removed or unpublished."
-          action={<Link to="/destinations" className="btn btn-coral btn-sm px-4">Browse Destinations</Link>}
+          action={<Link to="/destinations" className="btn btn-forest btn-sm px-4">Browse Destinations</Link>}
         />
       </div>
     );
@@ -138,7 +138,7 @@ export default function DestinationDetailPage() {
               <button
                 type="button"
                 onClick={() => setTripModalOpen(true)}
-                className="btn btn-coral px-4 d-inline-flex align-items-center gap-2"
+                className="btn btn-forest px-4 d-inline-flex align-items-center gap-2"
                 style={{ height: 44 }}
               >
                 <CalendarPlus size={16} />
@@ -151,7 +151,7 @@ export default function DestinationDetailPage() {
                 style={{ width: 44 }}
                 aria-label="Toggle favorite"
               >
-                <Heart size={18} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#ffffff'} />
+                <Heart size={18} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#ffffff'} />
               </button>
               <button
                 type="button"
@@ -175,7 +175,7 @@ export default function DestinationDetailPage() {
             <button
               type="button"
               onClick={() => setActiveTab('tours')}
-              className="btn btn-coral w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2"
+              className="btn btn-forest w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2"
             >
               <Compass size={16} />
               Explore Tours ({relatedTours.length})
@@ -342,7 +342,7 @@ export default function DestinationDetailPage() {
                 icon={Compass}
                 title="No curated packages directly linked yet"
                 description="Explore all multi-day Ethiopian tour circuits or create your own itinerary."
-                action={<Link to="/tours" className="btn btn-coral btn-sm px-4">Browse All Tours</Link>}
+                action={<Link to="/tours" className="btn btn-forest btn-sm px-4">Browse All Tours</Link>}
               />
             )}
           </div>

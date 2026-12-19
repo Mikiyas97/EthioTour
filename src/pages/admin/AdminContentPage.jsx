@@ -65,7 +65,7 @@ export default function AdminContentPage() {
                 key={d.id}
                 type="button"
                 onClick={() => toggleId('featuredDestinationIds', d.id, 6)}
-                className={`btn btn-sm ${form.featuredDestinationIds.includes(d.id) ? 'btn-coral' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredDestinationIds.includes(d.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {d.name}
               </button>
@@ -81,7 +81,7 @@ export default function AdminContentPage() {
                 key={t.id}
                 type="button"
                 onClick={() => toggleId('featuredTourIds', t.id, 3)}
-                className={`btn btn-sm ${form.featuredTourIds.includes(t.id) ? 'btn-coral' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredTourIds.includes(t.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {t.title}
               </button>
@@ -97,7 +97,7 @@ export default function AdminContentPage() {
                 key={exp.id}
                 type="button"
                 onClick={() => toggleId('featuredExperienceIds', exp.id, 3)}
-                className={`btn btn-sm ${form.featuredExperienceIds.includes(exp.id) ? 'btn-coral' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredExperienceIds.includes(exp.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {exp.title}
               </button>
@@ -109,7 +109,7 @@ export default function AdminContentPage() {
                 key={h.id}
                 type="button"
                 onClick={() => toggleId('featuredHotelIds', h.id, 4)}
-                className={`btn btn-sm ${form.featuredHotelIds.includes(h.id) ? 'btn-coral' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredHotelIds.includes(h.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {h.name}
               </button>
@@ -118,7 +118,7 @@ export default function AdminContentPage() {
         </div>
 
         <div className="d-flex align-items-center gap-3">
-          <button type="submit" className="btn btn-coral px-4">Publish Content Changes</button>
+          <button type="submit" className="btn btn-forest px-4">Publish Content Changes</button>
           {saved && <span className="small text-success d-inline-flex align-items-center gap-1"><Check size={15} /> Updated Homepage</span>}
         </div>
       </form>

@@ -70,7 +70,7 @@ export default function SignupPage() {
               <label className="form-label small fw-semibold">Password</label>
               <input type="password" className="form-control" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
             </div>
-            <button type="submit" className="btn btn-coral w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
+            <button type="submit" className="btn btn-forest w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
               Create Account <ArrowRight size={16} />
             </button>
           </form>

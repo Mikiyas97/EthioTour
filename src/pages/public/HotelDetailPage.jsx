@@ -18,7 +18,7 @@ export default function HotelDetailPage() {
   if (!hotel) {
     return (
       <div className="container py-5">
-        <EmptyState title="Accommodation not found" action={<Link to="/hotels" className="btn btn-coral btn-sm px-4">All Hotels</Link>} />
+        <EmptyState title="Accommodation not found" action={<Link to="/hotels" className="btn btn-forest btn-sm px-4">All Hotels</Link>} />
       </div>
     );
   }
@@ -80,7 +80,7 @@ export default function HotelDetailPage() {
                   <CalendarPlus size={15} /> Trip
                 </button>
                 <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3">
-                  <Heart size={15} fill={saved ? '#f26a4c' : 'none'} color={saved ? '#f26a4c' : '#111113'} />
+                  <Heart size={15} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
                 </button>
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function HotelDetailPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedRoomId(room.id)}
-                        className={`btn btn-sm ${selected ? 'btn-coral' : 'btn-outline-ink'}`}
+                        className={`btn btn-sm ${selected ? 'btn-forest' : 'btn-outline-ink'}`}
                       >
                         {selected ? 'Selected' : 'Select'}
                       </button>
