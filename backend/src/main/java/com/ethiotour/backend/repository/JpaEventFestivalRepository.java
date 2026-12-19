@@ -3,20 +3,17 @@ package com.ethiotour.backend.repository;
 import com.ethiotour.backend.domain.model.EventFestival;
 import com.ethiotour.backend.repository.entity.EventFestivalEntity;
 import com.ethiotour.backend.repository.jpa.EventFestivalJpaRepository;
-import jakarta.persistence.criteria.Predicate;
+import com.ethiotour.backend.repository.specification.CatalogSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * JPA-backed implementation of {@link EventFestivalRepository} encapsulating dynamic Specification queries.
+ * JPA-backed implementation of {@link EventFestivalRepository} using shared {@link CatalogSpecifications}.
  */
 @Repository
 public class JpaEventFestivalRepository implements EventFestivalRepository {
@@ -29,29 +26,11 @@ public class JpaEventFestivalRepository implements EventFestivalRepository {
 
     @Override
     public Page<EventFestival> search(String query, String region, String eventMonth, Pageable pageable) {
-        Specification<EventFestivalEntity> spec = (root, criteriaQuery, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (query != null && !query.isBlank()) {
-                String pattern = "%" + escapeLike(query.trim().toLowerCase(Locale.ROOT)) + "%";
-                Predicate matchesName = cb.like(cb.lower(root.get("name")), pattern, '\\');
-                Predicate matchesSummary = cb.like(cb.lower(root.get("summary")), pattern, '\\');
-                Predicate matchesRegion = cb.like(cb.lower(root.get("region")), pattern, '\\');
-                Predicate matchesLocation = cb.like(cb.lower(root.get("location")), pattern, '\\');
-                predicates.add(cb.or(matchesName, matchesSummary, matchesRegion, matchesLocation));
-            }
-
-            if (region != null && !region.isBlank()) {
-                predicates.add(cb.equal(cb.lower(root.get("region")), region.trim().toLowerCase(Locale.ROOT)));
-            }
-
-            if (eventMonth != null && !eventMonth.isBlank()) {
-                predicates.add(cb.equal(cb.lower(root.get("eventMonth")), eventMonth.trim().toLowerCase(Locale.ROOT)));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
+        Specification<EventFestivalEntity> spec = CatalogSpecifications.combineAnd(
+                CatalogSpecifications.searchText(query, "name", "summary", "region", "location"),
+                CatalogSpecifications.equalIgnoreCase("region", region),
+                CatalogSpecifications.equalIgnoreCase("eventMonth", eventMonth)
+        );
         return eventFestivalJpaRepository.findAll(spec, pageable).map(EventFestivalEntity::toDomain);
     }
 
@@ -65,10 +44,18 @@ public class JpaEventFestivalRepository implements EventFestivalRepository {
         return eventFestivalJpaRepository.findBySlug(slug).map(EventFestivalEntity::toDomain);
     }
 
-    private static String escapeLike(String value) {
-        return value
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
+    @Override
+    public boolean existsBySlug(String slug) {
+        return eventFestivalJpaRepository.existsBySlug(slug);
+    }
+
+    @Override
+    public EventFestival save(EventFestival event) {
+        return eventFestivalJpaRepository.save(EventFestivalEntity.fromDomain(event)).toDomain();
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        eventFestivalJpaRepository.deleteById(id);
     }
 }

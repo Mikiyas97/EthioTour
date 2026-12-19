@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Persistence boundary for Ethiopian events and festivals catalog queries.
+ * Persistence boundary for Ethiopian events and festivals catalog operations.
  */
 public interface EventFestivalRepository {
 
@@ -17,4 +17,10 @@ public interface EventFestivalRepository {
     Optional<EventFestival> findById(UUID id);
 
     Optional<EventFestival> findBySlug(String slug);
+
+    boolean existsBySlug(String slug);
+
+    EventFestival save(EventFestival event);
+
+    void deleteById(UUID id);
 }

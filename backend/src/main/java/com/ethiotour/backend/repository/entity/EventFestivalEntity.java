@@ -67,6 +67,26 @@ public class EventFestivalEntity extends BaseCatalogEntity {
         return location;
     }
 
+    public static EventFestivalEntity fromDomain(EventFestival event) {
+        EventFestivalEntity entity = new EventFestivalEntity();
+        entity.apply(
+                event.getId(),
+                event.getSlug(),
+                event.getName(),
+                event.getRegion(),
+                event.getCategory(),
+                event.getEventMonth(),
+                event.getEventDate(),
+                event.getLocation(),
+                event.getSummary(),
+                event.getDescription(),
+                event.getImageUrl(),
+                event.getCreatedAt(),
+                event.getUpdatedAt()
+        );
+        return entity;
+    }
+
     public EventFestival toDomain() {
         return new EventFestival(
                 id,
