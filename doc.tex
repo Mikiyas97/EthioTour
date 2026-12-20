@@ -1,0 +1,701 @@
+\documentclass[11pt,a4paper]{report}
+
+% ============================================================
+% PACKAGES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{./}{./screenshots/}{C:/Users/HP/Pictures/Screenshots/}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+% COLOR PALETTE (Obsidian, Emerald, Slate)
+% ============================================================
+\definecolor{PrimaryDark}{HTML}{0F172A}
+\definecolor{AccentEmerald}{HTML}{047857}
+\definecolor{SoftEmerald}{HTML}{ECFDF5}
+\definecolor{SlateText}{HTML}{334155}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{DoneGreen}{HTML}{15803D}
+
+% ============================================================
+% HYPERREF SETUP
+% ============================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=PrimaryDark,
+    urlcolor=AccentEmerald,
+    citecolor=AccentEmerald,
+    pdftitle={EthioTour -- Software Engineering Tools and Practices Documentation},
+    pdfauthor={Mikiyas Hulualem, Sosina Hailu, Muluneh Babush}
+}
+
+% ============================================================
+% HEADERS & FOOTERS
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SlateText}EthioTour -- Software Engineering Tools and Practices}
+\fancyhead[R]{\small\color{SlateText}Debre Birhan University}
+\fancyfoot[L]{\small\color{SlateText}College of Computing | Department of Software Engineering}
+\fancyfoot[R]{\small\color{SlateText}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ============================================================
+% CHAPTER & SECTION STYLING
+% ============================================================
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{PrimaryDark}}
+  {\large\color{AccentEmerald}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {6pt}
+  {\huge}
+  [\vspace{4pt}\titlerule]
+\titlespacing*{\chapter}{0pt}{-15pt}{18pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{PrimaryDark}}
+  {\color{AccentEmerald}\thesection}{0.8em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{SlateText}}
+  {\thesubsection}{0.7em}{}
+
+% ============================================================
+% CODE LISTINGS STYLING
+% ============================================================
+\lstset{
+    backgroundcolor=\color{CodeBg},
+    basicstyle=\ttfamily\footnotesize\color{PrimaryDark},
+    breaklines=true,
+    breakatwhitespace=true,
+    frame=single,
+    rulecolor=\color{BorderGray},
+    numbers=left,
+    numberstyle=\tiny\color{SlateText},
+    numbersep=8pt,
+    tabsize=2,
+    showstringspaces=false,
+    captionpos=b
+}
+
+% ============================================================
+% CUSTOM CALLOUT & EVIDENCE BOXES
+% ============================================================
+\newtcolorbox{evidencebox}[1]{
+    colback=SoftEmerald,
+    colframe=AccentEmerald,
+    fonttitle=\bfseries\small,
+    title=#1,
+    boxrule=0.7pt,
+    arc=2pt,
+    breakable
+}
+
+\newtcolorbox{screenshotbox}[1]{
+    colback=CodeBg,
+    colframe=BorderGray,
+    fonttitle=\bfseries\small\color{PrimaryDark},
+    title=#1,
+    boxrule=0.8pt,
+    arc=2pt,
+    height=4.2cm,
+    valign=center,
+    halign=center
+}
+
+\newcommand{\donebadge}{\textcolor{DoneGreen}{\textbf{Done}}}
+\newcommand{\key}[1]{\texttt{\textbf{#1}}}
+
+% ============================================================
+% DOCUMENT START
+% ============================================================
+\begin{document}
+
+% ------------------------------------------------------------
+% TITLE PAGE
+% ------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{0.8cm}
+    {\Large\bfseries\color{PrimaryDark} DEBRE BERHAN UNIVERSITY}\\[4pt]
+    {\large\color{SlateText} COLLEGE OF COMPUTING}\\[2pt]
+    {\large\color{AccentEmerald}\bfseries DEPARTMENT OF SOFTWARE ENGINEERING}
+
+    \vspace{1.6cm}
+    \rule{\textwidth}{1.5pt}\\[0.5cm]
+    {\Huge\bfseries\color{PrimaryDark} EthioTour}\\[0.3cm]
+    {\Large\color{SlateText} Ethiopian Tourism Discovery, Trip Planning, and Simulated Booking Platform}\\[0.4cm]
+    {\large\bfseries\color{AccentEmerald} Group Mini-Project Documentation: Tools, Workflows, Testing \& CI/CD}\\[0.3cm]
+    \rule{\textwidth}{1.5pt}
+
+    \vspace{1.2cm}
+    {\normalsize\textbf{Course:} Software Engineering Tools and Practices (Group Mini-Project -- 20\%)}\\[4pt]
+    {\normalsize\textbf{Instructor:} Adane B. (MSc.) \quad | \quad \texttt{adaneberhanu2015@gmail.com}}
+
+    \vspace{1.2cm}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{No.} & \textbf{Group Member} & \textbf{Student ID} & \textbf{Primary Role} \\
+        \midrule
+        1 & Mikiyas Hulualem & \texttt{[TO BE VERIFIED: Student ID]} & Backend Lead, Architecture, JWT/RBAC, Admin APIs, CI/CD \\
+        2 & Sosina Hailu     & \texttt{[TO BE VERIFIED: Student ID]} & Database/Flyway, Tourism Catalog APIs, Itineraries, Reviews \\
+        3 & Muluneh Babush   & \texttt{[TO BE VERIFIED: Student ID]} & Env/CORS/Validation, Tours, Favorites, Bookings, Tests \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{1.4cm}
+    \begin{evidencebox}{Quick Submission Links}
+        \begin{itemize}[leftmargin=1.4em, itemsep=3pt]
+            \item \textbf{GitHub Repository:} \url{https://github.com/Mikiyas97/EthioTour}
+            \item \textbf{Jira Project Board (\texttt{ETD}):} \url{https://mikiyashulualem.atlassian.net/jira/software/projects/ETD/boards/4}
+            \item \textbf{GitHub Actions Pipeline:} \url{https://github.com/Mikiyas97/EthioTour/actions/workflows/ci-cd.yml}
+            \item \textbf{Live Frontend URL (Vercel):} \url{https://ethio-tour-and-discovery.vercel.app}
+            \item \textbf{Live Backend Health URL (Render):} \url{https://ethiotour.onrender.com/api/v1/health}
+        \end{itemize}
+    \end{evidencebox}
+
+    \vfill
+    {\normalsize\color{SlateText} Debre Birhan, Ethiopia \quad $\bullet$ \quad December 2026}
+\end{titlepage}
+
+% ------------------------------------------------------------
+% TABLE OF CONTENTS
+% ------------------------------------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================
+% CHAPTER 1: PROJECT OVERVIEW & REQUIREMENTS ALIGNMENT
+% ============================================================
+\chapter{Project Overview and Scope}
+
+\section{Project Title and Problem Statement}
+\textbf{EthioTour} (\textit{Ethiopian Tourism Discovery, Trip Planning, and Simulated Booking Platform}) addresses the fragmentation of Ethiopian travel information. Prospective domestic and international travelers often rely on scattered blogs, outdated directories, and disconnected spreadsheets to discover heritage sites, compare regional festivals, plan multi-day itineraries, estimate trip budgets in ETB/USD, and simulate tour or hotel reservations.
+
+EthioTour consolidates these workflows into a single full-stack web application featuring 53 curated Ethiopian destinations across 14 regions, cultural and culinary catalogs, multi-day itinerary and 5-category budget planning, simulated booking with server-side pricing and room-overlap validation, moderated visitor reviews, a Gemini-powered AI travel guide (\textit{Guzo}), and a role-protected administrative console.
+
+\section{Intended Users}
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+    \item \textbf{Public Visitors:} Browse destinations, experiences, tour packages, festivals, accommodations, and approved community reviews without authentication.
+    \item \textbf{Registered Travelers:} Manage profiles and travel preferences (USD/ETB currency, travel styles), save typed favorites, build multi-day itineraries, calculate server-side trip budgets, submit simulated bookings, and write reviews.
+    \item \textbf{Platform Administrators:} Monitor dashboard KPIs, manage tourism catalog records (CRUD), moderate pending reviews (\texttt{pending} $\rightarrow$ \texttt{approved}/\texttt{rejected}), oversee bookings, and activate/deactivate user accounts.
+\end{itemize}
+
+\section{Technology Stack and Architecture Summary}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{@{}l X@{}}
+        \toprule
+        \textbf{Layer} & \textbf{Technologies \& Engineering Tools} \\
+        \midrule
+        \textbf{Backend API} & Java 21, Spring Boot 4.2.0 (Maven multi-module: \texttt{domain}, \texttt{repository}, \texttt{service}, \texttt{controller}), Spring Security (stateless JWT + refresh-token rotation), OpenAPI/Swagger, Gemini AI integration. \\
+        \textbf{Database} & PostgreSQL / MySQL-compatible relational schema managed strictly via versioned \textbf{Flyway} migrations (\texttt{V1}--\texttt{V13}) and seed scripts. \\
+        \textbf{Frontend SPA} & React 19, Vite 8, Oxlint, modular service layer (\texttt{src/services/api.js}) with environment-driven API base URL (\texttt{VITE\_API\_BASE\_URL}). \\
+        \textbf{Project Management} & Atlassian Jira Cloud (\texttt{ETD} board) with 11 Epics, 62 Stories, and 6 Subtasks (79 total tasks). \\
+        \textbf{Version Control} & Git \& GitHub with protected branches, \texttt{feature/ETD-*} naming, Pull Request templates, and code reviews. \\
+        \textbf{Testing \& QA} & JUnit 5 + Spring Boot Test + Maven Surefire (86 tests), Oxlint, Vite production build checks, Swagger/Postman API validation. \\
+        \textbf{CI/CD \& Hosting} & GitHub Actions (\texttt{.github/workflows/ci-cd.yml}), GitHub Secrets, Render (Backend), Vercel/Netlify (Frontend). \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Summary of EthioTour technical stack and software engineering toolchain.}
+\end{table}
+
+% ============================================================
+% CHAPTER 2: PROJECT PLANNING & MANAGEMENT (JIRA)
+% ============================================================
+\chapter{Project Planning and Management with Jira}
+
+\section{Agile Workflow and Board Configuration}
+The team used \textbf{Atlassian Jira} (\url{https://mikiyashulualem.atlassian.net/jira/software/projects/ETD/boards/4}) under project key \key{ETD} (\textit{Ethio Tour and Discover -- Backend}) to plan, decompose, assign, and track all deliverables progressively.
+
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+    \item \textbf{Hierarchy:} Requirements were structured into \textbf{11 Epics} representing functional domains, broken down into \textbf{62 Stories} and \textbf{6 Subtasks} (\textbf{79 issues total}).
+    \item \textbf{Workflow States:} Every issue moved progressively across \texttt{To Do} $\rightarrow$ \texttt{In Progress} $\rightarrow$ \texttt{Done}, tied directly to Git branches and Pull Requests.
+    \item \textbf{Balanced Ownership:} Tasks were distributed evenly across all three members (27, 26, and 26 items respectively) so that every member owned end-to-end backend, database/integration, and frontend features.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}lrrrrl@{}}
+        \toprule
+        \textbf{Team Member} & \textbf{Epics} & \textbf{Stories} & \textbf{Subtasks} & \textbf{Total} & \textbf{Status} \\
+        \midrule
+        Mikiyas Hulualem & 4 & 23 & 0 & 27 & \donebadge\ (27/27) \\
+        Sosina Hailu     & 4 & 20 & 2 & 26 & \donebadge\ (26/26) \\
+        Muluneh Babush (\texttt{Mule}) & 3 & 19 & 4 & 26 & \donebadge\ (26/26) \\
+        \midrule
+        \textbf{Project Total} & \textbf{11} & \textbf{62} & \textbf{6} & \textbf{79} & \donebadge\ \textbf{(79/79)} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Jira (\texttt{ETD}) task distribution and completion summary across team members.}
+\end{table}
+
+\section{Complete Jira Task Classification (All 79 Tasks)}
+All 79 Jira items across the three team members have been completed (\donebadge). The tables below document the exact Jira keys, issue types, descriptions, and ownership.
+
+\subsection{Mikiyas Hulualem (27 Items: 4 Epics, 23 Stories)}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}p{1.8cm} p{1.9cm} p{10.1cm} p{1.2cm}@{}}
+    \toprule
+    \textbf{Key} & \textbf{Type} & \textbf{Summary} & \textbf{Status} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Key} & \textbf{Type} & \textbf{Summary} & \textbf{Status} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r}{\footnotesize\textit{Continued on next page}} \\
+    \endfoot
+    \bottomrule
+    \caption{Jira tasks assigned to Mikiyas Hulualem.}
+    \endlastfoot
+    \key{ETD-1}  & Epic  & Backend Foundation \& Infrastructure & \donebadge \\
+    \key{ETD-13} & Epic  & Authentication \& Authorization & \donebadge \\
+    \key{ETD-21} & Epic  & Admin Dashboard \& Administration & \donebadge \\
+    \key{ETD-22} & Epic  & Frontend Integration, Testing \& Release & \donebadge \\
+    \key{ETD-2}  & Story & Initialize Spring Boot Maven project & \donebadge \\
+    \key{ETD-4}  & Story & Establish layered architecture & \donebadge \\
+    \key{ETD-7}  & Story & Implement global exception handling & \donebadge \\
+    \key{ETD-8}  & Story & Implement standardized API response format & \donebadge \\
+    \key{ETD-12} & Story & Establish Git branching and PR rules & \donebadge \\
+    \key{ETD-26} & Story & Implement JWT access-token provider and stateless security filter & \donebadge \\
+    \key{ETD-27} & Story & Implement secure visitor and administrator login endpoint & \donebadge \\
+    \key{ETD-28} & Story & Implement refresh-token lifecycle, rotation, and logout invalidation & \donebadge \\
+    \key{ETD-29} & Story & Implement current authenticated user endpoint and RBAC enforcement & \donebadge \\
+    \key{ETD-30} & Story & Implement account activation/deactivation enforcement and token revocation & \donebadge \\
+    \key{ETD-40} & Story & Create visitor profile schema and retrieve/update profile endpoints & \donebadge \\
+    \key{ETD-41} & Story & Implement visitor travel interests, currency (USD/ETB), and travel style preferences & \donebadge \\
+    \key{ETD-42} & Story & Implement visitor account status management and profile ownership enforcement & \donebadge \\
+    \key{ETD-48} & Story & Design trip budget schema and monetary validation for the 5 budget categories & \donebadge \\
+    \key{ETD-50} & Story & Implement server-side budget summary calculations (total, per-traveler, daily average) & \donebadge \\
+    \key{ETD-56} & Story & Implement administrator booking overview and status management & \donebadge \\
+    \key{ETD-61} & Story & Implement administrator dashboard overview statistics endpoint & \donebadge \\
+    \key{ETD-62} & Story & Implement administrator visitor management and activation/deactivation controls & \donebadge \\
+    \key{ETD-63} & Story & Implement admin profile/settings and enforce admin-only authorization across all admin routes & \donebadge \\
+    \key{ETD-64} & Story & Publish finalized API contract and Swagger/OpenAPI documentation & \donebadge \\
+    \key{ETD-65} & Story & Integrate frontend authentication and visitor profile with backend APIs & \donebadge \\
+    \key{ETD-71} & Story & Perform security and authorization testing (RBAC, IDOR, JWT, data exposure) & \donebadge \\
+    \key{ETD-73} & Story & Prepare deployment configuration and backend setup/API documentation & \donebadge \\
+\end{longtable}
+
+\subsection{Sosina Hailu (26 Items: 4 Epics, 20 Stories, 2 Subtasks)}
+\begin{longtable}{@{}p{1.8cm} p{1.9cm} p{10.1cm} p{1.2cm}@{}}
+    \toprule
+    \textbf{Key} & \textbf{Type} & \textbf{Summary} & \textbf{Status} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Key} & \textbf{Type} & \textbf{Summary} & \textbf{Status} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r}{\footnotesize\textit{Continued on next page}} \\
+    \endfoot
+    \bottomrule
+    \caption{Jira tasks assigned to Sosina Hailu.}
+    \endlastfoot
+    \key{ETD-14} & Epic    & Tourism Content Management & \donebadge \\
+    \key{ETD-16} & Epic    & Trip Planning \& Itinerary Management & \donebadge \\
+    \key{ETD-17} & Epic    & Trip Budget Management & \donebadge \\
+    \key{ETD-20} & Epic    & Reviews \& Moderation & \donebadge \\
+    \key{ETD-3}  & Story   & Configure PostgreSQL connection & \donebadge \\
+    \key{ETD-6}  & Story   & Configure Flyway database migrations & \donebadge \\
+    \key{ETD-10} & Story   & Integrate Swagger / OpenAPI & \donebadge \\
+    \key{ETD-24} & Story   & Implement user schema, Flyway auth migration, and password hashing & \donebadge \\
+    \key{ETD-31} & Story   & Design tourism content schema, Flyway migrations, and seed data for 53 destinations & \donebadge \\
+    \key{ETD-74} & Subtask & \textit{(of ETD-31)} Extract and verify 53 frontend destination slugs, IDs, and 14 regions/cities & \donebadge \\
+    \key{ETD-75} & Subtask & \textit{(of ETD-31)} Author Flyway DDL and seed SQL migrations for tourism catalog tables & \donebadge \\
+    \key{ETD-32} & Story   & Implement public destination listing, search, region/category filtering, and pagination & \donebadge \\
+    \key{ETD-33} & Story   & Implement public destination details endpoint by ID or slug & \donebadge \\
+    \key{ETD-36} & Story   & Implement public events and festivals listing and details endpoints & \donebadge \\
+    \key{ETD-38} & Story   & Implement administrator CRUD APIs for destinations, experiences, and tour packages & \donebadge \\
+    \key{ETD-39} & Story   & Implement administrator CRUD APIs for events, food \& culture, and accommodations & \donebadge \\
+    \key{ETD-43} & Story   & Design itinerary, day, and item schema with ownership and date constraints & \donebadge \\
+    \key{ETD-44} & Story   & Implement itinerary CRUD endpoints with ownership and date validation & \donebadge \\
+    \key{ETD-45} & Story   & Implement itinerary days management (add, update, remove) & \donebadge \\
+    \key{ETD-49} & Story   & Implement create, update, retrieve, and reset trip budget endpoints & \donebadge \\
+    \key{ETD-57} & Story   & Design reviews schema with moderation status and one-review-per-content constraint & \donebadge \\
+    \key{ETD-59} & Story   & Implement public approved reviews listing and review statistics endpoints & \donebadge \\
+    \key{ETD-60} & Story   & Implement administrator review moderation workflow (pending $\rightarrow$ approved/rejected) & \donebadge \\
+    \key{ETD-66} & Story   & Integrate frontend tourism content views with backend catalog APIs & \donebadge \\
+    \key{ETD-69} & Story   & Integrate frontend administrator dashboard with admin backend APIs & \donebadge \\
+    \key{ETD-72} & Story   & Perform full-stack regression testing across all 13 frontend and backend flows & \donebadge \\
+\end{longtable}
+
+\subsection{Muluneh Babush (26 Items: 3 Epics, 19 Stories, 4 Subtasks)}
+\begin{longtable}{@{}p{1.8cm} p{1.9cm} p{10.1cm} p{1.2cm}@{}}
+    \toprule
+    \textbf{Key} & \textbf{Type} & \textbf{Summary} & \textbf{Status} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Key} & \textbf{Type} & \textbf{Summary} & \textbf{Status} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r}{\footnotesize\textit{Continued on next page}} \\
+    \endfoot
+    \bottomrule
+    \caption{Jira tasks assigned to Muluneh Babush (\texttt{Mule}).}
+    \endlastfoot
+    \key{ETD-15} & Epic    & Visitor Profile \& Preferences & \donebadge \\
+    \key{ETD-18} & Epic    & Favorites Management & \donebadge \\
+    \key{ETD-19} & Epic    & Demo Booking Management & \donebadge \\
+    \key{ETD-5}  & Story   & Configure environment variables & \donebadge \\
+    \key{ETD-9}  & Story   & Configure validation and logging & \donebadge \\
+    \key{ETD-11} & Story   & Configure CORS for frontend & \donebadge \\
+    \key{ETD-23} & Story   & Implement health check endpoint and initial database verification & \donebadge \\
+    \key{ETD-25} & Story   & Implement visitor registration endpoint with privilege-escalation protection & \donebadge \\
+    \key{ETD-34} & Story   & Implement public experiences listing and details endpoints & \donebadge \\
+    \key{ETD-35} & Story   & Implement tour packages listing, details, and pricing estimate calculation & \donebadge \\
+    \key{ETD-37} & Story   & Implement public food \& culture and accommodations endpoints & \donebadge \\
+    \key{ETD-46} & Story   & Implement assigning destinations, experiences, and favorites to itinerary days & \donebadge \\
+    \key{ETD-76} & Subtask & \textit{(of ETD-46)} Implement content/favorite resolver and duplicate assignment guard & \donebadge \\
+    \key{ETD-77} & Subtask & \textit{(of ETD-46)} Write integration tests for itinerary day assignment and duplicate prevention & \donebadge \\
+    \key{ETD-47} & Story   & Implement editing itinerary item notes, moving items across days, and removal & \donebadge \\
+    \key{ETD-51} & Story   & Design favorites schema with typed content references and duplicate constraint & \donebadge \\
+    \key{ETD-52} & Story   & Implement add, retrieve, and remove favorites endpoints with metadata preservation & \donebadge \\
+    \key{ETD-53} & Story   & Design demo booking schema, status lifecycle, and unique reference generator & \donebadge \\
+    \key{ETD-54} & Story   & Implement create demo booking request with validation and package estimate & \donebadge \\
+    \key{ETD-55} & Story   & Implement visitor booking history, details, and cancellation endpoints & \donebadge \\
+    \key{ETD-58} & Story   & Implement submit, view own, update, and delete visitor review endpoints & \donebadge \\
+    \key{ETD-67} & Story   & Integrate frontend Quick Planner, itineraries, and trip budget with backend APIs & \donebadge \\
+    \key{ETD-78} & Subtask & \textit{(of ETD-67)} Migrate Vanilla JS itinerary and 5-category budget UI to backend APIs & \donebadge \\
+    \key{ETD-79} & Subtask & \textit{(of ETD-67)} Migrate React 18 Quick Planner component from localStorage to backend API & \donebadge \\
+    \key{ETD-68} & Story   & Integrate frontend favorites, demo bookings, and reviews with backend APIs & \donebadge \\
+    \key{ETD-70} & Story   & Implement end-to-end API integration test suite & \donebadge \\
+\end{longtable}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{board.png}%
+    }
+    \caption{Jira Project Board (\texttt{ETD}) showing completed Stories, Epics, and team assignees (\url{https://mikiyashulualem.atlassian.net/jira/software/projects/ETD/boards/4}).}
+    \label{fig:jira-board}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{backlog.png}%
+    }
+    \caption{Jira Project Backlog (\texttt{ETD}) showing Epic breakdown, Story classification, and sprint/task progress across all 79 issues.}
+    \label{fig:jira-backlog}
+\end{figure}
+
+% ============================================================
+% CHAPTER 3: GIT AND GITHUB COLLABORATION WORKFLOW
+% ============================================================
+\chapter{Git and GitHub Collaboration Workflow}
+
+\section{Repository Governance and Branching Strategy}
+All source code, database migrations, CI/CD workflows, and documentation are hosted in a single shared repository: \url{https://github.com/Mikiyas97/EthioTour}. To enforce progressive development and clean collaboration (established in \key{ETD-12} and documented in \texttt{CONTRIBUTING.md}), the team adopted a structured Gitflow-inspired branching strategy:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+    \item \texttt{main}: Production-ready branch. Only receives tested, reviewed merges and triggers automated deployment via GitHub Actions.
+    \item \texttt{develop}: Integration branch where feature branches converge for cross-module verification prior to release.
+    \item \texttt{feature/ETD-<id>-<short-slug>}: Dedicated feature branches per Jira ticket (13 active/tracked feature branches on \texttt{origin}), isolating each member's work.
+    \item \texttt{ci/*} and \texttt{docs/*}: Scoped branches for infrastructure and documentation updates (e.g., \texttt{ci/github-actions-pipeline}, \texttt{docs/update-project-readmes}).
+\end{itemize}
+
+\section{Commit Conventions and Jira Traceability}
+Every member followed Conventional Commits paired with Jira issue keys so that commits remain self-documenting and auditable:
+\begin{lstlisting}[caption={Commit message convention used across EthioTour}]
+feat(ETD-26): implement JWT access-token provider and stateless security filter
+fix(ETD-54): prevent overlapping room dates in simulated hotel bookings
+test(ETD-77): add integration tests for itinerary day assignment and duplicate guard
+ci(ETD-73): add GitHub Actions CI/CD workflow for backend, frontend, and deploy hooks
+\end{lstlisting}
+
+Out of \textbf{235 total commits} across all branches (\textbf{223} on \texttt{main}), \textbf{147 commits} explicitly reference \texttt{ETD-*} Jira keys. Connecting the \textit{GitHub for Atlassian} app to \texttt{Mikiyas97/EthioTour} enables automatic bidirectional linking of these branches, commits, and Pull Requests inside each Jira ticket's \textbf{Development} panel.
+
+\section{Pull Requests, Code Review, and Conflict Resolution}
+Changes are merged through Pull Requests using a standardized checklist template (\texttt{.github/pull\_request\_template.md}) that requires:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item Reference to the corresponding \texttt{Jira Ticket: ETD-<id>}.
+    \item Concise summary of functional changes and database migrations (if any).
+    \item Verification that local tests (\texttt{./mvnw test}) and frontend lint/build pass before review.
+    \item Peer review approval and green GitHub Actions CI status checks (demonstrated in merged PRs \texttt{\#5} and \texttt{\#6}).
+\end{enumerate}
+
+\textbf{Merge Conflict Resolution Process:} Whenever parallel work touched shared files (such as \texttt{pom.xml}, \texttt{SecurityConfig.java}, or Flyway migration version numbers), the author pulled the latest \texttt{develop}/\texttt{main} branch (\texttt{git fetch origin \&\& git rebase origin/develop}), resolved conflicts locally, renumbered conflicting Flyway scripts if needed, re-ran the full Maven test suite to ensure zero regressions, and pushed the clean branch for merge.
+
+\section{Individual GitHub Contributions}
+Verified via \texttt{git shortlog --all} and GitHub Contributors (\url{https://github.com/Mikiyas97/EthioTour/graphs/contributors}):
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{@{}l l r r X@{}}
+        \toprule
+        \textbf{Member} & \textbf{GitHub Handle(s)} & \textbf{Total} & \textbf{Non-Merge} & \textbf{Key Modules Delivered} \\
+        \midrule
+        Mikiyas Hulualem & \texttt{mikiyas97} / \texttt{Mikiyas} & 152 & 101 & Spring Boot architecture, JWT/RBAC, Admin APIs, Budget summaries, CI/CD workflow \\
+        Sosina Hailu & \texttt{sosihailu2112-oss} / \texttt{Sosina\_H} & 42 & 41 & Flyway migrations (\texttt{V1}--\texttt{V11}), 53-destination catalog, Itineraries, Reviews \& moderation \\
+        Muluneh Babush & \texttt{muluneh819-dotcom} / \texttt{Muluneh} & 41 & 40 & Env/CORS/validation, Experiences \& Tours, Favorites, Simulated Bookings, Integration tests \\
+        \midrule
+        \textbf{Total} & & \textbf{235} & \textbf{182} & \textbf{223 commits on \texttt{main}; 147 referencing \texttt{ETD-*}} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Verified individual commit activity across the EthioTour repository.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{contributors.png}%
+    }
+    \caption{GitHub Insights Contributors graph showing non-merge commit activity and line additions/deletions on \texttt{main} for all three group members (\url{https://github.com/Mikiyas97/EthioTour/graphs/contributors}).}
+    \label{fig:github-contributors}
+\end{figure}
+
+% ============================================================
+% CHAPTER 4: SOFTWARE TESTING STRATEGY & RESULTS
+% ============================================================
+\chapter{Software Testing Strategy and Verification Results}
+
+\section{Multi-Layer Testing Toolchain}
+To ensure functional correctness, security, and UI stability before every merge, EthioTour combines automated backend tests, frontend static analysis/build verification, and API contract testing:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Test Layer} & \textbf{Tooling} & \textbf{Scope Covered} \\
+        \midrule
+        \textbf{Unit \& Service Tests} & JUnit 5, Mockito, Spring Boot Test & Pricing calculations, 5-category budget summaries, JWT token generation/rotation, validation rules. \\
+        \textbf{API \& Integration Tests} & MockMvc, Spring Security Test, Maven Surefire & Authentication flows, RBAC/IDOR protection, itinerary day assignment \& duplicate guard (\key{ETD-77}), room-overlap booking checks, review moderation. \\
+        \textbf{API Contract Verification} & Swagger / OpenAPI, Postman & Live endpoint verification against documented schemas (\key{ETD-10}, \key{ETD-64}), HTTP status codes, and standardized error payloads (\key{ETD-7}, \key{ETD-8}). \\
+        \textbf{Frontend Quality \& Build} & Oxlint, Vite 8 (\texttt{npm run lint}, \texttt{npm run build}) & Static code-quality enforcement, React hook/import checks, and production bundle verification. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Testing tools and coverage layers across EthioTour.}
+\end{table}
+
+\section{Recorded Test Execution Results}
+Running the exact commands executed by the CI pipeline produced the following verified results:
+
+\begin{evidencebox}{Verified Automated Test Summary}
+    \begin{itemize}[leftmargin=1.4em, itemsep=3pt]
+        \item \textbf{Backend Suite (\texttt{cd backend \&\& ./mvnw -B test}):} \textbf{86 / 86 tests passed} across \textbf{30 test classes} (\textbf{0 failures}, \textbf{0 errors}, \textbf{0 skipped}; total execution time: \texttt{02:16 min}). XML Surefire reports are archived automatically as CI artifacts (\texttt{backend-test-reports}).
+        \item \textbf{Frontend Lint (\texttt{cd frontend \&\& npm run lint}):} \textbf{0 errors} (17 non-blocking warnings).
+        \item \textbf{Frontend Production Build (\texttt{cd frontend \&\& npm run build}):} Compiled cleanly into \texttt{frontend/dist/} in \textbf{938 ms}.
+    \end{itemize}
+\end{evidencebox}
+
+\section{Key Defects Identified and Resolved During Testing}
+\begin{enumerate}[leftmargin=1.5em, itemsep=4pt]
+    \item \textbf{Duplicate Itinerary Assignments (\key{ETD-76}, \key{ETD-77}):} Integration tests caught duplicate destination entries when adding items from both catalog and favorites. Resolved by implementing a content/favorite resolver with a database-backed duplicate assignment guard.
+    \item \textbf{Privilege Escalation \& Inactive Account Access (\key{ETD-25}, \key{ETD-30}, \key{ETD-71}):} Security tests verified that self-registration cannot assign \texttt{ADMIN} roles and that deactivated accounts have existing refresh tokens immediately revoked.
+    \item \textbf{Hotel Room Date Overlaps (\key{ETD-54}):} Booking validation tests ensured overlapping check-in/check-out windows for the same room are rejected with standardized \texttt{409 Conflict} responses.
+    \item \textbf{Cross-Origin API Requests (\key{ETD-11}):} Frontend-to-backend integration testing surfaced CORS preflight blocks; fixed by configuring explicit \texttt{CORS\_ALLOWED\_ORIGINS} via environment variables.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{test.png}%
+    }
+    \caption{Maven multi-module reactor summary capture (\texttt{test.png}) showing \texttt{BUILD SUCCESS} in \texttt{01:30 min} across \texttt{backend}, \texttt{domain}, \texttt{service}, \texttt{repository}, and \texttt{controller}. Note: Maven Surefire prints individual test counts during each child module's test phase prior to this reactor summary; aggregating the Surefire XML reports across all four modules confirms \textbf{86 / 86 tests passed} across \textbf{30 test classes} (\texttt{domain}: 11/4, \texttt{service}: 1/1, \texttt{repository}: 6/3, \texttt{controller}: 68/22) with 0 failures, 0 errors, and 0 skipped.}
+    \label{fig:backend-tests}
+\end{figure}
+
+% ============================================================
+% CHAPTER 5: DEVOPS AND CI/CD PIPELINE
+% ============================================================
+\chapter{DevOps and CI/CD Pipeline (GitHub Actions)}
+
+\section{Pipeline Architecture and Workflow Definition}
+Continuous Integration and Continuous Deployment are automated using \textbf{GitHub Actions} in \texttt{.github/workflows/ci-cd.yml} (merged via PR \texttt{\#6}). The workflow runs automatically on every \texttt{push} and \texttt{pull\_request} targeting \texttt{main} or \texttt{develop}, enforcing quality gates before deployment.
+
+\begin{lstlisting}[caption={Summary of .github/workflows/ci-cd.yml pipeline stages}]
+name: EthioTour CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: chmod +x mvnw
+      - run: ./mvnw -B test
+      - run: ./mvnw -B package -DskipTests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/**/target/surefire-reports/*.xml
+
+  frontend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test --if-present
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+  deploy:
+    needs: [ backend-ci, frontend-ci ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Backend & Vercel Frontend Deploy Hooks
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+          else
+            echo "::notice::RENDER_DEPLOY_HOOK_URL not set; skipping backend deploy."
+          fi
+          if [ -n "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            curl -fsSL -X POST "$VERCEL_DEPLOY_HOOK_URL"
+          else
+            echo "::notice::VERCEL_DEPLOY_HOOK_URL not set; skipping frontend deploy."
+          fi
+\end{lstlisting}
+
+\section{Secrets and Environment Variable Management}
+Sensitive credentials are never hardcoded in the repository. Instead, the project separates configuration into:
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+    \item \textbf{GitHub Repository Secrets:} \texttt{RENDER\_DEPLOY\_HOOK\_URL} and \texttt{VERCEL\_DEPLOY\_HOOK\_URL} are stored encrypted in GitHub Settings $\rightarrow$ Secrets and variables $\rightarrow$ Actions and masked in workflow logs.
+    \item \textbf{Runtime Environment Variables:} Database credentials (\texttt{SPRING\_DATASOURCE\_*}), JWT signing keys, Gemini API key, \texttt{CORS\_ALLOWED\_ORIGINS}, and \texttt{VITE\_API\_BASE\_URL} are injected at runtime by the hosting platforms (documented in \texttt{.env.example}).
+\end{itemize}
+
+\section{Identifying and Fixing Test or Deployment Failures}
+A core DevOps requirement is rapid root-cause diagnosis when a pipeline fails. Table~\ref{tab:troubleshooting} outlines our standard remediation workflow.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{@{}l X X@{}}
+        \toprule
+        \textbf{Failure Type} & \textbf{How to Identify} & \textbf{How to Fix} \\
+        \midrule
+        \textbf{Backend Test Failure} & Inspect red \texttt{backend-ci} job log and download \texttt{backend-test-reports} XML artifact to locate the failing class/assertion. & Reproduce locally with \texttt{./mvnw -Dtest=ClassName test}, fix the service/controller logic or Flyway migration, and push a new commit to re-trigger CI. \\
+        \textbf{Frontend Lint / Build Error} & Check \texttt{frontend-ci} step output for Oxlint rule violations or Vite module resolution errors. & Run \texttt{npm run lint} and \texttt{npm run build} locally, resolve syntax/import errors, and verify clean build before pushing. \\
+        \textbf{Wrapper Permission Error} & \texttt{./mvnw: Permission denied} on Linux runners (\texttt{ubuntu-latest}). & Ensure \texttt{chmod +x mvnw} runs before Maven commands (already embedded in \texttt{ci-cd.yml}) or commit executable mode via \texttt{git update-index --chmod=+x backend/mvnw}. \\
+        \textbf{Deploy Hook Failure / Skip} & \texttt{curl -fsSL} exits non-zero (invalid/expired webhook) or logs \texttt{::notice::} if a secret is missing. & Verify secret names match \texttt{RENDER\_DEPLOY\_HOOK\_URL} / \texttt{VERCEL\_DEPLOY\_HOOK\_URL} in GitHub Secrets, regenerate expired hooks, and check Render/Vercel build logs. \\
+        \textbf{Post-Deploy CORS / DB Error} & Browser console reports CORS block or \texttt{/api/v1/health} returns \texttt{503}/\texttt{DOWN}. & Confirm \texttt{CORS\_ALLOWED\_ORIGINS} matches the exact Vercel URL, verify \texttt{VITE\_API\_BASE\_URL}, and inspect database connection environment variables on Render. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{CI/CD and deployment failure troubleshooting matrix.}
+    \label{tab:troubleshooting}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{cicd-runs.png}%
+    }
+    \caption{GitHub Actions workflow runs for \texttt{ci-cd.yml} showing five passing runs (\#1--\#5 across \texttt{ci/github-actions-pipeline} and \texttt{main}, including PR \texttt{\#6}) (\url{https://github.com/Mikiyas97/EthioTour/actions/workflows/ci-cd.yml}).}
+    \label{fig:cicd-runs}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{cicd-backend-job.png}%
+    }
+    \caption{Passing \texttt{Backend Test \& Build (Java 21)} job log showing Maven wrapper setup, test execution, packaging, and \texttt{Upload backend test reports} step completion.}
+    \label{fig:cicd-backend-job}
+\end{figure}
+% ============================================================
+% CHAPTER 6: HOSTING, DEPLOYMENT & DEMONSTRATION PLAN
+% ============================================================
+\chapter{Hosting, Deployment, and Group Demonstration Plan}
+
+\section{Production Deployment Architecture}
+EthioTour is deployed using free-tier cloud platforms matched to each layer of the stack:
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+    \item \textbf{Frontend (Vercel / Netlify):} Serves the static React 19 + Vite 8 SPA from \texttt{frontend/dist}. Configured with \texttt{VITE\_API\_BASE\_URL} pointing to the Render backend.
+    \item \textbf{Backend (Render):} Hosts the Spring Boot 4.2.0 REST API (\url{https://ethiotour.onrender.com}) with managed database connectivity and automatic Flyway schema migration on startup.
+    \item \textbf{Post-Deployment Verification:}
+    \begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+        \item Query \texttt{GET} \url{https://ethiotour.onrender.com/api/v1/health} and confirm HTTP \texttt{200 OK} with status \texttt{UP} and active database connectivity.
+        \item Open the public frontend URL (\url{https://ethio-tour-and-discovery.vercel.app}), verify the 53 seeded destinations load from the live API, authenticate as a traveler, and confirm favorites, itinerary creation, and booking submission persist across refreshes.
+    \end{enumerate}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{BorderGray}{white}{%
+        \includegraphics[width=0.96\textwidth]{webapp-deployed.png}%
+    }
+    \caption{Deployed EthioTour web application on Vercel (\url{https://ethio-tour-and-discovery.vercel.app}), showing the top navigation bar, \texttt{Sign In} / \texttt{Get Started} actions, hero destination search bar, and featured destination showcase cards (e.g., \textit{Danakil Depression $\cdot$ Afar Region}).}
+    \label{fig:ethiotour-webapp-deployed}
+\end{figure}
+
+\section{5-Minute Group Demonstration Plan}
+To ensure every member demonstrates both technical features and software engineering tools clearly within the evaluation time:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabularx}{\textwidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Time} & \textbf{Presenter} & \textbf{Live Demonstration Focus} \\
+        \midrule
+        0:00--1:30 & Mikiyas Hulualem & Introduce EthioTour; walk through GitHub repository (\texttt{main}, \texttt{develop}, \texttt{feature/ETD-*} branches, merged PRs, contributors), \texttt{ci-cd.yml} green Actions run, and live \texttt{/api/v1/health} endpoint. \\
+        1:30--3:00 & Sosina Hailu & Present the Jira \texttt{ETD} board (Epics, Stories, assignees, completion status); demonstrate public discovery of 53 destinations across 14 regions, festivals, and approved visitor reviews. \\
+        3:00--4:30 & Muluneh Babush & Sign in as seeded traveler (\texttt{traveler@ethiotour.demo} / \texttt{demo123}); toggle a Favorite, add a stop to a Trip itinerary, submit a simulated booking (showing ETB pricing and overlap protection); highlight the 86/86 passing Maven tests and frontend lint/build output. \\
+        4:30--5:00 & Mikiyas Hulualem & Sign in as Admin (\texttt{admin@ethiotour.demo} / \texttt{admin123}), open \texttt{/admin} to demonstrate live KPI overview, booking status update, and review moderation; conclude for Q\&A. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Structured 5-minute group demonstration script.}
+\end{table}
+
+\end{document}
