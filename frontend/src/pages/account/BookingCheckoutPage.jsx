@@ -11,7 +11,7 @@ export default function BookingCheckoutPage({ mode }) {
   const [selectedRoomId, setSelectedRoomId] = useState(null);
 
   if (mode === 'tour') {
-    const tour = tours.find((t) => t.id === id);
+    const tour = tours.find((t) => t.id === id || t.slug === id);
     if (!tour) return <div className="container py-5"><EmptyState title="Tour not found" /></div>;
     return (
       <div className="container py-4 py-md-5" style={{ maxWidth: 680 }}>
@@ -24,7 +24,7 @@ export default function BookingCheckoutPage({ mode }) {
     );
   }
 
-  const hotel = hotels.find((h) => h.id === id);
+  const hotel = hotels.find((h) => h.id === id || h.slug === id);
   if (!hotel) return <div className="container py-5"><EmptyState title="Hotel not found" /></div>;
   return (
     <div className="container py-4 py-md-5" style={{ maxWidth: 680 }}>

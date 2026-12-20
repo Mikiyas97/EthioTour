@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, MapPin, Clock, Sun, Heart, CalendarPlus } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
@@ -9,11 +9,27 @@ import { ExperienceCard } from '../../components/cards/EntityCards';
 export default function ExperienceDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { experiences, destinations } = useAppData();
+  const { experiences, destinations, fetchExperienceDetail } = useAppData();
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [tripOpen, setTripOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const exp = experiences.find((e) => e.id === id);
+  const exp = experiences.find((e) => e.id === id || e.slug === id);
+
+  useEffect(() => {
+    if (exp) return;
+    setLoading(true);
+    fetchExperienceDetail(id).catch(() => {}).finally(() => setLoading(false));
+  }, [id, exp, fetchExperienceDetail]);
+
+  if (!exp && loading) {
+    return (
+      <div className="container py-5 text-center">
+        <div className="spinner-border text-success" role="status" aria-label="Loading experience" />
+      </div>
+    );
+  }
+
   if (!exp) {
     return (
       <div className="container py-5">

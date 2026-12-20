@@ -1,28 +1,36 @@
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
+import { slugify } from '../../services/mappers';
 
 const BLANK_TOUR = {
   id: '',
+  slug: '',
   title: '',
+  region: 'Amhara',
+  category: 'Heritage',
   summary: '',
+  description: '',
   durationDays: 3,
   durationLabel: '3 Days / 2 Nights',
-  destinationIds: ['lalibela'],
+  destinationIds: [],
   pricePerPersonEtb: 18000,
   difficulty: 'Moderate',
   imageUrl: '/images/lalibela-churches.jpg',
   isPublished: true,
   inclusionsText: 'Accommodation\nLocal guide\nPark entrance fees',
   exclusionsText: 'Domestic flights\nPersonal insurance',
-  itinerary: [{ day: 1, title: 'Arrival & Historic Sites', destinationId: 'lalibela', description: 'Guided exploration.' }],
+  itinerary: [{ day: 1, title: 'Arrival & Historic Sites', destinationId: null, description: 'Guided exploration.' }],
 };
 
 export default function AdminToursPage() {
-  const { tours, destinations, saveTour, deleteTour } = useAppData();
+  const { tours, regions, destinations, saveTour, toggleTourPublish, deleteTour } = useAppData();
   const [editing, setEditing] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const openEdit = (t) => {
+    setError('');
     setEditing({
       ...t,
       inclusionsText: (t.inclusions || []).join('\n'),
@@ -30,28 +38,57 @@ export default function AdminToursPage() {
     });
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    const id = editing.id || `tour-${Date.now()}`;
-    const payload = {
-      id,
-      title: editing.title,
-      summary: editing.summary,
-      durationDays: Number(editing.durationDays),
-      durationLabel: editing.durationLabel || `${editing.durationDays} Days`,
-      destinationIds: editing.destinationIds,
-      pricePerPersonEtb: Number(editing.pricePerPersonEtb),
-      difficulty: editing.difficulty,
-      imageUrl: editing.imageUrl,
-      isFeatured: Boolean(editing.isFeatured),
-      isPublished: Boolean(editing.isPublished),
-      isSampleData: true,
-      inclusions: editing.inclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
-      exclusions: editing.exclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
-      itinerary: editing.itinerary,
-    };
-    saveTour(payload);
-    setEditing(null);
+    setError('');
+    setSaving(true);
+    try {
+      const payload = {
+        id: editing.id || null,
+        slug: editing.slug || slugify(editing.title),
+        title: editing.title,
+        region: editing.region || regions[0]?.name || 'Amhara',
+        category: editing.category || 'Heritage',
+        summary: editing.summary,
+        description: editing.description || editing.summary,
+        durationDays: Number(editing.durationDays),
+        durationLabel: editing.durationLabel || `${editing.durationDays} Days`,
+        destinationIds: editing.destinationIds,
+        pricePerPersonEtb: Number(editing.pricePerPersonEtb),
+        difficulty: editing.difficulty,
+        imageUrl: editing.imageUrl,
+        isFeatured: Boolean(editing.isFeatured),
+        isPublished: Boolean(editing.isPublished),
+        inclusions: editing.inclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
+        exclusions: editing.exclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
+        itinerary: editing.itinerary,
+      };
+      await saveTour(payload);
+      setEditing(null);
+    } catch (err) {
+      setError(err.message || 'Could not save tour package.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTogglePublish = async (t) => {
+    setError('');
+    try {
+      await toggleTourPublish(t.id, !t.isPublished);
+    } catch (err) {
+      setError(err.message || 'Could not update visibility.');
+    }
+  };
+
+  const handleDelete = async (t) => {
+    if (!window.confirm(`Delete ${t.title}?`)) return;
+    setError('');
+    try {
+      await deleteTour(t.id);
+    } catch (err) {
+      setError(err.message || 'Could not delete tour package.');
+    }
   };
 
   const toggleDest = (dId) => {
@@ -68,7 +105,7 @@ export default function AdminToursPage() {
       ...prev,
       itinerary: [
         ...prev.itinerary,
-        { day: prev.itinerary.length + 1, title: '', destinationId: prev.destinationIds[0] || 'lalibela', description: '' },
+        { day: prev.itinerary.length + 1, title: '', destinationId: prev.destinationIds[0] || null, description: '' },
       ],
     }));
   };
@@ -87,10 +124,16 @@ export default function AdminToursPage() {
           <h1 className="font-display fw-bold h3 mb-1">Tour Package Management</h1>
           <p className="text-muted small mb-0">Create and publish itineraries linked to Ethiopian destinations.</p>
         </div>
-        <button type="button" onClick={() => setEditing({ ...BLANK_TOUR })} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button
+          type="button"
+          onClick={() => { setError(''); setEditing({ ...BLANK_TOUR, region: regions[0]?.name || 'Amhara' }); }}
+          className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1"
+        >
           <Plus size={16} /> Create Package
         </button>
       </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       <div className="et-card p-3">
         <div className="table-responsive">
@@ -115,7 +158,7 @@ export default function AdminToursPage() {
                   <td>
                     <button
                       type="button"
-                      onClick={() => saveTour({ ...t, isPublished: !t.isPublished })}
+                      onClick={() => handleTogglePublish(t)}
                       className={`btn btn-sm py-0 px-2 ${t.isPublished ? 'btn-outline-success' : 'btn-outline-secondary'}`}
                     >
                       {t.isPublished ? <><Eye size={12} className="me-1" />Published</> : <><EyeOff size={12} className="me-1" />Hidden</>}
@@ -124,7 +167,7 @@ export default function AdminToursPage() {
                   <td className="text-end">
                     <div className="d-inline-flex gap-1">
                       <button type="button" onClick={() => openEdit(t)} className="btn btn-outline-ink btn-sm py-1 px-2"><Edit2 size={13} /></button>
-                      <button type="button" onClick={() => { if (window.confirm(`Delete ${t.title}?`)) deleteTour(t.id); }} className="btn btn-outline-danger btn-sm py-1 px-2"><Trash2 size={13} /></button>
+                      <button type="button" onClick={() => handleDelete(t)} className="btn btn-outline-danger btn-sm py-1 px-2"><Trash2 size={13} /></button>
                     </div>
                   </td>
                 </tr>
@@ -144,21 +187,31 @@ export default function AdminToursPage() {
               </div>
               <div className="modal-body d-flex flex-column gap-3">
                 <div className="row g-3">
-                  <div className="col-md-8">
+                  <div className="col-md-6">
                     <label className="form-label small fw-semibold">Package Title</label>
                     <input type="text" className="form-control" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} required />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
+                    <label className="form-label small fw-semibold">Region</label>
+                    <select className="form-select" value={editing.region} onChange={(e) => setEditing({ ...editing, region: e.target.value })}>
+                      {regions.map((r) => <option key={r.id} value={r.name}>{r.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
                     <label className="form-label small fw-semibold">Price / Person (ETB)</label>
                     <input type="number" className="form-control" value={editing.pricePerPersonEtb} onChange={(e) => setEditing({ ...editing, pricePerPersonEtb: e.target.value })} required />
                   </div>
                 </div>
                 <div className="row g-3">
-                  <div className="col-md-4">
+                  <div className="col-md-3">
+                    <label className="form-label small fw-semibold">Category</label>
+                    <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} required />
+                  </div>
+                  <div className="col-md-2">
                     <label className="form-label small fw-semibold">Days</label>
                     <input type="number" className="form-control" min={1} value={editing.durationDays} onChange={(e) => setEditing({ ...editing, durationDays: e.target.value })} />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label small fw-semibold">Duration Label</label>
                     <input type="text" className="form-control" value={editing.durationLabel} onChange={(e) => setEditing({ ...editing, durationLabel: e.target.value })} />
                   </div>
@@ -220,7 +273,9 @@ export default function AdminToursPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-forest btn-sm px-4">Save Package</button>
+                <button type="submit" disabled={saving} className="btn btn-forest btn-sm px-4">
+                  {saving ? 'Saving...' : 'Save Package'}
+                </button>
               </div>
             </form>
           </div>

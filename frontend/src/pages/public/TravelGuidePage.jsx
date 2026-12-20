@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Car, ShieldCheck, Compass, Send, Sparkles, Square, RotateCcw } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { GUIDE_PROMPT_CHIPS, generateGuideReply } from '../../utils/guideAssistant';
+import { api } from '../../services/api';
 
 const ICONS = {
   seasons: Calendar,
@@ -11,24 +11,32 @@ const ICONS = {
   'culture-etiquette': ShieldCheck,
 };
 
-const WELCOME_MSG = {
-  id: 'msg-welcome',
-  role: 'assistant',
-  text: 'Selam! I am Selam, your Ethiopia Travel Guide companion. Ask me about any of our 50 destinations, Ethiopian Local Time, best travel seasons, or curated tour routes.',
-  links: [{ label: 'Explore 50 Destinations', to: '/destinations' }],
-};
+const PROMPT_CHIPS = [
+  'Best season to visit Ethiopia?',
+  'How does Ethiopian Local Time work?',
+  'Tell me about Lalibela',
+  'Safety tips for Danakil Depression',
+  'Recommend a tour package',
+  'Cultural etiquette at sacred sites',
+];
 
 export default function TravelGuidePage() {
-  const { destinations, regions, tours, travelGuideSections } = useAppData();
+  const { destinations, travelGuideSections } = useAppData();
 
-  const [messages, setMessages] = useState([WELCOME_MSG]);
+  const welcomeMsg = {
+    id: 'msg-welcome',
+    role: 'assistant',
+    text: `Selam! I am Selam, your Ethiopia Travel Guide companion. Ask me about our ${destinations.length || 'featured'} destinations, Ethiopian Local Time, best travel seasons, or curated tour routes.`,
+    links: [{ label: 'Explore Destinations', to: '/destinations' }],
+  };
+
+  const [messages, setMessages] = useState([welcomeMsg]);
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState('idle'); // idle | thinking | speaking
   const [streamingText, setStreamingText] = useState('');
   const [pendingReply, setPendingReply] = useState(null);
 
   const streamRef = useRef(null);
-  const thinkTimerRef = useRef(null);
   const streamContainerRef = useRef(null);
 
   useEffect(() => {
@@ -39,16 +47,11 @@ export default function TravelGuidePage() {
 
   useEffect(() => {
     return () => {
-      if (thinkTimerRef.current) clearTimeout(thinkTimerRef.current);
       if (streamRef.current) clearInterval(streamRef.current);
     };
   }, []);
 
   const stopTimers = () => {
-    if (thinkTimerRef.current) {
-      clearTimeout(thinkTimerRef.current);
-      thinkTimerRef.current = null;
-    }
     if (streamRef.current) {
       clearInterval(streamRef.current);
       streamRef.current = null;
@@ -68,21 +71,25 @@ export default function TravelGuidePage() {
     setPhase('idle');
   };
 
-  const askQuestion = (questionText) => {
+  const askQuestion = async (questionText) => {
     const trimmed = questionText.trim();
     if (!trimmed || phase !== 'idle') return;
 
     const userMsg = { id: `u-${Date.now()}`, role: 'user', text: trimmed };
-    const reply = generateGuideReply(trimmed, { destinations, regions, tours, travelGuideSections });
-
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
-    setPendingReply(reply);
     setStreamingText('');
     setPhase('thinking');
 
-    thinkTimerRef.current = setTimeout(() => {
+    try {
+      const res = await api.post('/api/v1/travel-guide/ask', { question: trimmed }, { auth: false });
+      const reply = {
+        text: res?.answer || 'I could not find an answer right now. Please try rephrasing your question.',
+        links: [],
+      };
+      setPendingReply(reply);
       setPhase('speaking');
+
       const words = reply.text.split(/(\s+)/);
       let cursor = 0;
 
@@ -101,8 +108,18 @@ export default function TravelGuidePage() {
         } else {
           setStreamingText(words.slice(0, cursor).join(''));
         }
-      }, 28);
-    }, 520);
+      }, 24);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          text: err.message || 'Unable to reach the travel guide assistant right now.',
+        },
+      ]);
+      setPhase('idle');
+    }
   };
 
   const handleSubmit = (e) => {
@@ -112,7 +129,7 @@ export default function TravelGuidePage() {
 
   const handleResetChat = () => {
     stopTimers();
-    setMessages([WELCOME_MSG]);
+    setMessages([welcomeMsg]);
     setStreamingText('');
     setPendingReply(null);
     setPhase('idle');
@@ -123,15 +140,13 @@ export default function TravelGuidePage() {
       <div className="mb-4">
         <h1 className="font-display fw-bold h2 mb-1">Ethiopia Travel Guide</h1>
         <p className="text-muted small mb-0">
-          Chat with Selam for instant answers from our 50-destination dataset, or review essential planning notes alongside.
+          Chat with Selam for answers powered by the backend AI travel guide, or review essential planning notes alongside.
         </p>
       </div>
 
       <div className="row g-4 align-items-start">
-        {/* Left: Character-AI Style Animated Travel Guide */}
         <div className="col-lg-7">
           <div className="et-card overflow-hidden">
-            {/* Character Header */}
             <div className="p-3 p-md-4 border-bottom d-flex align-items-center justify-content-between gap-3" style={{ backgroundColor: 'var(--et-surface-subtle)' }}>
               <div className="d-flex align-items-center gap-3">
                 <div className={`et-guide-avatar-wrap ${phase === 'speaking' ? 'is-speaking' : phase === 'thinking' ? 'is-thinking' : ''}`}>
@@ -144,7 +159,7 @@ export default function TravelGuidePage() {
                   <div className="d-flex align-items-center gap-2">
                     <h2 className="font-display fw-bold h5 mb-0">Selam</h2>
                     <span className="badge rounded-pill px-2.5 py-1" style={{ backgroundColor: 'var(--et-accent-soft)', color: 'var(--et-accent)', fontSize: '0.7rem' }}>
-                      <Sparkles size={11} className="me-1" /> Guide Companion
+                      <Sparkles size={11} className="me-1" /> AI Guide Companion
                     </span>
                   </div>
                   <div className="small text-muted">
@@ -152,7 +167,7 @@ export default function TravelGuidePage() {
                       ? 'Checking destination & season notes...'
                       : phase === 'speaking'
                       ? 'Answering...'
-                      : 'Ready · Grounded in EthioTour dataset'}
+                      : 'Ready · Connected to EthioTour API'}
                   </div>
                 </div>
               </div>
@@ -167,14 +182,13 @@ export default function TravelGuidePage() {
               </button>
             </div>
 
-            {/* Conversation Stream */}
             <div ref={streamContainerRef} className="et-chat-stream">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
                   className={`d-flex flex-column et-msg-enter ${msg.role === 'user' ? 'align-items-end' : 'align-items-start'}`}
                 >
-                  <div className={msg.role === 'user' ? 'et-msg-bubble-user small' : 'et-msg-bubble-bot small text-dark'}>
+                  <div className={msg.role === 'user' ? 'et-msg-bubble-user small' : 'et-msg-bubble-bot small text-dark'} style={{ whiteSpace: 'pre-line' }}>
                     {msg.text}
                   </div>
                   {msg.links && msg.links.length > 0 && (
@@ -203,7 +217,7 @@ export default function TravelGuidePage() {
 
               {phase === 'speaking' && (
                 <div className="d-flex align-items-start et-msg-enter">
-                  <div className="et-msg-bubble-bot small text-dark">
+                  <div className="et-msg-bubble-bot small text-dark" style={{ whiteSpace: 'pre-line' }}>
                     {streamingText}
                     <span className="et-typing-caret" />
                   </div>
@@ -211,10 +225,9 @@ export default function TravelGuidePage() {
               )}
             </div>
 
-            {/* Prompt Chips */}
             <div className="px-3 py-2 border-top" style={{ backgroundColor: 'var(--et-surface-subtle)' }}>
               <div className="et-pills-scroll">
-                {GUIDE_PROMPT_CHIPS.map((prompt) => (
+                {PROMPT_CHIPS.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
@@ -229,7 +242,6 @@ export default function TravelGuidePage() {
               </div>
             </div>
 
-            {/* Input Bar */}
             <form onSubmit={handleSubmit} className="p-3 border-top bg-white d-flex gap-2">
               <input
                 type="text"
@@ -252,10 +264,9 @@ export default function TravelGuidePage() {
           </div>
         </div>
 
-        {/* Right: Structured Reference Travel Guide Cards */}
         <div className="col-lg-5 d-flex flex-column gap-3">
           {travelGuideSections.map((sec) => {
-            const Icon = ICONS[sec.id] || ShieldCheck;
+            const Icon = ICONS[sec.slug] || ShieldCheck;
             return (
               <section key={sec.id} className="et-card p-4">
                 <div className="d-flex align-items-center gap-2 mb-2">
@@ -269,7 +280,7 @@ export default function TravelGuidePage() {
                 </div>
                 <p className="text-muted small mb-2">{sec.summary}</p>
                 <ul className="mb-0 small d-flex flex-column gap-1 text-dark ps-3">
-                  {sec.points.map((pt, idx) => (
+                  {(sec.points || []).map((pt, idx) => (
                     <li key={idx}>{pt}</li>
                   ))}
                 </ul>
@@ -280,7 +291,7 @@ export default function TravelGuidePage() {
           <div className="et-card p-4 d-flex align-items-center justify-content-between gap-3">
             <div>
               <h5 className="font-display fw-bold h6 mb-1">Explore All Places</h5>
-              <p className="text-muted small mb-0">Browse all 50 destinations &amp; safety notes.</p>
+              <p className="text-muted small mb-0">Browse all {destinations.length} destinations &amp; safety notes.</p>
             </div>
             <Link to="/destinations" className="btn btn-forest btn-sm px-3 flex-shrink-0">Destinations</Link>
           </div>

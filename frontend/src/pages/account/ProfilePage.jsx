@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -9,11 +9,25 @@ export default function ProfilePage() {
   const { bookings } = useAppData();
 
   const [form, setForm] = useState({
-    name: currentUser.name,
-    phone: currentUser.phone || '',
-    country: currentUser.country || 'Ethiopia',
+    name: currentUser?.name || '',
+    phone: currentUser?.phone || '',
+    country: currentUser?.country || 'Ethiopia',
+    bio: currentUser?.bio || '',
   });
+  const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (currentUser) {
+      setForm({
+        name: currentUser.name || '',
+        phone: currentUser.phone || '',
+        country: currentUser.country || 'Ethiopia',
+        bio: currentUser.bio || '',
+      });
+    }
+  }, [currentUser]);
 
   const myBookingsCount = bookings.filter((b) => b.userId === currentUser.id).length;
   const favTotal =
@@ -22,11 +36,19 @@ export default function ProfilePage() {
     (userFavorites.tours?.length || 0) +
     (userFavorites.hotels?.length || 0);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    updateProfile(form);
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2000);
+    setError('');
+    setSaving(true);
+    try {
+      await updateProfile(form);
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 2000);
+    } catch (err) {
+      setError(err.message || 'Could not update profile.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -66,9 +88,10 @@ export default function ProfilePage() {
 
       <div className="et-card p-4" style={{ maxWidth: 620 }}>
         <h5 className="font-display fw-bold mb-3">Profile Details</h5>
+        {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <form onSubmit={handleSave} className="d-flex flex-column gap-3">
           <div>
-            <label className="form-label small fw-semibold">Full Name</label>
+            <label className="form-label small fw-semibold">Display Name</label>
             <input type="text" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </div>
           <div>
@@ -85,8 +108,14 @@ export default function ProfilePage() {
               <input type="text" className="form-control" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
             </div>
           </div>
+          <div>
+            <label className="form-label small fw-semibold">Bio</label>
+            <textarea className="form-control" rows={2} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Travel interests..." />
+          </div>
           <div className="d-flex align-items-center gap-3 mt-1">
-            <button type="submit" className="btn btn-forest px-4">Save Changes</button>
+            <button type="submit" disabled={saving} className="btn btn-forest px-4">
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
             {savedNotice && (
               <span className="small text-success d-inline-flex align-items-center gap-1">
                 <Check size={15} /> Saved

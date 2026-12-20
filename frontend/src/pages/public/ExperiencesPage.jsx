@@ -1,29 +1,34 @@
 import { useState, useMemo } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { experienceCategories } from '../../data/demoSeed';
 import { SearchActionBar, FilterPills, EmptyState } from '../../components/common/CommonUI';
 import { ExperienceCard } from '../../components/cards/EntityCards';
 
 export default function ExperiencesPage() {
-  const { experiences } = useAppData();
+  const { experiences, loading } = useAppData();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
 
-  const options = [
-    { value: 'all', label: 'All Experiences' },
-    ...experienceCategories.map((c) => ({ value: c, label: c })),
-  ];
+  const published = useMemo(() => experiences.filter((e) => e.isPublished), [experiences]);
+
+  const options = useMemo(() => {
+    const categories = Array.from(new Set(published.map((e) => e.category).filter(Boolean))).sort();
+    return [
+      { value: 'all', label: 'All Experiences' },
+      ...categories.map((c) => ({ value: c, label: c })),
+    ];
+  }, [published]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return experiences.filter((e) => {
-      if (!e.isPublished) return false;
+    return published.filter((e) => {
       if (category !== 'all' && e.category !== category) return false;
-      if (q && !e.title.toLowerCase().includes(q) && !e.locationLabel.toLowerCase().includes(q)) return false;
+      if (q && !e.title.toLowerCase().includes(q) && !e.locationLabel.toLowerCase().includes(q) && !e.summary.toLowerCase().includes(q)) {
+        return false;
+      }
       return true;
     });
-  }, [experiences, query, category]);
+  }, [published, query, category]);
 
   return (
     <div className="container py-4 py-md-5 bg-white">
@@ -40,7 +45,11 @@ export default function ExperiencesPage() {
         <FilterPills options={options} active={category} onChange={setCategory} />
       </div>
 
-      {filtered.length > 0 ? (
+      {loading && experiences.length === 0 ? (
+        <div className="py-5 text-center">
+          <div className="spinner-border text-success" role="status" aria-label="Loading experiences" />
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="row g-4">
           {filtered.map((exp) => (
             <div key={exp.id} className="col-12 col-md-6 col-lg-4">

@@ -14,10 +14,8 @@ import {
   Menu,
   X,
   Compass,
-  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useAppData } from '../context/AppDataContext';
 
 const adminNav = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -31,22 +29,13 @@ const adminNav = [
 ];
 
 export default function AdminLayout() {
-  const { currentUser, signOut, resetAuthSeed } = useAuth();
-  const { resetAllData } = useAppData();
+  const { currentUser, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
-  const handleSignOut = () => {
-    signOut();
+  const handleSignOut = async () => {
+    await signOut();
     navigate('/login');
-  };
-
-  const handleResetDemo = () => {
-    if (window.confirm('Reset all destinations, tours, hotels, bookings, and content to initial demo seed?')) {
-      resetAllData();
-      resetAuthSeed();
-      navigate('/login');
-    }
   };
 
   const sidebarContent = (
@@ -95,13 +84,6 @@ export default function AdminLayout() {
         </Link>
         <button
           type="button"
-          onClick={handleResetDemo}
-          className="btn btn-sm btn-outline-ink d-flex align-items-center justify-content-center gap-2 text-muted"
-        >
-          <RotateCcw size={14} /> Reset Demo Data
-        </button>
-        <button
-          type="button"
           onClick={handleSignOut}
           className="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center gap-2"
         >
@@ -113,10 +95,8 @@ export default function AdminLayout() {
 
   return (
     <div className="min-vh-100 d-flex bg-white">
-      {/* Desktop Sidebar */}
       <aside className="et-admin-sidebar d-none d-lg-block flex-shrink-0">{sidebarContent}</aside>
 
-      {/* Mobile Drawer Sidebar */}
       {sidebarOpen && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-lg-none"
@@ -129,7 +109,6 @@ export default function AdminLayout() {
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex-grow-1 d-flex flex-column min-w-0 bg-white">
         <header className="border-bottom bg-white px-3 px-md-4 py-3 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center gap-2">

@@ -5,16 +5,16 @@ import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { ExperienceCard, TourCard, HotelCard } from '../../components/cards/EntityCards';
 
-const HERO_SPOTLIGHT_IDS = [
-  'lalibela',
-  'bluenile',
-  'gondar',
-  'balemountains',
-  'laketana',
-  'simienmountains',
-  'ertaalevolcano',
-  'hararjugol',
-  'danakildepression',
+const HERO_SPOTLIGHT_SLUGS = [
+  'lalibela-rock-hewn-churches',
+  'blue-nile-falls-tis-abay',
+  'gondar-fasil-ghebbi',
+  'bale-mountains-national-park',
+  'lake-tana-monasteries',
+  'simien-mountains-national-park',
+  'erta-ale-volcano',
+  'harar-jugol-walled-city',
+  'danakil-depression-dallol',
 ];
 
 function getArcDiff(idx, centerIdx, total) {
@@ -34,10 +34,12 @@ export default function HomePage() {
   const publishedDests = useMemo(() => destinations.filter((d) => d.isPublished), [destinations]);
 
   const spotlightDests = useMemo(() => {
-    const picked = HERO_SPOTLIGHT_IDS
-      .map((id) => publishedDests.find((d) => d.id === id))
+    const picked = HERO_SPOTLIGHT_SLUGS
+      .map((slug) => publishedDests.find((d) => d.slug === slug))
       .filter(Boolean);
-    return picked.length >= 5 ? picked : publishedDests.slice(0, 9);
+    if (picked.length >= 5) return picked;
+    const featured = publishedDests.filter((d) => d.isFeatured);
+    return (featured.length >= 5 ? featured : publishedDests).slice(0, 9);
   }, [publishedDests]);
 
   const stepTo = (nextIndex) => {
@@ -61,7 +63,7 @@ export default function HomePage() {
   const { activeIdx, prevIdx } = reel;
 
   const activeSpot = spotlightDests[activeIdx] || spotlightDests[0];
-  const activeRegionName = regions.find((r) => r.id === activeSpot?.regionId)?.name || 'Ethiopia';
+  const activeRegionName = regions.find((r) => r.id === activeSpot?.regionId)?.name || activeSpot?.region || 'Ethiopia';
 
   const featuredDests = siteContent.featuredDestinationIds
     .map((id) => publishedDests.find((d) => d.id === id))
@@ -75,20 +77,29 @@ export default function HomePage() {
     return combined.slice(0, 6);
   }, [featuredDests, publishedDests]);
 
-  const featuredExps = siteContent.featuredExperienceIds
-    .map((id) => experiences.find((e) => e.id === id && e.isPublished))
-    .filter(Boolean)
-    .slice(0, 3);
+  const featuredExps = useMemo(() => {
+    const picked = siteContent.featuredExperienceIds
+      .map((id) => experiences.find((e) => e.id === id && e.isPublished))
+      .filter(Boolean);
+    if (picked.length > 0) return picked.slice(0, 3);
+    return experiences.filter((e) => e.isPublished).slice(0, 3);
+  }, [siteContent.featuredExperienceIds, experiences]);
 
-  const featuredTours = siteContent.featuredTourIds
-    .map((id) => tours.find((t) => t.id === id && t.isPublished))
-    .filter(Boolean)
-    .slice(0, 3);
+  const featuredTours = useMemo(() => {
+    const picked = siteContent.featuredTourIds
+      .map((id) => tours.find((t) => t.id === id && t.isPublished))
+      .filter(Boolean);
+    if (picked.length > 0) return picked.slice(0, 3);
+    return tours.filter((t) => t.isPublished).slice(0, 3);
+  }, [siteContent.featuredTourIds, tours]);
 
-  const featuredHotels = siteContent.featuredHotelIds
-    .map((id) => hotels.find((h) => h.id === id && h.isPublished))
-    .filter(Boolean)
-    .slice(0, 4);
+  const featuredHotels = useMemo(() => {
+    const picked = siteContent.featuredHotelIds
+      .map((id) => hotels.find((h) => h.id === id && h.isPublished))
+      .filter(Boolean);
+    if (picked.length > 0) return picked.slice(0, 4);
+    return hotels.filter((h) => h.isPublished).slice(0, 4);
+  }, [siteContent.featuredHotelIds, hotels]);
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -131,7 +142,7 @@ export default function HomePage() {
           <span className="et-hero-eyebrow mb-3">Land of Origins</span>
 
           <h1 className="font-display fw-bold text-white display-3 mb-4" style={{ maxWidth: 760 }}>
-            Discover Ethiopia.
+            {siteContent.heroTitle || 'Discover Ethiopia.'}
           </h1>
 
           <form onSubmit={handleHeroSearch} className="et-hero-search">
@@ -218,12 +229,12 @@ export default function HomePage() {
             <p className="text-muted small mb-0">Iconic landmarks, highlands, and sacred sites from across Ethiopia.</p>
           </div>
           <Link to="/destinations" className="text-decoration-none fw-semibold small d-inline-flex align-items-center gap-1" style={{ color: 'var(--et-accent)' }}>
-            All 50 places <ArrowRight size={15} />
+            All {publishedDests.length} places <ArrowRight size={15} />
           </Link>
         </div>
         <div className="et-bento-grid">
           {displayedDests.map((dest, idx) => {
-            const regionName = regions.find((r) => r.id === dest.regionId)?.name || dest.regionId;
+            const regionName = regions.find((r) => r.id === dest.regionId)?.name || dest.region;
             const saved = isFavorite('destinations', dest.id);
             const isWide = idx === 0 || idx === 5;
             return (

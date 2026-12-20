@@ -1,16 +1,29 @@
 import { useState } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { experienceCategories } from '../../data/demoSeed';
+import { slugify } from '../../services/mappers';
+
+const EXPERIENCE_CATEGORIES = [
+  'Culture',
+  'Heritage',
+  'Adventure',
+  'Wildlife',
+  'Food & Coffee',
+  'Festivals',
+  'Nature',
+];
 
 const BLANK_EXP = {
   id: '',
+  slug: '',
   title: '',
-  category: 'Culture & Traditions',
-  destinationId: 'lalibela',
+  category: 'Culture',
+  region: 'Amhara',
+  destinationId: '',
   locationLabel: '',
   summary: '',
   description: '',
+  durationHours: 3,
   duration: 'Half Day',
   bestTime: 'Year-round',
   practicalInfo: '',
@@ -19,17 +32,41 @@ const BLANK_EXP = {
 };
 
 export default function AdminExperiencesPage() {
-  const { experiences, destinations, saveExperience, deleteExperience } = useAppData();
+  const { experiences, destinations, regions, saveExperience, deleteExperience } = useAppData();
   const [editing, setEditing] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    saveExperience({
-      ...editing,
-      id: editing.id || `exp-${Date.now()}`,
-      locationLabel: editing.locationLabel || destinations.find((d) => d.id === editing.destinationId)?.name || 'Ethiopia',
-    });
-    setEditing(null);
+    setError('');
+    setSaving(true);
+    try {
+      const dest = destinations.find((d) => d.id === editing.destinationId);
+      await saveExperience({
+        ...editing,
+        id: editing.id || null,
+        slug: editing.slug || slugify(editing.title),
+        destinationId: editing.destinationId || null,
+        region: editing.region || dest?.region || regions[0]?.name || 'Ethiopia',
+        locationLabel: editing.locationLabel || dest?.name || 'Ethiopia',
+      });
+      setEditing(null);
+    } catch (err) {
+      setError(err.message || 'Could not save experience.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (exp) => {
+    if (!window.confirm(`Delete ${exp.title}?`)) return;
+    setError('');
+    try {
+      await deleteExperience(exp.id);
+    } catch (err) {
+      setError(err.message || 'Could not delete experience.');
+    }
   };
 
   return (
@@ -39,10 +76,23 @@ export default function AdminExperiencesPage() {
           <h1 className="font-display fw-bold h3 mb-1">Experience Management</h1>
           <p className="text-muted small mb-0">Organize cultural, culinary, festival, and adventure activities.</p>
         </div>
-        <button type="button" onClick={() => setEditing({ ...BLANK_EXP })} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
+        <button
+          type="button"
+          onClick={() => {
+            setError('');
+            setEditing({
+              ...BLANK_EXP,
+              destinationId: destinations[0]?.id || '',
+              region: regions[0]?.name || 'Amhara',
+            });
+          }}
+          className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1"
+        >
           <Plus size={16} /> Add Experience
         </button>
       </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       <div className="et-card p-3">
         <div className="table-responsive">
@@ -65,8 +115,8 @@ export default function AdminExperiencesPage() {
                   <td>{exp.duration}</td>
                   <td className="text-end">
                     <div className="d-inline-flex gap-1">
-                      <button type="button" onClick={() => setEditing(exp)} className="btn btn-outline-ink btn-sm py-1 px-2"><Edit2 size={13} /></button>
-                      <button type="button" onClick={() => { if (window.confirm(`Delete ${exp.title}?`)) deleteExperience(exp.id); }} className="btn btn-outline-danger btn-sm py-1 px-2"><Trash2 size={13} /></button>
+                      <button type="button" onClick={() => { setError(''); setEditing({ ...exp, destinationId: exp.destinationId || '' }); }} className="btn btn-outline-ink btn-sm py-1 px-2"><Edit2 size={13} /></button>
+                      <button type="button" onClick={() => handleDelete(exp)} className="btn btn-outline-danger btn-sm py-1 px-2"><Trash2 size={13} /></button>
                     </div>
                   </td>
                 </tr>
@@ -93,24 +143,25 @@ export default function AdminExperiencesPage() {
                   <div className="col-md-5">
                     <label className="form-label small fw-semibold">Category</label>
                     <select className="form-select" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-                      {experienceCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+                      {EXPERIENCE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="row g-3">
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Destination</label>
-                    <select className="form-select" value={editing.destinationId} onChange={(e) => setEditing({ ...editing, destinationId: e.target.value })}>
+                    <select className="form-select" value={editing.destinationId || ''} onChange={(e) => setEditing({ ...editing, destinationId: e.target.value })}>
+                      <option value="">None</option>
                       {destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                     </select>
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Location Label</label>
-                    <input type="text" className="form-control" value={editing.locationLabel} onChange={(e) => setEditing({ ...editing, locationLabel: e.target.value })} />
+                    <input type="text" className="form-control" value={editing.locationLabel || ''} onChange={(e) => setEditing({ ...editing, locationLabel: e.target.value })} />
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Image URL</label>
-                    <input type="text" className="form-control" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
+                    <input type="text" className="form-control" value={editing.imageUrl || ''} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
                   </div>
                 </div>
                 <div>
@@ -124,7 +175,9 @@ export default function AdminExperiencesPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-forest btn-sm px-4">Save Experience</button>
+                <button type="submit" disabled={saving} className="btn btn-forest btn-sm px-4">
+                  {saving ? 'Saving...' : 'Save Experience'}
+                </button>
               </div>
             </form>
           </div>

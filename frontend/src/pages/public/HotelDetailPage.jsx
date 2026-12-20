@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, MapPin, Check, Heart, CalendarPlus } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
@@ -9,12 +9,28 @@ import { AddToTripModal, EmptyState, RatingStars } from '../../components/common
 export default function HotelDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { hotels, destinations } = useAppData();
+  const { hotels, destinations, fetchHotelDetail } = useAppData();
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   const [tripOpen, setTripOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const hotel = hotels.find((h) => h.id === id);
+  const hotel = hotels.find((h) => h.id === id || h.slug === id);
+
+  useEffect(() => {
+    if (hotel) return;
+    setLoading(true);
+    fetchHotelDetail(id).catch(() => {}).finally(() => setLoading(false));
+  }, [id, hotel, fetchHotelDetail]);
+
+  if (!hotel && loading) {
+    return (
+      <div className="container py-5 text-center">
+        <div className="spinner-border text-success" role="status" aria-label="Loading hotel" />
+      </div>
+    );
+  }
+
   if (!hotel) {
     return (
       <div className="container py-5">
@@ -87,50 +103,54 @@ export default function HotelDetailPage() {
             <p className="text-muted mb-0">{hotel.description}</p>
           </div>
 
-          <div className="et-card p-4 mb-4">
-            <h4 className="font-display fw-bold h5 mb-3">Amenities</h4>
-            <div className="row g-2 small">
-              {hotel.amenities.map((a) => (
-                <div key={a} className="col-6 col-md-4 d-flex align-items-center gap-2">
-                  <Check size={15} className="text-success" />
-                  <span>{a}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="et-card p-4">
-            <h4 className="font-display fw-bold h5 mb-3">Room Options (Sample Data)</h4>
-            <div className="d-flex flex-column gap-3">
-              {hotel.rooms.map((room) => {
-                const selected = room.id === activeRoomId;
-                return (
-                  <div
-                    key={room.id}
-                    className="p-3 rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3"
-                    style={{ borderColor: selected ? 'var(--et-accent)' : 'var(--et-border)', backgroundColor: selected ? 'var(--et-accent-soft)' : '#ffffff' }}
-                  >
-                    <div>
-                      <h6 className="font-display fw-bold mb-1">{room.name}</h6>
-                      <span className="small text-muted">Up to {room.capacity} guests · {room.availableCount} sample rooms</span>
-                    </div>
-                    <div className="d-flex align-items-center gap-3">
-                      <span className="font-display fw-bold" style={{ color: 'var(--et-accent)' }}>
-                        {room.pricePerNightEtb.toLocaleString()} ETB/night
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedRoomId(room.id)}
-                        className={`btn btn-sm ${selected ? 'btn-forest' : 'btn-outline-ink'}`}
-                      >
-                        {selected ? 'Selected' : 'Select'}
-                      </button>
-                    </div>
+          {hotel.amenities.length > 0 && (
+            <div className="et-card p-4 mb-4">
+              <h4 className="font-display fw-bold h5 mb-3">Amenities</h4>
+              <div className="row g-2 small">
+                {hotel.amenities.map((a) => (
+                  <div key={a} className="col-6 col-md-4 d-flex align-items-center gap-2">
+                    <Check size={15} className="text-success" />
+                    <span>{a}</span>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {hotel.rooms.length > 0 && (
+            <div className="et-card p-4">
+              <h4 className="font-display fw-bold h5 mb-3">Room Options</h4>
+              <div className="d-flex flex-column gap-3">
+                {hotel.rooms.map((room) => {
+                  const selected = room.id === activeRoomId;
+                  return (
+                    <div
+                      key={room.id}
+                      className="p-3 rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3"
+                      style={{ borderColor: selected ? 'var(--et-accent)' : 'var(--et-border)', backgroundColor: selected ? 'var(--et-accent-soft)' : '#ffffff' }}
+                    >
+                      <div>
+                        <h6 className="font-display fw-bold mb-1">{room.name}</h6>
+                        <span className="small text-muted">Up to {room.capacity} guests · {room.availableCount} rooms</span>
+                      </div>
+                      <div className="d-flex align-items-center gap-3">
+                        <span className="font-display fw-bold" style={{ color: 'var(--et-accent)' }}>
+                          {room.pricePerNightEtb.toLocaleString()} ETB/night
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedRoomId(room.id)}
+                          className={`btn btn-sm ${selected ? 'btn-forest' : 'btn-outline-ink'}`}
+                        >
+                          {selected ? 'Selected' : 'Select'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="col-lg-4">

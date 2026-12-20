@@ -1,154 +1,214 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { initialUsers, initialFavorites, initialTrips } from '../data/demoSeed';
-import { readStorage, writeStorage } from '../services/storage';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { api, fetchAllPages, setAuthFailureHandler } from '../services/api';
+import { readTokens, writeTokens, clearTokens } from '../services/storage';
+import {
+  CONTENT_TYPE_BY_KIND,
+  KIND_BY_CONTENT_TYPE,
+  mapTrip,
+  mapUser,
+} from '../services/mappers';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [users, setUsers] = useState(() => readStorage('users', initialUsers));
-  const [currentUserId, setCurrentUserId] = useState(() => readStorage('session_user_id', null));
-  const [favoritesByUser, setFavoritesByUser] = useState(() => readStorage('favorites', initialFavorites));
-  const [trips, setTrips] = useState(() => readStorage('trips', initialTrips));
+const EMPTY_FAVORITES = {
+  destinations: [],
+  experiences: [],
+  tours: [],
+  hotels: [],
+};
 
-  useEffect(() => writeStorage('users', users), [users]);
-  useEffect(() => writeStorage('session_user_id', currentUserId), [currentUserId]);
-  useEffect(() => writeStorage('favorites', favoritesByUser), [favoritesByUser]);
-  useEffect(() => writeStorage('trips', trips), [trips]);
-
-  const currentUser = users.find((u) => u.id === currentUserId) || null;
-
-  const signIn = useCallback((email, password) => {
-    const normalized = email.trim().toLowerCase();
-    const user = users.find((u) => u.email.toLowerCase() === normalized);
-    if (!user) return { ok: false, error: 'No account found with that email.' };
-    if (user.passwordDemo !== password) return { ok: false, error: 'Incorrect password.' };
-    if (user.status === 'suspended') return { ok: false, error: 'This demo account is suspended.' };
-    setCurrentUserId(user.id);
-    return { ok: true, user };
-  }, [users]);
-
-  const signUp = useCallback(({ name, email, password, phone = '', country = 'Ethiopia' }) => {
-    const normalized = email.trim().toLowerCase();
-    if (users.some((u) => u.email.toLowerCase() === normalized)) {
-      return { ok: false, error: 'An account with this email already exists.' };
+function groupFavorites(list) {
+  const grouped = { destinations: [], experiences: [], tours: [], hotels: [] };
+  for (const fav of list) {
+    const kind = KIND_BY_CONTENT_TYPE[fav.contentType];
+    if (kind && !grouped[kind].includes(fav.contentId)) {
+      grouped[kind].push(fav.contentId);
     }
-    const newUser = {
-      id: `usr-${Date.now()}`,
-      name: name.trim(),
-      email: normalized,
-      passwordDemo: password,
-      role: 'customer',
-      status: 'active',
-      phone: phone.trim(),
-      country: country.trim() || 'Ethiopia',
-      joinedAt: new Date().toISOString().split('T')[0],
+  }
+  return grouped;
+}
+
+export function AuthProvider({ children }) {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [userFavorites, setUserFavorites] = useState(EMPTY_FAVORITES);
+  const [userTrips, setUserTrips] = useState([]);
+
+  const resetSessionState = useCallback(() => {
+    setCurrentUser(null);
+    setUserFavorites(EMPTY_FAVORITES);
+    setUserTrips([]);
+  }, []);
+
+  const hydrateUserSession = useCallback(async (initialUser = null) => {
+    const [me, profile, favs, trips] = await Promise.all([
+      initialUser ? Promise.resolve(initialUser) : api.get('/api/v1/auth/me'),
+      api.get('/api/v1/profile').catch(() => null),
+      fetchAllPages('/api/v1/favorites', {}, 100).catch(() => []),
+      api.get('/api/v1/trips').catch(() => []),
+    ]);
+    const user = mapUser(me, profile);
+    setCurrentUser(user);
+    setUserFavorites(groupFavorites(favs));
+    setUserTrips((trips || []).map(mapTrip));
+    return user;
+  }, []);
+
+  useEffect(() => {
+    setAuthFailureHandler(() => {
+      resetSessionState();
+    });
+    return () => setAuthFailureHandler(null);
+  }, [resetSessionState]);
+
+  useEffect(() => {
+    let active = true;
+    const tokens = readTokens();
+    if (!tokens?.accessToken) {
+      setAuthReady(true);
+      return undefined;
+    }
+
+    hydrateUserSession()
+      .catch(() => {
+        clearTokens();
+        if (active) resetSessionState();
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
+
+    return () => {
+      active = false;
     };
-    setUsers((prev) => [newUser, ...prev]);
-    setCurrentUserId(newUser.id);
-    return { ok: true, user: newUser };
-  }, [users]);
+  }, [hydrateUserSession, resetSessionState]);
 
-  const signOut = useCallback(() => {
-    setCurrentUserId(null);
-  }, []);
+  const signIn = useCallback(async (email, password) => {
+    try {
+      const auth = await api.post(
+        '/api/v1/auth/login',
+        { email: email.trim(), password },
+        { auth: false }
+      );
+      writeTokens({ accessToken: auth.accessToken, refreshToken: auth.refreshToken });
+      const user = await hydrateUserSession(auth.user);
+      return { ok: true, user };
+    } catch (err) {
+      return { ok: false, error: err.message || 'Sign in failed.' };
+    }
+  }, [hydrateUserSession]);
 
-  const updateProfile = useCallback((updates) => {
-    if (!currentUserId) return;
-    setUsers((prev) => prev.map((u) => (u.id === currentUserId ? { ...u, ...updates } : u)));
-  }, [currentUserId]);
+  const signUp = useCallback(async ({ name, email, password, phone = '', country = 'Ethiopia' }) => {
+    try {
+      await api.post(
+        '/api/v1/auth/register',
+        {
+          fullName: name.trim(),
+          email: email.trim(),
+          password,
+          phone: phone.trim() || null,
+          country: country.trim() || 'Ethiopia',
+        },
+        { auth: false }
+      );
+      return await signIn(email, password);
+    } catch (err) {
+      return { ok: false, error: err.message || 'Registration failed.' };
+    }
+  }, [signIn]);
 
-  const toggleUserStatus = useCallback((userId) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === userId ? { ...u, status: u.status === 'active' ? 'suspended' : 'active' } : u
-      )
-    );
-  }, []);
+  const signOut = useCallback(async () => {
+    const tokens = readTokens();
+    clearTokens();
+    resetSessionState();
+    if (tokens?.refreshToken) {
+      await api.post('/api/v1/auth/logout', { refreshToken: tokens.refreshToken }, { auth: false }).catch(() => {});
+    }
+  }, [resetSessionState]);
 
-  // Favorites scoped to active user
-  const userFavorites = useMemo(() => {
-    if (!currentUserId) return { destinations: [], experiences: [], tours: [], hotels: [] };
-    return favoritesByUser[currentUserId] || { destinations: [], experiences: [], tours: [], hotels: [] };
-  }, [currentUserId, favoritesByUser]);
+  const updateProfile = useCallback(async (updates) => {
+    const updated = await api.put('/api/v1/profile', {
+      displayName: (updates.name || currentUser?.name || '').trim(),
+      phone: updates.phone ?? currentUser?.phone ?? '',
+      country: updates.country ?? currentUser?.country ?? 'Ethiopia',
+      bio: updates.bio ?? currentUser?.bio ?? '',
+    });
+    const nextUser = mapUser(updated, updated);
+    setCurrentUser(nextUser);
+    return nextUser;
+  }, [currentUser]);
 
   const isFavorite = useCallback((kind, itemId) => {
     return (userFavorites[kind] || []).includes(itemId);
   }, [userFavorites]);
 
-  const toggleFavorite = useCallback((kind, itemId) => {
-    if (!currentUserId) return false;
-    setFavoritesByUser((prev) => {
-      const current = prev[currentUserId] || { destinations: [], experiences: [], tours: [], hotels: [] };
-      const list = current[kind] || [];
-      const nextList = list.includes(itemId) ? list.filter((id) => id !== itemId) : [...list, itemId];
-      return {
-        ...prev,
-        [currentUserId]: { ...current, [kind]: nextList },
-      };
+  const toggleFavorite = useCallback(async (kind, itemId) => {
+    if (!currentUser) return false;
+    const contentType = CONTENT_TYPE_BY_KIND[kind];
+    if (!contentType) return false;
+
+    const res = await api.post('/api/v1/favorites/toggle', {
+      contentType,
+      contentId: itemId,
     });
-    return true;
-  }, [currentUserId]);
 
-  // Trips scoped to active user
-  const userTrips = currentUserId ? trips.filter((t) => t.userId === currentUserId) : [];
+    setUserFavorites((prev) => {
+      const list = prev[kind] || [];
+      const exists = list.includes(itemId);
+      const nextList = res.favorited
+        ? (exists ? list : [...list, itemId])
+        : list.filter((id) => id !== itemId);
+      return { ...prev, [kind]: nextList };
+    });
+    return Boolean(res.favorited);
+  }, [currentUser]);
 
-  const createTrip = useCallback(({ title, startDate = '', endDate = '', notes = '' }) => {
-    if (!currentUserId) return null;
-    const trip = {
-      id: `trip-${Date.now()}`,
-      userId: currentUserId,
+  const createTrip = useCallback(async ({ title, startDate = '', endDate = '', notes = '' }) => {
+    if (!currentUser) return null;
+    const created = await api.post('/api/v1/trips', {
       title: title.trim(),
-      startDate,
-      endDate,
-      notes,
-      items: [],
-    };
-    setTrips((prev) => [trip, ...prev]);
-    return trip;
-  }, [currentUserId]);
+      startDate: startDate || null,
+      endDate: endDate || null,
+      notes: notes || null,
+    });
+    const mapped = mapTrip(created);
+    setUserTrips((prev) => [mapped, ...prev]);
+    return mapped;
+  }, [currentUser]);
 
-  const deleteTrip = useCallback((tripId) => {
-    setTrips((prev) => prev.filter((t) => t.id !== tripId));
+  const deleteTrip = useCallback(async (tripId) => {
+    await api.del(`/api/v1/trips/${tripId}`);
+    setUserTrips((prev) => prev.filter((t) => t.id !== tripId));
   }, []);
 
-  const addItemToTrip = useCallback((tripId, kind, itemId, dayNumber = 1) => {
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        if (t.items.some((i) => i.kind === kind && i.itemId === itemId)) return t;
-        return {
-          ...t,
-          items: [...t.items, { id: `ti-${Date.now()}`, kind, itemId, dayNumber }],
-        };
-      })
-    );
+  const addItemToTrip = useCallback(async (tripId, kind, itemId, dayNumber = 1) => {
+    const contentType = CONTENT_TYPE_BY_KIND[kind];
+    const updated = await api.post(`/api/v1/trips/${tripId}/items`, {
+      contentType,
+      itemId,
+      dayNumber,
+    });
+    const mapped = mapTrip(updated);
+    setUserTrips((prev) => prev.map((t) => (t.id === tripId ? mapped : t)));
+    return mapped;
   }, []);
 
-  const removeItemFromTrip = useCallback((tripId, itemEntryId) => {
-    setTrips((prev) =>
-      prev.map((t) =>
-        t.id === tripId ? { ...t, items: t.items.filter((i) => i.id !== itemEntryId) } : t
-      )
-    );
-  }, []);
-
-  const resetAuthSeed = useCallback(() => {
-    setUsers(initialUsers);
-    setFavoritesByUser(initialFavorites);
-    setTrips(initialTrips);
-    setCurrentUserId(null);
+  const removeItemFromTrip = useCallback(async (tripId, itemEntryId) => {
+    const updated = await api.del(`/api/v1/trips/${tripId}/items/${itemEntryId}`);
+    const mapped = mapTrip(updated);
+    setUserTrips((prev) => prev.map((t) => (t.id === tripId ? mapped : t)));
+    return mapped;
   }, []);
 
   return (
     <AuthContext.Provider
       value={{
-        users,
         currentUser,
+        authReady,
         signIn,
         signUp,
         signOut,
         updateProfile,
-        toggleUserStatus,
         userFavorites,
         isFavorite,
         toggleFavorite,
@@ -157,7 +217,6 @@ export function AuthProvider({ children }) {
         deleteTrip,
         addItemToTrip,
         removeItemFromTrip,
-        resetAuthSeed,
       }}
     >
       {children}

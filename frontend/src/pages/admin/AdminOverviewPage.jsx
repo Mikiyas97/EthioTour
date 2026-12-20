@@ -1,26 +1,35 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Briefcase, Building2, Users, CalendarCheck, Clock, ArrowRight } from 'lucide-react';
-import { useAppData } from '../../context/AppDataContext';
-import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
+import { mapBooking } from '../../services/mappers';
 import { StatusBadge } from '../../components/common/CommonUI';
 
 export default function AdminOverviewPage() {
-  const { destinations, tours, hotels, bookings } = useAppData();
-  const { users } = useAuth();
+  const [overview, setOverview] = useState(null);
+  const [error, setError] = useState('');
 
-  const pendingCount = bookings.filter((b) => b.status === 'pending').length;
-  const confirmedCount = bookings.filter((b) => b.status === 'confirmed').length;
-  const totalSimulatedEtb = bookings
-    .filter((b) => b.status === 'confirmed' || b.status === 'completed')
-    .reduce((sum, b) => sum + (b.totalPriceEtb || 0), 0);
+  useEffect(() => {
+    let active = true;
+    api.get('/api/v1/admin/overview')
+      .then((data) => {
+        if (active) setOverview(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Failed to load dashboard overview.');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const kpis = [
-    { label: 'Total Destinations', value: destinations.length, icon: MapPin, to: '/admin/destinations' },
-    { label: 'Active Tours', value: tours.filter((t) => t.isPublished).length, icon: Briefcase, to: '/admin/tours' },
-    { label: 'Hotels Listed', value: hotels.length, icon: Building2, to: '/admin/hotels' },
-    { label: 'Registered Users', value: users.length, icon: Users, to: '/admin/users' },
-    { label: 'Pending Bookings', value: pendingCount, icon: Clock, to: '/admin/bookings' },
-    { label: 'Confirmed Bookings', value: confirmedCount, icon: CalendarCheck, to: '/admin/bookings' },
+    { label: 'Total Destinations', value: overview?.totalDestinations ?? '—', icon: MapPin, to: '/admin/destinations' },
+    { label: 'Active Tours', value: overview?.activeTours ?? '—', icon: Briefcase, to: '/admin/tours' },
+    { label: 'Hotels Listed', value: overview?.hotelsListed ?? '—', icon: Building2, to: '/admin/hotels' },
+    { label: 'Registered Users', value: overview?.registeredUsers ?? '—', icon: Users, to: '/admin/users' },
+    { label: 'Pending Bookings', value: overview?.pendingBookings ?? '—', icon: Clock, to: '/admin/bookings' },
+    { label: 'Confirmed Bookings', value: overview?.confirmedBookings ?? '—', icon: CalendarCheck, to: '/admin/bookings' },
   ];
 
   const shortcuts = [
@@ -30,20 +39,25 @@ export default function AdminOverviewPage() {
     { label: 'Homepage Selections', to: '/admin/content' },
   ];
 
+  const recentBookings = (overview?.recentBookings || []).map(mapBooking);
+
   return (
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h1 className="font-display fw-bold h3 mb-1">Admin Dashboard</h1>
-          <p className="text-muted small mb-0">Live overview synchronized with public pages and customer bookings.</p>
+          <p className="text-muted small mb-0">Live overview synchronized with backend database and customer bookings.</p>
         </div>
         <div className="et-card px-3 py-2">
           <span className="small text-muted me-2">Confirmed Volume:</span>
-          <strong className="font-display" style={{ color: 'var(--et-accent)' }}>{totalSimulatedEtb.toLocaleString()} ETB</strong>
+          <strong className="font-display" style={{ color: 'var(--et-accent)' }}>
+            {Number(overview?.confirmedVolumeEtb || 0).toLocaleString()} ETB
+          </strong>
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
+
       <div className="row g-3 mb-4">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="col-6 col-md-4 col-xl-2">
@@ -63,7 +77,6 @@ export default function AdminOverviewPage() {
         ))}
       </div>
 
-      {/* Quick Shortcuts */}
       <div className="et-card p-4 mb-4">
         <h5 className="font-display fw-bold h6 mb-3">Management Shortcuts</h5>
         <div className="d-flex flex-wrap gap-2">
@@ -75,7 +88,6 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* Recent Bookings */}
       <div className="et-card p-4">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="font-display fw-bold h6 mb-0">Recent Bookings</h5>
@@ -96,7 +108,7 @@ export default function AdminOverviewPage() {
               </tr>
             </thead>
             <tbody>
-              {bookings.slice(0, 6).map((b) => (
+              {recentBookings.map((b) => (
                 <tr key={b.id}>
                   <td className="fw-semibold">{b.referenceCode}</td>
                   <td className="text-uppercase text-muted">{b.type}</td>
@@ -106,6 +118,11 @@ export default function AdminOverviewPage() {
                   <td><StatusBadge status={b.status} /></td>
                 </tr>
               ))}
+              {recentBookings.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-muted text-center py-3">No recent bookings.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

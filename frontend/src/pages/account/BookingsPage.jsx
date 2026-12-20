@@ -7,8 +7,10 @@ import { StatusBadge, DemoNoticeBanner, EmptyState } from '../../components/comm
 
 export default function BookingsPage() {
   const { currentUser } = useAuth();
-  const { bookings, updateBookingStatus } = useAppData();
+  const { bookings, cancelBooking } = useAppData();
   const [filter, setFilter] = useState('all');
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
 
   const myBookings = bookings.filter((b) => {
     if (b.userId !== currentUser.id) return false;
@@ -16,16 +18,30 @@ export default function BookingsPage() {
     return true;
   });
 
+  const handleCancel = async (bookingId) => {
+    setError('');
+    setBusyId(bookingId);
+    try {
+      await cancelBooking(bookingId);
+    } catch (err) {
+      setError(err.message || 'Unable to cancel booking.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div>
       <div className="mb-3">
         <h1 className="font-display fw-bold h3 mb-1">My Bookings</h1>
-        <p className="text-muted small mb-0">Track simulated tour and hotel booking requests and status updates.</p>
+        <p className="text-muted small mb-0">Track tour and hotel booking requests and status updates.</p>
       </div>
 
       <div className="mb-4">
         <DemoNoticeBanner compact />
       </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       <div className="btn-group mb-4" role="group" aria-label="Filter bookings">
         {[
@@ -69,7 +85,7 @@ export default function BookingsPage() {
                   )}
                   {bk.type === 'hotel' && bk.hotelDetails && (
                     <p className="small text-muted mb-0">
-                      Room: <strong>{bk.hotelDetails.roomName}</strong> · {bk.hotelDetails.checkIn} to {bk.hotelDetails.checkOut} ({bk.hotelDetails.nights} nights, {bk.hotelDetails.guests} guests)
+                      Room: <strong>{bk.hotelDetails.roomName || 'Standard'}</strong> · {bk.hotelDetails.checkIn} to {bk.hotelDetails.checkOut} ({bk.hotelDetails.nights} nights, {bk.hotelDetails.guests} guests)
                     </p>
                   )}
                 </div>
@@ -85,10 +101,11 @@ export default function BookingsPage() {
                   {(bk.status === 'pending' || bk.status === 'confirmed') && (
                     <button
                       type="button"
-                      onClick={() => updateBookingStatus(bk.id, 'cancelled')}
+                      disabled={busyId === bk.id}
+                      onClick={() => handleCancel(bk.id)}
                       className="btn btn-outline-danger btn-sm"
                     >
-                      Cancel Booking
+                      {busyId === bk.id ? 'Cancelling...' : 'Cancel Booking'}
                     </button>
                   )}
                 </div>
@@ -100,7 +117,7 @@ export default function BookingsPage() {
         <EmptyState
           icon={CalendarCheck}
           title="No bookings yet"
-          description="Explore curated tour packages or accommodations to submit a simulated booking."
+          description="Explore curated tour packages or accommodations to submit a booking."
           action={<Link to="/tours" className="btn btn-forest btn-sm px-4">Browse Tours</Link>}
         />
       )}

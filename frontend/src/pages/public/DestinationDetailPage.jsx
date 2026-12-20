@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -34,14 +34,36 @@ const TABS = [
 export default function DestinationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { destinations, regions, hotels, tours, experiences } = useAppData();
+  const { destinations, regions, hotels, tours, experiences, fetchDestinationDetail } = useAppData();
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [tripModalOpen, setTripModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(true);
 
-  const destination = destinations.find((d) => d.id === id);
+  const destination = destinations.find((d) => d.id === id || d.slug === id);
+
+  useEffect(() => {
+    let active = true;
+    setDetailLoading(true);
+    fetchDestinationDetail(id)
+      .catch(() => {})
+      .finally(() => {
+        if (active) setDetailLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, fetchDestinationDetail]);
+
+  if (!destination && detailLoading) {
+    return (
+      <div className="container py-5 text-center">
+        <div className="spinner-border text-success" role="status" aria-label="Loading destination" />
+      </div>
+    );
+  }
 
   if (!destination) {
     return (
@@ -56,7 +78,7 @@ export default function DestinationDetailPage() {
     );
   }
 
-  const region = regions.find((r) => r.id === destination.regionId);
+  const region = regions.find((r) => r.id === destination.regionId || r.name === destination.region);
   const nearbyHotels = hotels.filter((h) => h.isPublished && h.destinationIds.includes(destination.id));
   const relatedTours = tours.filter((t) => t.isPublished && t.destinationIds.includes(destination.id));
   const relatedExperiences = experiences.filter((e) => e.isPublished && e.destinationId === destination.id);
@@ -84,12 +106,11 @@ export default function DestinationDetailPage() {
 
   return (
     <div className="bg-white pb-5">
-      {/* Full-bleed Cover Hero matching reference screenshot */}
+      {/* Full-bleed Cover Hero */}
       <div className="et-detail-hero">
         <img src={destination.imageUrl} alt={destination.name} />
         <div className="et-detail-scrim" />
 
-        {/* Top Back Button */}
         <div className="position-absolute top-0 start-0 end-0 p-3 p-md-4 z-1">
           <div className="mx-auto" style={{ maxWidth: 960 }}>
             <Link to="/destinations" className="et-hero-glass-btn rounded-circle p-0" style={{ width: 42, height: 42 }} aria-label="Back to destinations">
@@ -98,14 +119,13 @@ export default function DestinationDetailPage() {
           </div>
         </div>
 
-        {/* Bottom Overlay Metadata + Action Cluster */}
         <div className="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 z-1">
           <div className="mx-auto d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3" style={{ maxWidth: 960 }}>
             <div>
               <div className="d-flex flex-wrap gap-2 mb-2">
-                {region && (
+                {(region || destination.region) && (
                   <span className="badge rounded-pill px-3 py-1.5 fw-semibold" style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff' }}>
-                    {region.name}
+                    {region?.name || destination.region}
                   </span>
                 )}
                 {destination.categories.map((cat) => (
@@ -167,9 +187,8 @@ export default function DestinationDetailPage() {
         </div>
       </div>
 
-      {/* Main Content Container on Pure White */}
+      {/* Main Content Container */}
       <div className="mx-auto px-3 px-md-4 pt-3" style={{ maxWidth: 960 }}>
-        {/* Primary 2-Button CTA Row matching screenshot */}
         <div className="row g-2 mb-4">
           <div className="col-12 col-sm-6">
             <button
@@ -193,7 +212,6 @@ export default function DestinationDetailPage() {
           </div>
         </div>
 
-        {/* Segmented Horizontal Tabs matching screenshot */}
         <div className="et-tab-track mb-4">
           {TABS.map((tab) => {
             const count =
@@ -228,7 +246,6 @@ export default function DestinationDetailPage() {
           })}
         </div>
 
-        {/* Tab Panels */}
         {activeTab === 'overview' && (
           <div className="d-flex flex-column gap-3">
             <div className="et-card p-4">
@@ -241,7 +258,7 @@ export default function DestinationDetailPage() {
               <div className="row g-3 small">
                 <div className="col-sm-6">
                   <div className="text-muted">Region</div>
-                  <div className="fw-semibold">{region?.name || destination.regionId}</div>
+                  <div className="fw-semibold">{region?.name || destination.region}</div>
                 </div>
                 <div className="col-sm-6">
                   <div className="text-muted">Best Time to Visit</div>
@@ -258,10 +275,12 @@ export default function DestinationDetailPage() {
               </div>
             </div>
 
-            <div className="et-card p-4">
-              <h3 className="font-display fw-bold h5 mb-2">Cultural Highlights</h3>
-              <p className="text-muted mb-0 lh-lg">{destination.culturalNote}</p>
-            </div>
+            {destination.culturalNote && (
+              <div className="et-card p-4">
+                <h3 className="font-display fw-bold h5 mb-2">Cultural Highlights</h3>
+                <p className="text-muted mb-0 lh-lg">{destination.culturalNote}</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -273,7 +292,9 @@ export default function DestinationDetailPage() {
             </div>
             <div className="et-card p-4">
               <h3 className="font-display fw-bold h5 mb-2">Local Traditions &amp; Heritage</h3>
-              <p className="text-muted mb-0 lh-lg">{destination.culturalNote}</p>
+              <p className="text-muted mb-0 lh-lg">
+                {destination.culturalNote || 'Respect local traditions, religious dress codes, and community customs when visiting.'}
+              </p>
             </div>
           </div>
         )}
@@ -282,7 +303,9 @@ export default function DestinationDetailPage() {
           <div className="d-flex flex-column gap-3">
             <div className="et-card p-4">
               <h3 className="font-display fw-bold h5 mb-2">Safety Guidelines</h3>
-              <p className="text-muted mb-0 lh-lg">{destination.safetyGuideline}</p>
+              <p className="text-muted mb-0 lh-lg">
+                {destination.safetyGuideline || 'Follow guidance from licensed park rangers or local cultural guides and stay hydrated.'}
+              </p>
             </div>
             <div className="et-card p-4">
               <h3 className="font-display fw-bold h5 mb-3">Practical Visitor Information</h3>
@@ -365,10 +388,9 @@ export default function DestinationDetailPage() {
           </div>
         )}
 
-        {/* Related Destinations */}
         {relatedDestinations.length > 0 && (
           <section className="mt-5 pt-4 border-top">
-            <h3 className="font-display fw-bold h4 mb-3">More in {region?.name}</h3>
+            <h3 className="font-display fw-bold h4 mb-3">More in {region?.name || destination.region}</h3>
             <div className="row g-4">
               {relatedDestinations.map((d) => (
                 <div key={d.id} className="col-12 col-md-4">

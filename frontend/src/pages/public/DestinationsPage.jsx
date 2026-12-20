@@ -1,46 +1,69 @@
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Compass, Landmark, Mountain, Trees, Waves, Sparkles, Building2, Award } from 'lucide-react';
+import { Compass, Landmark, Mountain, Trees, Sparkles, Building2, Award } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { SearchActionBar, FilterPills, EmptyState } from '../../components/common/CommonUI';
 import { DestinationCard } from '../../components/cards/EntityCards';
 
-const CATEGORY_OPTIONS = [
-  { value: 'all', label: 'All Categories', icon: Compass },
-  { value: 'Historical & Heritage', label: 'Historical', icon: Landmark },
-  { value: 'Nature & Mountains', label: 'Mountains & Nature', icon: Mountain },
-  { value: 'Wildlife & Parks', label: 'Wildlife', icon: Trees },
-  { value: 'Lakes & Falls', label: 'Lakes & Falls', icon: Waves },
-  { value: 'Sacred Sites', label: 'Sacred Sites', icon: Sparkles },
-  { value: 'Cities & Culture', label: 'Cities & Culture', icon: Building2 },
-];
+const CATEGORY_ICONS = {
+  Heritage: Landmark,
+  Nature: Mountain,
+  Adventure: Compass,
+  Wildlife: Trees,
+  Culture: Building2,
+  Landmark: Sparkles,
+};
 
 export default function DestinationsPage() {
-  const { destinations, regions } = useAppData();
+  const { destinations, regions, loading } = useAppData();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [regionFilter, setRegionFilter] = useState(searchParams.get('region') || 'all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [unescoOnly, setUnescoOnly] = useState(false);
 
+  const publishedDestinations = useMemo(
+    () => destinations.filter((d) => d.isPublished),
+    [destinations]
+  );
+
+  const categoryOptions = useMemo(() => {
+    const unique = new Set();
+    publishedDestinations.forEach((d) => {
+      d.categories.forEach((c) => unique.add(c));
+    });
+    return [
+      { value: 'all', label: 'All Categories', icon: Compass },
+      ...Array.from(unique).sort().map((cat) => ({
+        value: cat,
+        label: cat,
+        icon: CATEGORY_ICONS[cat] || Compass,
+      })),
+    ];
+  }, [publishedDestinations]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return destinations.filter((d) => {
-      if (!d.isPublished) return false;
-      if (regionFilter !== 'all' && d.regionId !== regionFilter) return false;
-      if (categoryFilter !== 'all' && !d.categories.includes(categoryFilter)) return false;
+    return publishedDestinations.filter((d) => {
+      if (regionFilter !== 'all' && d.regionId !== regionFilter && d.region.toLowerCase() !== regionFilter.toLowerCase()) {
+        return false;
+      }
+      if (categoryFilter !== 'all' && !d.categories.includes(categoryFilter) && d.category !== categoryFilter) {
+        return false;
+      }
       if (unescoOnly && !d.isUnesco) return false;
       if (
         q &&
         !d.name.toLowerCase().includes(q) &&
         !d.shortSummary.toLowerCase().includes(q) &&
-        !d.backgroundHistory.toLowerCase().includes(q)
+        !d.backgroundHistory.toLowerCase().includes(q) &&
+        !d.region.toLowerCase().includes(q)
       ) {
         return false;
       }
       return true;
     });
-  }, [destinations, query, regionFilter, categoryFilter, unescoOnly]);
+  }, [publishedDestinations, query, regionFilter, categoryFilter, unescoOnly]);
 
   const clearAll = () => {
     setQuery('');
@@ -54,7 +77,7 @@ export default function DestinationsPage() {
       <div className="mb-4">
         <h1 className="font-display fw-bold h2 mb-1">Explore Destinations</h1>
         <p className="text-muted small mb-0">
-          Browse {destinations.filter((d) => d.isPublished).length} Ethiopian landmarks, national parks, and historic regions.
+          Browse {publishedDestinations.length} Ethiopian landmarks, national parks, and historic regions.
         </p>
       </div>
 
@@ -93,7 +116,7 @@ export default function DestinationsPage() {
       </div>
 
       <div className="mb-4">
-        <FilterPills options={CATEGORY_OPTIONS} active={categoryFilter} onChange={setCategoryFilter} />
+        <FilterPills options={categoryOptions} active={categoryFilter} onChange={setCategoryFilter} />
       </div>
 
       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -105,7 +128,11 @@ export default function DestinationsPage() {
         )}
       </div>
 
-      {filtered.length > 0 ? (
+      {loading && destinations.length === 0 ? (
+        <div className="py-5 text-center">
+          <div className="spinner-border text-success" role="status" aria-label="Loading destinations" />
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="row g-4">
           {filtered.map((dest) => (
             <div key={dest.id} className="col-12 col-sm-6 col-lg-4">

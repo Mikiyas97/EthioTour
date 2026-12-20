@@ -12,22 +12,28 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const redirect = searchParams.get('redirect');
 
-  const submitLogin = (targetEmail, targetPassword) => {
+  const submitLogin = async (targetEmail, targetPassword) => {
     setError('');
-    const res = signIn(targetEmail, targetPassword);
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
-    if (redirect) {
-      navigate(redirect, { replace: true });
-    } else if (res.user.role === 'admin') {
-      navigate('/admin', { replace: true });
-    } else {
-      navigate('/account/profile', { replace: true });
+    setSubmitting(true);
+    try {
+      const res = await signIn(targetEmail, targetPassword);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      if (redirect) {
+        navigate(redirect, { replace: true });
+      } else if (res.user.role === 'admin') {
+        navigate('/admin', { replace: true });
+      } else {
+        navigate('/account/profile', { replace: true });
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -52,7 +58,7 @@ export default function LoginPage() {
             </span>
           </Link>
           <h1 className="font-display fw-bold h3 mb-1">Welcome Back</h1>
-          <p className="text-muted small mb-0">Sign in to manage favorites, trips, and simulated bookings.</p>
+          <p className="text-muted small mb-0">Sign in to manage favorites, trips, and bookings.</p>
         </div>
 
         <div className="et-card p-4">
@@ -70,6 +76,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
+                  disabled={submitting}
                 />
               </div>
             </div>
@@ -84,11 +91,12 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
                   required
+                  disabled={submitting}
                 />
               </div>
             </div>
-            <button type="submit" className="btn btn-forest w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
-              Sign In <ArrowRight size={16} />
+            <button type="submit" disabled={submitting} className="btn btn-forest w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
+              {submitting ? 'Signing In...' : <>Sign In <ArrowRight size={16} /></>}
             </button>
           </form>
 
@@ -97,6 +105,7 @@ export default function LoginPage() {
             <div className="d-flex gap-2">
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => submitLogin('traveler@ethiotour.demo', 'demo123')}
                 className="btn btn-outline-ink btn-sm flex-grow-1"
               >
@@ -104,6 +113,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => submitLogin('admin@ethiotour.demo', 'admin123')}
                 className="btn btn-outline-ink btn-sm flex-grow-1"
               >

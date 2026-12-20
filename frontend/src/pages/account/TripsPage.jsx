@@ -11,30 +11,62 @@ export default function TripsPage() {
 
   const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState({ title: '', startDate: '', endDate: '', notes: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const resolveItem = (entry) => {
     if (entry.kind === 'destination') {
       const d = destinations.find((x) => x.id === entry.itemId);
-      return d ? { name: d.name, to: `/destinations/${d.id}`, badge: 'Destination' } : null;
+      const name = d?.name || entry.itemSummary?.name;
+      return name ? { name, to: `/destinations/${entry.itemId}`, badge: 'Destination' } : null;
     }
     if (entry.kind === 'experience') {
       const e = experiences.find((x) => x.id === entry.itemId);
-      return e ? { name: e.title, to: `/experiences/${e.id}`, badge: 'Experience' } : null;
+      const name = e?.title || entry.itemSummary?.name;
+      return name ? { name, to: `/experiences/${entry.itemId}`, badge: 'Experience' } : null;
     }
     if (entry.kind === 'tour') {
       const t = tours.find((x) => x.id === entry.itemId);
-      return t ? { name: t.title, to: `/tours/${t.id}`, badge: 'Tour' } : null;
+      const name = t?.title || entry.itemSummary?.name;
+      return name ? { name, to: `/tours/${entry.itemId}`, badge: 'Tour' } : null;
     }
     const h = hotels.find((x) => x.id === entry.itemId);
-    return h ? { name: h.name, to: `/hotels/${h.id}`, badge: 'Hotel' } : null;
+    const name = h?.name || entry.itemSummary?.name;
+    return name ? { name, to: `/hotels/${entry.itemId}`, badge: 'Hotel' } : null;
   };
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) return;
-    createTrip(form);
-    setForm({ title: '', startDate: '', endDate: '', notes: '' });
-    setShowNew(false);
+    setError('');
+    setSubmitting(true);
+    try {
+      await createTrip(form);
+      setForm({ title: '', startDate: '', endDate: '', notes: '' });
+      setShowNew(false);
+    } catch (err) {
+      setError(err.message || 'Could not create trip.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteTrip = async (tripId) => {
+    setError('');
+    try {
+      await deleteTrip(tripId);
+    } catch (err) {
+      setError(err.message || 'Could not delete trip.');
+    }
+  };
+
+  const handleRemoveItem = async (tripId, entryId) => {
+    setError('');
+    try {
+      await removeItemFromTrip(tripId, entryId);
+    } catch (err) {
+      setError(err.message || 'Could not remove stop.');
+    }
   };
 
   return (
@@ -48,6 +80,8 @@ export default function TripsPage() {
           <Plus size={16} /> New Trip
         </button>
       </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       {showNew && (
         <form onSubmit={handleCreate} className="et-card p-4 mb-4">
@@ -71,7 +105,9 @@ export default function TripsPage() {
             </div>
           </div>
           <div className="d-flex gap-2 mt-3">
-            <button type="submit" className="btn btn-forest btn-sm px-4">Create Trip</button>
+            <button type="submit" disabled={submitting} className="btn btn-forest btn-sm px-4">
+              {submitting ? 'Creating...' : 'Create Trip'}
+            </button>
             <button type="button" onClick={() => setShowNew(false)} className="btn btn-outline-ink btn-sm">Cancel</button>
           </div>
         </form>
@@ -91,7 +127,7 @@ export default function TripsPage() {
                   )}
                   {trip.notes && <p className="small text-muted mt-1 mb-0">{trip.notes}</p>}
                 </div>
-                <button type="button" onClick={() => deleteTrip(trip.id)} className="btn btn-outline-danger btn-sm" aria-label="Delete trip">
+                <button type="button" onClick={() => handleDeleteTrip(trip.id)} className="btn btn-outline-danger btn-sm" aria-label="Delete trip">
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -108,7 +144,7 @@ export default function TripsPage() {
                             <span className="badge bg-light text-dark border" style={{ fontSize: '0.7rem' }}>{info.badge}</span>
                             <Link to={info.to} className="text-decoration-none fw-medium text-dark small">{info.name}</Link>
                           </div>
-                          <button type="button" onClick={() => removeItemFromTrip(trip.id, entry.id)} className="btn btn-link btn-sm text-danger p-0">
+                          <button type="button" onClick={() => handleRemoveItem(trip.id, entry.id)} className="btn btn-link btn-sm text-danger p-0">
                             Remove
                           </button>
                         </div>

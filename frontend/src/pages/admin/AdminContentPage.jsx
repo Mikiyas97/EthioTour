@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Check } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 
 export default function AdminContentPage() {
   const { siteContent, updateSiteContent, destinations, tours, hotels, experiences } = useAppData();
   const [form, setForm] = useState(siteContent);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    setForm(siteContent);
+  }, [siteContent]);
 
   const toggleId = (key, id, limit) => {
     setForm((prev) => {
@@ -16,11 +22,19 @@ export default function AdminContentPage() {
     });
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    updateSiteContent(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setError('');
+    setSaving(true);
+    try {
+      await updateSiteContent(form);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setError(err.message || 'Could not save homepage content.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -30,17 +44,19 @@ export default function AdminContentPage() {
         <p className="text-muted small mb-0">Control hero messaging, featured selections, and promotional banner shown on Home.</p>
       </div>
 
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
+
       <form onSubmit={handleSave} className="d-flex flex-column gap-4">
         <div className="et-card p-4">
           <h5 className="font-display fw-bold h6 mb-3">Hero &amp; Promotional Banner</h5>
           <div className="row g-3">
             <div className="col-12">
               <label className="form-label small fw-semibold">Hero Headline</label>
-              <input type="text" className="form-control" value={form.heroTitle} onChange={(e) => setForm({ ...form, heroTitle: e.target.value })} />
+              <input type="text" className="form-control" value={form.heroTitle || ''} onChange={(e) => setForm({ ...form, heroTitle: e.target.value })} required />
             </div>
             <div className="col-12">
               <label className="form-label small fw-semibold">Hero Subtitle</label>
-              <textarea className="form-control" rows={2} value={form.heroSubtitle} onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })} />
+              <textarea className="form-control" rows={2} value={form.heroSubtitle || ''} onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })} required />
             </div>
             <div className="col-md-6">
               <label className="form-label small fw-semibold">Promo Banner Title</label>
@@ -65,7 +81,7 @@ export default function AdminContentPage() {
                 key={d.id}
                 type="button"
                 onClick={() => toggleId('featuredDestinationIds', d.id, 6)}
-                className={`btn btn-sm ${form.featuredDestinationIds.includes(d.id) ? 'btn-forest' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredDestinationIds?.includes(d.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {d.name}
               </button>
@@ -81,7 +97,7 @@ export default function AdminContentPage() {
                 key={t.id}
                 type="button"
                 onClick={() => toggleId('featuredTourIds', t.id, 3)}
-                className={`btn btn-sm ${form.featuredTourIds.includes(t.id) ? 'btn-forest' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredTourIds?.includes(t.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {t.title}
               </button>
@@ -97,7 +113,7 @@ export default function AdminContentPage() {
                 key={exp.id}
                 type="button"
                 onClick={() => toggleId('featuredExperienceIds', exp.id, 3)}
-                className={`btn btn-sm ${form.featuredExperienceIds.includes(exp.id) ? 'btn-forest' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredExperienceIds?.includes(exp.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {exp.title}
               </button>
@@ -109,7 +125,7 @@ export default function AdminContentPage() {
                 key={h.id}
                 type="button"
                 onClick={() => toggleId('featuredHotelIds', h.id, 4)}
-                className={`btn btn-sm ${form.featuredHotelIds.includes(h.id) ? 'btn-forest' : 'btn-outline-ink'}`}
+                className={`btn btn-sm ${form.featuredHotelIds?.includes(h.id) ? 'btn-forest' : 'btn-outline-ink'}`}
               >
                 {h.name}
               </button>
@@ -118,7 +134,9 @@ export default function AdminContentPage() {
         </div>
 
         <div className="d-flex align-items-center gap-3">
-          <button type="submit" className="btn btn-forest px-4">Publish Content Changes</button>
+          <button type="submit" disabled={saving} className="btn btn-forest px-4">
+            {saving ? 'Publishing...' : 'Publish Content Changes'}
+          </button>
           {saved && <span className="small text-success d-inline-flex align-items-center gap-1"><Check size={15} /> Updated Homepage</span>}
         </div>
       </form>

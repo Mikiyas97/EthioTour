@@ -1,28 +1,30 @@
-const PREFIX = 'ethiotour_v1_';
+const TOKEN_KEY = 'ethiotour_auth_tokens';
 
-export function readStorage(key, fallback) {
+export function readTokens() {
   try {
-    const raw = localStorage.getItem(PREFIX + key);
-    if (!raw) return fallback;
-    return JSON.parse(raw);
+    const raw = localStorage.getItem(TOKEN_KEY);
+    return raw ? JSON.parse(raw) : null;
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-export function writeStorage(key, value) {
+export function writeTokens(tokens) {
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    if (!tokens) {
+      localStorage.removeItem(TOKEN_KEY);
+    } else {
+      localStorage.setItem(TOKEN_KEY, JSON.stringify(tokens));
+    }
   } catch {
-    // Ignore storage quota errors in demo mode
+    // Ignore storage errors
   }
 }
 
-export function clearAppStorage() {
-  const keysToRemove = [];
-  for (let i = 0; i < localStorage.length; i += 1) {
-    const k = localStorage.key(i);
-    if (k && k.startsWith(PREFIX)) keysToRemove.push(k);
+export function clearTokens() {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Ignore storage errors
   }
-  keysToRemove.forEach((k) => localStorage.removeItem(k));
 }

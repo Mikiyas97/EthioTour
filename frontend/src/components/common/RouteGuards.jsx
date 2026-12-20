@@ -2,8 +2,15 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export function RequireAuth() {
-  const { currentUser } = useAuth();
+  const { currentUser, authReady } = useAuth();
   const location = useLocation();
+  if (!authReady) {
+    return (
+      <div className="min-vh-100 d-flex align-items-center justify-content-center bg-white">
+        <div className="spinner-border text-success" role="status" aria-label="Loading session" />
+      </div>
+    );
+  }
   if (!currentUser) {
     return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   }
@@ -11,8 +18,15 @@ export function RequireAuth() {
 }
 
 export function RequireAdmin() {
-  const { currentUser } = useAuth();
+  const { currentUser, authReady } = useAuth();
   const location = useLocation();
+  if (!authReady) {
+    return (
+      <div className="min-vh-100 d-flex align-items-center justify-content-center bg-white">
+        <div className="spinner-border text-success" role="status" aria-label="Loading session" />
+      </div>
+    );
+  }
   if (!currentUser) {
     return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   }

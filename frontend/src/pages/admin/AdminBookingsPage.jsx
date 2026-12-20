@@ -11,6 +11,8 @@ export default function AdminBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
 
   const filtered = bookings.filter((b) => {
     if (typeFilter !== 'all' && b.type !== typeFilter) return false;
@@ -22,12 +24,29 @@ export default function AdminBookingsPage() {
     return true;
   });
 
+  const handleStatusChange = async (booking, status) => {
+    setError('');
+    setBusyId(booking.id);
+    try {
+      const updated = await updateBookingStatus(booking.id, status);
+      if (selected?.id === booking.id) {
+        setSelected(updated);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to update booking status.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div>
       <div className="mb-4">
         <h1 className="font-display fw-bold h3 mb-1">Booking Management</h1>
         <p className="text-muted small mb-0">Approve, reject, complete, or cancel simulated customer tour &amp; hotel requests.</p>
       </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       <div className="row g-2 mb-3">
         <div className="col-md-5">
@@ -77,16 +96,16 @@ export default function AdminBookingsPage() {
                       </button>
                       {b.status === 'pending' && (
                         <>
-                          <button type="button" onClick={() => updateBookingStatus(b.id, 'confirmed')} className="btn btn-outline-success btn-sm py-1 px-2" title="Approve">
+                          <button type="button" disabled={busyId === b.id} onClick={() => handleStatusChange(b, 'confirmed')} className="btn btn-outline-success btn-sm py-1 px-2" title="Approve">
                             <Check size={13} />
                           </button>
-                          <button type="button" onClick={() => updateBookingStatus(b.id, 'rejected')} className="btn btn-outline-danger btn-sm py-1 px-2" title="Reject">
+                          <button type="button" disabled={busyId === b.id} onClick={() => handleStatusChange(b, 'rejected')} className="btn btn-outline-danger btn-sm py-1 px-2" title="Reject">
                             <X size={13} />
                           </button>
                         </>
                       )}
                       {b.status === 'confirmed' && (
-                        <button type="button" onClick={() => updateBookingStatus(b.id, 'completed')} className="btn btn-outline-primary btn-sm py-1 px-2">
+                        <button type="button" disabled={busyId === b.id} onClick={() => handleStatusChange(b, 'completed')} className="btn btn-outline-primary btn-sm py-1 px-2">
                           Complete
                         </button>
                       )}
@@ -124,7 +143,8 @@ export default function AdminBookingsPage() {
                   <button
                     key={st}
                     type="button"
-                    onClick={() => { updateBookingStatus(selected.id, st); setSelected({ ...selected, status: st }); }}
+                    disabled={busyId === selected.id}
+                    onClick={() => handleStatusChange(selected, st)}
                     className={`btn btn-sm ${selected.status === st ? 'btn-forest' : 'btn-outline-ink'}`}
                   >
                     {st.charAt(0).toUpperCase() + st.slice(1)}

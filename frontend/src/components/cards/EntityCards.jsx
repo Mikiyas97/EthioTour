@@ -16,7 +16,7 @@ function useFavoriteHandler(kind, itemId) {
       navigate('/login');
       return;
     }
-    toggleFavorite(kind, itemId);
+    toggleFavorite(kind, itemId).catch(() => {});
   };
 
   return { saved, handleToggle };
@@ -24,7 +24,7 @@ function useFavoriteHandler(kind, itemId) {
 
 export function DestinationCard({ destination }) {
   const { regions } = useAppData();
-  const regionName = regions.find((r) => r.id === destination.regionId)?.name || destination.regionId;
+  const regionName = regions.find((r) => r.id === destination.regionId)?.name || destination.region || destination.regionId;
   const { saved, handleToggle } = useFavoriteHandler('destinations', destination.id);
 
   return (
@@ -169,7 +169,7 @@ export function TourCard({ tour }) {
 
 export function HotelCard({ hotel }) {
   const { destinations } = useAppData();
-  const primaryDest = destinations.find((d) => d.id === hotel.destinationIds[0])?.name || hotel.regionId;
+  const primaryDest = destinations.find((d) => d.id === hotel.destinationIds[0])?.name || hotel.region || hotel.regionId;
   const { saved, handleToggle } = useFavoriteHandler('hotels', hotel.id);
 
   return (

@@ -31,7 +31,7 @@ export function DemoNoticeBanner({ compact = false }) {
     >
       <Info size={16} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--et-accent)' }} />
       <span className="small text-muted">
-        <strong>Demonstration Mode:</strong> Bookings, room counts, and prices are simulated locally. No real reservation or payment is processed.
+        <strong>Simulated Booking Notice:</strong> Reservations and room counts are simulated for planning — no real payment is processed.
       </span>
     </div>
   );
@@ -93,7 +93,7 @@ export function RatingStars({ rating }) {
   return (
     <span className="d-inline-flex align-items-center gap-1 small fw-semibold">
       <Star size={14} fill="#f5a623" color="#f5a623" />
-      <span>{rating.toFixed(1)}</span>
+      <span>{Number(rating || 0).toFixed(1)}</span>
     </span>
   );
 }
@@ -102,6 +102,8 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
   const { currentUser, userTrips, createTrip, addItemToTrip } = useAuth();
   const [newTitle, setNewTitle] = useState('');
   const [addedTripId, setAddedTripId] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   if (!isOpen) return null;
@@ -113,7 +115,7 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
           <div className="modal-content rounded-4 border p-4 bg-white">
             <h5 className="font-display fw-bold mb-2">Sign in to plan trips</h5>
             <p className="text-muted small mb-4">
-              Create an account or sign in with a demo account to save <strong>{itemTitle}</strong> to your travel itinerary.
+              Create an account or sign in to save <strong>{itemTitle}</strong> to your travel itinerary.
             </p>
             <div className="d-flex gap-2 justify-content-end">
               <button type="button" className="btn btn-outline-ink btn-sm px-3" onClick={onClose}>Cancel</button>
@@ -125,19 +127,35 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
     );
   }
 
-  const handleAdd = (tripId) => {
-    addItemToTrip(tripId, kind, itemId, 1);
-    setAddedTripId(tripId);
+  const handleAdd = async (tripId) => {
+    setError('');
+    setBusy(true);
+    try {
+      await addItemToTrip(tripId, kind, itemId, 1);
+      setAddedTripId(tripId);
+    } catch (err) {
+      setError(err.message || 'Failed to add stop.');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleCreateAndAdd = (e) => {
+  const handleCreateAndAdd = async (e) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    const trip = createTrip({ title: newTitle });
-    if (trip) {
-      addItemToTrip(trip.id, kind, itemId, 1);
-      setAddedTripId(trip.id);
-      setNewTitle('');
+    setError('');
+    setBusy(true);
+    try {
+      const trip = await createTrip({ title: newTitle });
+      if (trip) {
+        await addItemToTrip(trip.id, kind, itemId, 1);
+        setAddedTripId(trip.id);
+        setNewTitle('');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to create trip.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -151,6 +169,8 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
           </div>
           <p className="small text-muted mb-3">Adding: <strong>{itemTitle}</strong></p>
 
+          {error && <div className="alert alert-danger py-2 small">{error}</div>}
+
           {userTrips.length > 0 && (
             <div className="d-flex flex-column gap-2 mb-3">
               {userTrips.map((t) => {
@@ -160,7 +180,7 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
                     key={t.id}
                     type="button"
                     onClick={() => handleAdd(t.id)}
-                    disabled={already}
+                    disabled={already || busy}
                     className="btn btn-outline-ink d-flex align-items-center justify-content-between text-start py-2 px-3"
                   >
                     <span>
@@ -183,8 +203,9 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
                 placeholder="e.g., Northern Heritage Loop"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
+                disabled={busy}
               />
-              <button type="submit" className="btn btn-forest btn-sm px-3">Create &amp; Add</button>
+              <button type="submit" disabled={busy} className="btn btn-forest btn-sm px-3">Create &amp; Add</button>
             </div>
           </form>
         </div>

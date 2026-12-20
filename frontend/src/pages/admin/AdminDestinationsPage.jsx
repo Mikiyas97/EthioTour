@@ -1,21 +1,24 @@
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
+import { slugify } from '../../services/mappers';
 
 const ALL_CATEGORIES = [
-  'Historical & Heritage',
-  'Nature & Mountains',
-  'Wildlife & Parks',
-  'Lakes & Falls',
-  'Sacred Sites',
-  'Cities & Culture',
+  'Heritage',
+  'Nature',
+  'Adventure',
+  'Culture',
+  'Wildlife',
+  'Landmark',
 ];
 
 const BLANK_FORM = {
   id: '',
+  code: '',
+  slug: '',
   name: '',
   regionId: 'amhara',
-  categories: ['Historical & Heritage'],
+  categories: ['Heritage'],
   shortSummary: '',
   backgroundHistory: '',
   culturalNote: '',
@@ -32,32 +35,83 @@ const BLANK_FORM = {
 };
 
 export default function AdminDestinationsPage() {
-  const { destinations, regions, saveDestination, deleteDestination } = useAppData();
+  const {
+    destinations,
+    regions,
+    fetchDestinationDetail,
+    saveDestination,
+    toggleDestinationPublish,
+    deleteDestination,
+  } = useAppData();
   const [query, setQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState('all');
   const [editing, setEditing] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const filtered = destinations.filter((d) => {
-    if (regionFilter !== 'all' && d.regionId !== regionFilter) return false;
+    if (regionFilter !== 'all' && d.regionId !== regionFilter && d.region.toLowerCase() !== regionFilter.toLowerCase()) {
+      return false;
+    }
     if (query.trim() && !d.name.toLowerCase().includes(query.toLowerCase())) return false;
     return true;
   });
 
-  const handleOpenNew = () => setEditing({ ...BLANK_FORM, isNew: true });
+  const handleOpenNew = () => {
+    setError('');
+    setEditing({ ...BLANK_FORM, regionId: regions[0]?.id || 'amhara', isNew: true });
+  };
 
-  const handleSave = (e) => {
+  const handleOpenEdit = async (d) => {
+    setError('');
+    try {
+      const full = await fetchDestinationDetail(d.id);
+      setEditing(full);
+    } catch {
+      setEditing(d);
+    }
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
-    const slug = editing.id || editing.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const payload = {
-      ...editing,
-      id: slug || `dest-${Date.now()}`,
-      shortSummary: editing.shortSummary || editing.backgroundHistory.slice(0, 140),
-      gallery: editing.gallery || [editing.imageUrl, '/images/ethiopian-coffee.jpg'],
-      entryFeeEtb: editing.entryFeeEtb ? Number(editing.entryFeeEtb) : null,
-    };
-    delete payload.isNew;
-    saveDestination(payload);
-    setEditing(null);
+    setError('');
+    setSaving(true);
+    try {
+      const payload = {
+        ...editing,
+        slug: editing.slug || slugify(editing.name),
+        code: editing.code || `ETD-${String(Date.now()).slice(-4)}`,
+        shortSummary: editing.shortSummary || editing.backgroundHistory.slice(0, 140),
+        gallery: editing.gallery?.length ? editing.gallery : [editing.imageUrl],
+        entryFeeEtb: editing.entryFeeEtb !== '' && editing.entryFeeEtb !== null ? Number(editing.entryFeeEtb) : null,
+      };
+      delete payload.isNew;
+      await saveDestination(payload);
+      setEditing(null);
+    } catch (err) {
+      setError(err.message || 'Could not save destination.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTogglePublish = async (d) => {
+    setError('');
+    try {
+      await toggleDestinationPublish(d.id, !d.isPublished);
+    } catch (err) {
+      setError(err.message || 'Could not update visibility.');
+    }
+  };
+
+  const handleDelete = async (d) => {
+    if (!window.confirm(`Delete ${d.name}?`)) return;
+    setError('');
+    try {
+      await deleteDestination(d.id);
+    } catch (err) {
+      setError(err.message || 'Could not delete destination.');
+    }
   };
 
   const toggleCategory = (cat) => {
@@ -74,12 +128,14 @@ export default function AdminDestinationsPage() {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h1 className="font-display fw-bold h3 mb-1">Destination Management</h1>
-          <p className="text-muted small mb-0">{destinations.length} destinations loaded from dataset &amp; custom entries.</p>
+          <p className="text-muted small mb-0">{destinations.length} destinations in backend catalog.</p>
         </div>
         <button type="button" onClick={handleOpenNew} className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1">
           <Plus size={16} /> Add Destination
         </button>
       </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       <div className="row g-2 mb-3">
         <div className="col-md-5">
@@ -115,13 +171,13 @@ export default function AdminDestinationsPage() {
                       <span className="fw-semibold">{d.name}</span>
                     </div>
                   </td>
-                  <td>{regions.find((r) => r.id === d.regionId)?.name || d.regionId}</td>
+                  <td>{regions.find((r) => r.id === d.regionId)?.name || d.region}</td>
                   <td>{d.categories.slice(0, 2).join(', ')}</td>
                   <td>{d.ticketPriceRaw}</td>
                   <td>
                     <button
                       type="button"
-                      onClick={() => saveDestination({ ...d, isPublished: !d.isPublished })}
+                      onClick={() => handleTogglePublish(d)}
                       className={`btn btn-sm py-0 px-2 ${d.isPublished ? 'btn-outline-success' : 'btn-outline-secondary'}`}
                     >
                       {d.isPublished ? <><Eye size={12} className="me-1" />Published</> : <><EyeOff size={12} className="me-1" />Hidden</>}
@@ -129,12 +185,12 @@ export default function AdminDestinationsPage() {
                   </td>
                   <td className="text-end">
                     <div className="d-inline-flex gap-1">
-                      <button type="button" onClick={() => setEditing(d)} className="btn btn-outline-ink btn-sm py-1 px-2" aria-label="Edit">
+                      <button type="button" onClick={() => handleOpenEdit(d)} className="btn btn-outline-ink btn-sm py-1 px-2" aria-label="Edit">
                         <Edit2 size={13} />
                       </button>
                       <button
                         type="button"
-                        onClick={() => { if (window.confirm(`Delete ${d.name}?`)) deleteDestination(d.id); }}
+                        onClick={() => handleDelete(d)}
                         className="btn btn-outline-danger btn-sm py-1 px-2"
                         aria-label="Delete"
                       >
@@ -159,15 +215,19 @@ export default function AdminDestinationsPage() {
               </div>
               <div className="modal-body d-flex flex-column gap-3">
                 <div className="row g-3">
-                  <div className="col-md-6">
+                  <div className="col-md-5">
                     <label className="form-label small fw-semibold">Name</label>
                     <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
                   </div>
-                  <div className="col-md-6">
+                  <div className="col-md-4">
                     <label className="form-label small fw-semibold">Region</label>
                     <select className="form-select" value={editing.regionId} onChange={(e) => setEditing({ ...editing, regionId: e.target.value })}>
                       {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                     </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label small fw-semibold">Code</label>
+                    <input type="text" className="form-control" placeholder="ETD-54" value={editing.code || ''} onChange={(e) => setEditing({ ...editing, code: e.target.value })} />
                   </div>
                 </div>
                 <div>
@@ -188,24 +248,28 @@ export default function AdminDestinationsPage() {
                 <div className="row g-3">
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Ticket Price Label</label>
-                    <input type="text" className="form-control" value={editing.ticketPriceRaw} onChange={(e) => setEditing({ ...editing, ticketPriceRaw: e.target.value })} />
+                    <input type="text" className="form-control" value={editing.ticketPriceRaw || ''} onChange={(e) => setEditing({ ...editing, ticketPriceRaw: e.target.value })} />
                   </div>
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Image URL</label>
-                    <input type="text" className="form-control" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
+                    <input type="text" className="form-control" value={editing.imageUrl || ''} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
                   </div>
                 </div>
                 <div>
+                  <label className="form-label small fw-semibold">Short Summary</label>
+                  <input type="text" className="form-control" value={editing.shortSummary || ''} onChange={(e) => setEditing({ ...editing, shortSummary: e.target.value })} required />
+                </div>
+                <div>
                   <label className="form-label small fw-semibold">Background &amp; History</label>
-                  <textarea className="form-control" rows={3} value={editing.backgroundHistory} onChange={(e) => setEditing({ ...editing, backgroundHistory: e.target.value })} required />
+                  <textarea className="form-control" rows={3} value={editing.backgroundHistory || ''} onChange={(e) => setEditing({ ...editing, backgroundHistory: e.target.value })} required />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold">Cultural Note</label>
-                  <textarea className="form-control" rows={2} value={editing.culturalNote} onChange={(e) => setEditing({ ...editing, culturalNote: e.target.value })} />
+                  <textarea className="form-control" rows={2} value={editing.culturalNote || ''} onChange={(e) => setEditing({ ...editing, culturalNote: e.target.value })} />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold">Safety Guideline</label>
-                  <textarea className="form-control" rows={2} value={editing.safetyGuideline} onChange={(e) => setEditing({ ...editing, safetyGuideline: e.target.value })} />
+                  <textarea className="form-control" rows={2} value={editing.safetyGuideline || ''} onChange={(e) => setEditing({ ...editing, safetyGuideline: e.target.value })} />
                 </div>
                 <div className="d-flex gap-4">
                   <div className="form-check">
@@ -220,7 +284,9 @@ export default function AdminDestinationsPage() {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="btn btn-forest btn-sm px-4">Save Destination</button>
+                <button type="submit" disabled={saving} className="btn btn-forest btn-sm px-4">
+                  {saving ? 'Saving...' : 'Save Destination'}
+                </button>
               </div>
             </form>
           </div>

@@ -12,7 +12,7 @@ const DURATION_FILTERS = [
 ];
 
 export default function ToursPage() {
-  const { tours, destinations } = useAppData();
+  const { tours, destinations, loading } = useAppData();
   const [query, setQuery] = useState('');
   const [durationFilter, setDurationFilter] = useState('all');
 
@@ -40,7 +40,7 @@ export default function ToursPage() {
       <div className="mb-4">
         <h1 className="font-display fw-bold h2 mb-1">Curated Tour Packages</h1>
         <p className="text-muted small mb-0">
-          Sample multi-day itineraries connecting Ethiopia’s top cultural, historical, and natural circuits.
+          Multi-day itineraries connecting Ethiopia’s top cultural, historical, and natural circuits.
         </p>
       </div>
 
@@ -52,7 +52,11 @@ export default function ToursPage() {
         <FilterPills options={DURATION_FILTERS} active={durationFilter} onChange={setDurationFilter} />
       </div>
 
-      {filtered.length > 0 ? (
+      {loading && tours.length === 0 ? (
+        <div className="py-5 text-center">
+          <div className="spinner-border text-success" role="status" aria-label="Loading tours" />
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="row g-4">
           {filtered.map((tour) => (
             <div key={tour.id} className="col-12 col-md-6 col-lg-4">
