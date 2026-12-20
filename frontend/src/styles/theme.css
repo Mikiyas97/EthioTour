@@ -891,3 +891,46 @@ h1, h2, h3, h4, h5, h6,
     max-height: calc(100vh - 156px);
   }
 }
+
+/* Split Login Showcase */
+.et-login-visual {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: calc(100vh - 2rem);
+  background-color: #102a20;
+}
+.et-login-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.et-login-visual-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 32, 24, 0.35) 0%,
+    rgba(12, 32, 24, 0.12) 42%,
+    rgba(10, 26, 20, 0.86) 100%
+  );
+}
+.et-login-field {
+  border-radius: 12px;
+  border: 1px solid var(--et-border);
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+.et-login-field:focus-within {
+  border-color: var(--et-accent);
+  box-shadow: 0 0 0 3px rgba(23, 77, 58, 0.12);
+}
+.et-login-field .input-group-text,
+.et-login-field .form-control {
+  border: 0;
+  background: transparent;
+  box-shadow: none !important;
+}
