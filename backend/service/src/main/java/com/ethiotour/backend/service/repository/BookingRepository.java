@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,4 +37,6 @@ public interface BookingRepository {
     List<Booking> findRecent(int limit);
 
     Map<UUID, Long> countBookingsByUserIds(List<UUID> userIds);
+
+    long countOverlappingActiveRoomBookings(UUID accommodationId, UUID roomId, LocalDate checkIn, LocalDate checkOut);
 }

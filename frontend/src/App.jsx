@@ -5,7 +5,7 @@ import { AppDataProvider } from './context/AppDataContext';
 import PublicLayout from './layouts/PublicLayout';
 import AccountLayout from './layouts/AccountLayout';
 import AdminLayout from './layouts/AdminLayout';
-import { RequireAuth, RequireAdmin } from './components/common/RouteGuards';
+import { RequireAuth, RequireVisitor, RequireAdmin } from './components/common/RouteGuards';
 
 import HomePage from './pages/public/HomePage';
 import DestinationsPage from './pages/public/DestinationsPage';
@@ -16,6 +16,11 @@ import ToursPage from './pages/public/ToursPage';
 import TourDetailPage from './pages/public/TourDetailPage';
 import HotelsPage from './pages/public/HotelsPage';
 import HotelDetailPage from './pages/public/HotelDetailPage';
+import EventsPage from './pages/public/EventsPage';
+import EventDetailPage from './pages/public/EventDetailPage';
+import FoodCulturePage from './pages/public/FoodCulturePage';
+import FoodCultureDetailPage from './pages/public/FoodCultureDetailPage';
+import RegionsPage from './pages/public/RegionsPage';
 import TravelGuidePage from './pages/public/TravelGuidePage';
 
 import LoginPage from './pages/auth/LoginPage';
@@ -31,6 +36,7 @@ import AdminDestinationsPage from './pages/admin/AdminDestinationsPage';
 import AdminToursPage from './pages/admin/AdminToursPage';
 import AdminHotelsPage from './pages/admin/AdminHotelsPage';
 import AdminExperiencesPage from './pages/admin/AdminExperiencesPage';
+import AdminEventsPage from './pages/admin/AdminEventsPage';
 import AdminBookingsPage from './pages/admin/AdminBookingsPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminContentPage from './pages/admin/AdminContentPage';
@@ -63,6 +69,11 @@ export default function App() {
               <Route path="/tours/:id" element={<TourDetailPage />} />
               <Route path="/hotels" element={<HotelsPage />} />
               <Route path="/hotels/:id" element={<HotelDetailPage />} />
+              <Route path="/events" element={<EventsPage />} />
+              <Route path="/events/:id" element={<EventDetailPage />} />
+              <Route path="/food-culture" element={<FoodCulturePage />} />
+              <Route path="/food-culture/:id" element={<FoodCultureDetailPage />} />
+              <Route path="/regions" element={<RegionsPage />} />
               <Route path="/guide" element={<TravelGuidePage />} />
 
               <Route element={<RequireAuth />}>
@@ -71,7 +82,7 @@ export default function App() {
               </Route>
             </Route>
 
-            <Route element={<RequireAuth />}>
+            <Route element={<RequireVisitor />}>
               <Route element={<AccountLayout />}>
                 <Route path="/account/profile" element={<ProfilePage />} />
                 <Route path="/account/bookings" element={<BookingsPage />} />
@@ -87,6 +98,7 @@ export default function App() {
                 <Route path="/admin/tours" element={<AdminToursPage />} />
                 <Route path="/admin/hotels" element={<AdminHotelsPage />} />
                 <Route path="/admin/experiences" element={<AdminExperiencesPage />} />
+                <Route path="/admin/events" element={<AdminEventsPage />} />
                 <Route path="/admin/bookings" element={<AdminBookingsPage />} />
                 <Route path="/admin/users" element={<AdminUsersPage />} />
                 <Route path="/admin/content" element={<AdminContentPage />} />

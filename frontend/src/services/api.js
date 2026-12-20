@@ -82,8 +82,9 @@ async function refreshAccessToken() {
 }
 
 export async function apiRequest(path, { method = 'GET', params, body, auth = true, retry = true } = {}) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const headers = {};
-  if (body !== undefined) {
+  if (body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
   const tokens = auth ? readTokens() : null;
@@ -94,7 +95,7 @@ export async function apiRequest(path, { method = 'GET', params, body, auth = tr
   const res = await fetch(buildUrl(path, params), {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
   });
 
   if (res.status === 401 && auth && retry && tokens?.refreshToken) {
@@ -119,6 +120,11 @@ export const api = {
   put: (path, body, opts) => apiRequest(path, { method: 'PUT', body, ...opts }),
   patch: (path, body, opts) => apiRequest(path, { method: 'PATCH', body, ...opts }),
   del: (path, opts) => apiRequest(path, { method: 'DELETE', ...opts }),
+  uploadImage: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiRequest('/api/v1/admin/uploads/images', { method: 'POST', body: formData });
+  },
 };
 
 export async function fetchAllPages(path, params = {}, pageSize = 50) {

@@ -4,7 +4,9 @@ import { useAuth } from './AuthContext';
 import {
   mapBooking,
   mapDestination,
+  mapEvent,
   mapExperience,
+  mapFoodCulture,
   mapHotel,
   mapTour,
   resolveImageUrl,
@@ -14,7 +16,7 @@ import {
 const AppDataContext = createContext(null);
 
 const DEFAULT_SITE_CONTENT = {
-  heroTitle: 'Discover Ethiopia',
+  heroTitle: 'Discover Ethiopia.',
   heroSubtitle: '',
   heroImageUrl: '/images/simien-mountains.jpg',
   featuredDestinationIds: [],
@@ -50,6 +52,8 @@ export function AppDataProvider({ children }) {
   const [hotels, setHotels] = useState([]);
   const [experiences, setExperiences] = useState([]);
   const [tours, setTours] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [foodCulture, setFoodCulture] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [siteContent, setSiteContent] = useState(DEFAULT_SITE_CONTENT);
   const [travelGuideSections, setTravelGuideSections] = useState([]);
@@ -61,13 +65,16 @@ export function AppDataProvider({ children }) {
     const expBase = asAdmin ? '/api/v1/admin/experiences' : '/api/v1/experiences';
     const tourBase = asAdmin ? '/api/v1/admin/tours' : '/api/v1/tours';
     const hotelBase = asAdmin ? '/api/v1/admin/hotels' : '/api/v1/accommodations';
+    const eventBase = asAdmin ? '/api/v1/admin/events' : '/api/v1/events';
 
-    const [regs, dests, exps, tourList, hotelList, content, guideSecs] = await Promise.all([
+    const [regs, dests, exps, tourList, hotelList, eventList, foodList, content, guideSecs] = await Promise.all([
       api.get('/api/v1/regions', undefined, { auth: false }),
       fetchAllPages(destBase, { sort: 'name,asc' }, 50),
       fetchAllPages(expBase, { sort: 'name,asc' }, 100),
       fetchAllPages(tourBase, { sort: 'name,asc' }, 100),
       fetchAllPages(hotelBase, { sort: 'name,asc' }, 100),
+      fetchAllPages(eventBase, { sort: 'eventDate,asc' }, 50),
+      fetchAllPages('/api/v1/food-culture', { sort: 'name,asc' }, 100),
       api.get('/api/v1/site-content', undefined, { auth: false }),
       api.get('/api/v1/travel-guide', undefined, { auth: false }),
     ]);
@@ -77,6 +84,8 @@ export function AppDataProvider({ children }) {
     setExperiences(exps.map(mapExperience));
     setTours(tourList.map(mapTour));
     setHotels(hotelList.map(mapHotel));
+    setEvents(eventList.map(mapEvent));
+    setFoodCulture(foodList.map(mapFoodCulture));
     setSiteContent(normalizeSiteContent(content));
     setTravelGuideSections(guideSecs || []);
   }, []);
@@ -162,6 +171,26 @@ export function AppDataProvider({ children }) {
     setExperiences((prev) => {
       const idx = prev.findIndex((e) => e.id === mapped.id);
       return idx === -1 ? [mapped, ...prev] : prev.map((e) => (e.id === mapped.id ? mapped : e));
+    });
+    return mapped;
+  }, []);
+
+  const fetchEventDetail = useCallback(async (idOrSlug) => {
+    const raw = await api.get(`/api/v1/events/${encodeURIComponent(idOrSlug)}`, undefined, { auth: false });
+    const mapped = mapEvent(raw);
+    setEvents((prev) => {
+      const idx = prev.findIndex((e) => e.id === mapped.id);
+      return idx === -1 ? [mapped, ...prev] : prev.map((e) => (e.id === mapped.id ? mapped : e));
+    });
+    return mapped;
+  }, []);
+
+  const fetchFoodCultureDetail = useCallback(async (idOrSlug) => {
+    const raw = await api.get(`/api/v1/food-culture/${encodeURIComponent(idOrSlug)}`, undefined, { auth: false });
+    const mapped = mapFoodCulture(raw);
+    setFoodCulture((prev) => {
+      const idx = prev.findIndex((f) => f.id === mapped.id);
+      return idx === -1 ? [mapped, ...prev] : prev.map((f) => (f.id === mapped.id ? mapped : f));
     });
     return mapped;
   }, []);
@@ -369,6 +398,37 @@ export function AppDataProvider({ children }) {
     setExperiences((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
+  // Events CRUD (Admin)
+  const saveEvent = useCallback(async (ev) => {
+    const payload = {
+      slug: ev.slug || slugify(ev.name),
+      name: ev.name,
+      region: ev.region || 'Amhara',
+      category: ev.category || 'Cultural',
+      eventMonth: ev.eventMonth,
+      eventDate: ev.eventDate || null,
+      location: ev.location,
+      summary: ev.summary,
+      description: ev.description || ev.summary,
+      imageUrl: ev.imageUrl || null,
+    };
+    const saved = ev.id
+      ? await api.put(`/api/v1/admin/events/${ev.id}`, payload)
+      : await api.post('/api/v1/admin/events', payload);
+    const mapped = mapEvent(saved);
+    setEvents((prev) => (
+      prev.some((e) => e.id === mapped.id)
+        ? prev.map((e) => (e.id === mapped.id ? mapped : e))
+        : [mapped, ...prev]
+    ));
+    return mapped;
+  }, []);
+
+  const deleteEvent = useCallback(async (id) => {
+    await api.del(`/api/v1/admin/events/${id}`);
+    setEvents((prev) => prev.filter((e) => e.id !== id));
+  }, []);
+
   // Bookings (Visitor & Admin)
   const createBooking = useCallback(async (payload) => {
     let created;
@@ -440,6 +500,8 @@ export function AppDataProvider({ children }) {
         hotels,
         experiences,
         tours,
+        events,
+        foodCulture,
         bookings,
         siteContent,
         travelGuideSections,
@@ -451,6 +513,8 @@ export function AppDataProvider({ children }) {
         fetchTourDetail,
         fetchHotelDetail,
         fetchExperienceDetail,
+        fetchEventDetail,
+        fetchFoodCultureDetail,
         saveDestination,
         toggleDestinationPublish,
         deleteDestination,
@@ -462,6 +526,8 @@ export function AppDataProvider({ children }) {
         deleteHotel,
         saveExperience,
         deleteExperience,
+        saveEvent,
+        deleteEvent,
         createBooking,
         cancelBooking,
         updateBookingStatus,

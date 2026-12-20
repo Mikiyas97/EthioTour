@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Calendar, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
-import { DemoNoticeBanner } from '../common/CommonUI';
+import { formatMoney } from '../../services/mappers';
 
 export function TourBookingWidget({ tour }) {
   const { currentUser } = useAuth();
@@ -19,6 +19,7 @@ export function TourBookingWidget({ tour }) {
   const [createdBooking, setCreatedBooking] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [currency, setCurrency] = useState(currentUser?.preferredCurrency || 'ETB');
 
   useEffect(() => {
     if (currentUser) {
@@ -92,14 +93,22 @@ export function TourBookingWidget({ tour }) {
       <div className="d-flex justify-content-between align-items-baseline mb-3">
         <div>
           <span className="font-display fw-bold fs-4" style={{ color: 'var(--et-accent)' }}>
-            {tour.pricePerPersonEtb.toLocaleString()} ETB
+            {formatMoney(tour.pricePerPersonEtb, currency)}
           </span>
           <span className="small text-muted"> / person</span>
         </div>
-        <span className="badge bg-light text-dark border">{tour.durationLabel}</span>
+        <div className="d-flex align-items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setCurrency((c) => (c === 'ETB' ? 'USD' : 'ETB'))}
+            className="btn btn-outline-ink btn-sm py-0 px-2"
+            style={{ fontSize: '0.72rem' }}
+          >
+            {currency}
+          </button>
+          <span className="badge bg-light text-dark border">{tour.durationLabel}</span>
+        </div>
       </div>
-
-      <DemoNoticeBanner compact />
 
       {error && <div className="alert alert-danger py-2 small mt-3 mb-0">{error}</div>}
 
@@ -153,7 +162,7 @@ export function TourBookingWidget({ tour }) {
 
           <div className="border-top pt-3 d-flex justify-content-between align-items-center">
             <span className="small text-muted">Estimated Total ({travelers}x)</span>
-            <span className="font-display fw-bold fs-5">{total.toLocaleString()} ETB</span>
+            <span className="font-display fw-bold fs-5">{formatMoney(total, currency)}</span>
           </div>
 
           <button type="submit" className="btn btn-forest w-100 py-2.5">
@@ -287,8 +296,6 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
         </span>
         <span className="small text-muted"> / night</span>
       </div>
-
-      <DemoNoticeBanner compact />
 
       {error && <div className="alert alert-danger py-2 small mt-3 mb-0">{error}</div>}
 

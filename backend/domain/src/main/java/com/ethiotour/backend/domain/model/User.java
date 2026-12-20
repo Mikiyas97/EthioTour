@@ -88,6 +88,14 @@ public class User {
         this.updatedAt = Instant.now();
     }
 
+    public void updatePasswordHash(String newPasswordHash) {
+        if (newPasswordHash == null || newPasswordHash.isBlank()) {
+            throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Password hash must not be blank");
+        }
+        this.passwordHash = newPasswordHash;
+        this.updatedAt = Instant.now();
+    }
+
     public UUID getId() {
         return id;
     }

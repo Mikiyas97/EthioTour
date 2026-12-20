@@ -29,7 +29,7 @@ public class SiteContentService {
     public SiteContent getCurrent() {
         return siteContentRepository.findCurrent().orElseGet(() -> new SiteContent(
                 DEFAULT_CONTENT_ID,
-                "Discover Ethiopia, From Ancient Stone to Living Highlands",
+                "Discover Ethiopia.",
                 "Explore historic destinations, local cultural experiences, curated tour circuits, and highland lodges across Ethiopia.",
                 "/images/simien-mountains.jpg",
                 List.of(),

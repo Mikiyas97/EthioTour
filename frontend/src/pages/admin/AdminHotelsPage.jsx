@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
+import { ImageUploadField, GalleryUploadField } from '../../components/common/CommonUI';
 
 const BLANK_HOTEL = {
   id: '',
@@ -230,16 +231,28 @@ export default function AdminHotelsPage() {
                   <label className="form-label small fw-semibold">Description</label>
                   <textarea className="form-control" rows={2} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} required />
                 </div>
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <label className="form-label small fw-semibold">Amenities (comma-separated)</label>
-                    <input type="text" className="form-control" value={editing.amenitiesText} onChange={(e) => setEditing({ ...editing, amenitiesText: e.target.value })} />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label small fw-semibold">Image URL</label>
-                    <input type="text" className="form-control" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
-                  </div>
+                <div>
+                  <label className="form-label small fw-semibold">Amenities (comma-separated)</label>
+                  <input type="text" className="form-control" value={editing.amenitiesText} onChange={(e) => setEditing({ ...editing, amenitiesText: e.target.value })} />
                 </div>
+                <ImageUploadField
+                  label="Hotel Cover Image"
+                  value={editing.imageUrl}
+                  hint={editing.name}
+                  onUploaded={(url) => setEditing((prev) => ({
+                    ...prev,
+                    imageUrl: url,
+                    gallery: [url, ...(prev.gallery || []).filter((g) => g !== prev.imageUrl && g !== url)],
+                  }))}
+                  onUploadError={setError}
+                  disabled={saving}
+                />
+                <GalleryUploadField
+                  urls={editing.gallery || []}
+                  onChange={(gallery) => setEditing((prev) => ({ ...prev, gallery }))}
+                  onUploadError={setError}
+                  disabled={saving}
+                />
                 <div>
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <label className="form-label small fw-semibold mb-0">Room Types &amp; Nightly Pricing (ETB)</label>

@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,5 +100,10 @@ public class JpaBookingRepository implements BookingRepository {
             counts.put((UUID) row[0], ((Number) row[1]).longValue());
         }
         return counts;
+    }
+
+    @Override
+    public long countOverlappingActiveRoomBookings(UUID accommodationId, UUID roomId, LocalDate checkIn, LocalDate checkOut) {
+        return bookingJpaRepository.countOverlappingActiveRoomBookings(accommodationId, roomId, checkIn, checkOut);
     }
 }

@@ -99,6 +99,20 @@ public class AuthService {
         refreshTokenService.revokeToken(rawRefreshToken);
     }
 
+    @Transactional
+    public void changePassword(UUID userId, String currentPassword, String newPassword) {
+        User user = getCurrentUser(userId);
+        if (!user.isActive()) {
+            throw new DomainException(DomainErrorCode.FORBIDDEN, "Account is deactivated");
+        }
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new DomainException(DomainErrorCode.UNAUTHORIZED, "Current password is incorrect");
+        }
+        user.updatePasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        refreshTokenService.revokeAllForUser(userId);
+    }
+
     public AuthSession createSessionFor(User user) {
         return issueSession(user);
     }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
+import { ImageUploadField, GalleryUploadField } from '../../components/common/CommonUI';
 
 const ALL_CATEGORIES = [
   'Heritage',
@@ -245,16 +246,32 @@ export default function AdminDestinationsPage() {
                     ))}
                   </div>
                 </div>
-                <div className="row g-3">
-                  <div className="col-md-6">
+                <div className="row g-3 align-items-end">
+                  <div className="col-md-5">
                     <label className="form-label small fw-semibold">Ticket Price Label</label>
                     <input type="text" className="form-control" value={editing.ticketPriceRaw || ''} onChange={(e) => setEditing({ ...editing, ticketPriceRaw: e.target.value })} />
                   </div>
-                  <div className="col-md-6">
-                    <label className="form-label small fw-semibold">Image URL</label>
-                    <input type="text" className="form-control" value={editing.imageUrl || ''} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
+                  <div className="col-md-7">
+                    <ImageUploadField
+                      label="Destination Image"
+                      value={editing.imageUrl}
+                      hint={editing.name}
+                      onUploaded={(url) => setEditing((prev) => ({
+                        ...prev,
+                        imageUrl: url,
+                        gallery: [url, ...(prev.gallery || []).filter((g) => g !== prev.imageUrl && g !== url)],
+                      }))}
+                      onUploadError={setError}
+                      disabled={saving}
+                    />
                   </div>
                 </div>
+                <GalleryUploadField
+                  urls={editing.gallery || []}
+                  onChange={(gallery) => setEditing((prev) => ({ ...prev, gallery }))}
+                  onUploadError={setError}
+                  disabled={saving}
+                />
                 <div>
                   <label className="form-label small fw-semibold">Short Summary</label>
                   <input type="text" className="form-control" value={editing.shortSummary || ''} onChange={(e) => setEditing({ ...editing, shortSummary: e.target.value })} required />

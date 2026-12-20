@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Compass, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { DemoNoticeBanner } from '../../components/common/CommonUI';
 
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,100}$/;
 
@@ -83,10 +82,6 @@ export default function SignupPage() {
               {submitting ? 'Creating Account...' : <>Create Account <ArrowRight size={16} /></>}
             </button>
           </form>
-        </div>
-
-        <div className="mt-3">
-          <DemoNoticeBanner compact />
         </div>
 
         <p className="text-center small text-muted mt-3">

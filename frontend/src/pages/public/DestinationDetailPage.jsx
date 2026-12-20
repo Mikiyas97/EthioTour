@@ -20,6 +20,7 @@ import {
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { AddToTripModal, EmptyState } from '../../components/common/CommonUI';
+import ReviewsSection from '../../components/common/ReviewsSection';
 import { DestinationCard, HotelCard, TourCard, ExperienceCard } from '../../components/cards/EntityCards';
 
 const TABS = [
@@ -387,6 +388,8 @@ export default function DestinationDetailPage() {
             ))}
           </div>
         )}
+
+        <ReviewsSection contentType="DESTINATION" contentId={destination.id} />
 
         {relatedDestinations.length > 0 && (
           <section className="mt-5 pt-4 border-top">

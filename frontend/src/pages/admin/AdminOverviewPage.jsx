@@ -43,17 +43,9 @@ export default function AdminOverviewPage() {
 
   return (
     <div>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-          <h1 className="font-display fw-bold h3 mb-1">Admin Dashboard</h1>
-          <p className="text-muted small mb-0">Live overview synchronized with backend database and customer bookings.</p>
-        </div>
-        <div className="et-card px-3 py-2">
-          <span className="small text-muted me-2">Confirmed Volume:</span>
-          <strong className="font-display" style={{ color: 'var(--et-accent)' }}>
-            {Number(overview?.confirmedVolumeEtb || 0).toLocaleString()} ETB
-          </strong>
-        </div>
+      <div className="mb-4">
+        <h1 className="font-display fw-bold h3 mb-1">Admin Dashboard</h1>
+        <p className="text-muted small mb-0">Live overview synchronized with backend database and customer bookings.</p>
       </div>
 
       {error && <div className="alert alert-danger py-2 small">{error}</div>}

@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Heart, MapPin, Clock, Award, Building2, Compass } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
+import { formatMoney } from '../../services/mappers';
 import { RatingStars } from '../common/CommonUI';
 
 function useFavoriteHandler(kind, itemId) {
@@ -124,7 +125,9 @@ export function ExperienceCard({ experience }) {
 }
 
 export function TourCard({ tour }) {
+  const { currentUser } = useAuth();
   const { saved, handleToggle } = useFavoriteHandler('tours', tour.id);
+  const currency = currentUser?.preferredCurrency || 'ETB';
 
   return (
     <Link to={`/tours/${tour.id}`} className="et-card et-card-hover d-block text-decoration-none text-dark h-100">
@@ -147,7 +150,7 @@ export function TourCard({ tour }) {
           className="position-absolute bottom-0 end-0 m-3 badge rounded-pill px-3 py-1 fw-semibold"
           style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff', fontSize: '0.78rem' }}
         >
-          {tour.pricePerPersonEtb.toLocaleString()} ETB
+          {formatMoney(tour.pricePerPersonEtb, currency)}
         </span>
       </div>
       <div className="p-3 p-md-4">
@@ -168,9 +171,11 @@ export function TourCard({ tour }) {
 }
 
 export function HotelCard({ hotel }) {
+  const { currentUser } = useAuth();
   const { destinations } = useAppData();
   const primaryDest = destinations.find((d) => d.id === hotel.destinationIds[0])?.name || hotel.region || hotel.regionId;
   const { saved, handleToggle } = useFavoriteHandler('hotels', hotel.id);
+  const currency = currentUser?.preferredCurrency || 'ETB';
 
   return (
     <Link to={`/hotels/${hotel.id}`} className="et-card et-card-hover d-block text-decoration-none text-dark h-100">
@@ -193,7 +198,7 @@ export function HotelCard({ hotel }) {
           className="position-absolute bottom-0 end-0 m-3 badge rounded-pill px-2.5 py-1 fw-semibold"
           style={{ backgroundColor: 'rgba(17,17,19,0.78)', color: '#ffffff', fontSize: '0.72rem' }}
         >
-          {hotel.priceRangeDisplay}
+          {currency === 'USD' ? `${formatMoney(hotel.minPriceEtb, 'USD')}/n` : hotel.priceRangeDisplay}
         </span>
       </div>
       <div className="p-3 p-md-4">

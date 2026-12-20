@@ -5,7 +5,10 @@ import { useAuth } from '../../context/AuthContext';
 
 const publicLinks = [
   { to: '/destinations', label: 'Destinations' },
+  { to: '/regions', label: 'Regions' },
   { to: '/experiences', label: 'Experiences' },
+  { to: '/events', label: 'Events' },
+  { to: '/food-culture', label: 'Food & Culture' },
   { to: '/tours', label: 'Tours' },
   { to: '/hotels', label: 'Hotels' },
   { to: '/guide', label: 'Travel Guide' },
@@ -53,28 +56,34 @@ export default function Navbar() {
           <div className="d-flex align-items-center gap-2 flex-shrink-0">
             {currentUser ? (
               <>
-                <Link
-                  to="/account/favorites"
-                  className="et-icon-btn d-none d-sm-inline-flex"
-                  title="Saved Favorites"
-                  aria-label="Saved Favorites"
-                >
-                  <Heart size={17} />
-                </Link>
-                <Link
-                  to="/account/trips"
-                  className="et-icon-btn d-none d-sm-inline-flex"
-                  title="My Trips"
-                  aria-label="My Trips"
-                >
-                  <Map size={17} />
-                </Link>
+                {currentUser.role !== 'admin' && (
+                  <>
+                    <Link
+                      to="/account/favorites"
+                      className="et-icon-btn d-none d-sm-inline-flex"
+                      title="Saved Favorites"
+                      aria-label="Saved Favorites"
+                    >
+                      <Heart size={17} />
+                    </Link>
+                    <Link
+                      to="/account/trips"
+                      className="et-icon-btn d-none d-sm-inline-flex"
+                      title="My Trips"
+                      aria-label="My Trips"
+                    >
+                      <Map size={17} />
+                    </Link>
+                  </>
+                )}
                 <Link
                   to={currentUser.role === 'admin' ? '/admin' : '/account/profile'}
                   className="btn btn-sm btn-outline-ink d-inline-flex align-items-center gap-2 px-3 py-2"
                 >
                   <User size={15} />
-                  <span className="d-none d-md-inline">{currentUser.name.split(' ')[0]}</span>
+                  <span className="d-none d-md-inline">
+                    {currentUser.role === 'admin' ? 'Admin Console' : currentUser.name.split(' ')[0]}
+                  </span>
                 </Link>
                 <button
                   type="button"
@@ -129,21 +138,22 @@ export default function Navbar() {
             {currentUser ? (
               <>
                 <hr className="my-2" />
-                <Link
-                  to="/account/bookings"
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2 rounded-3 text-decoration-none text-dark d-flex align-items-center gap-2"
-                >
-                  <CalendarCheck size={16} /> My Bookings
-                </Link>
-                {currentUser.role === 'admin' && (
+                {currentUser.role === 'admin' ? (
                   <Link
                     to="/admin"
                     onClick={() => setMobileOpen(false)}
                     className="px-3 py-2 rounded-3 text-decoration-none fw-semibold"
                     style={{ color: 'var(--et-accent)' }}
                   >
-                    Admin Workspace
+                    Admin Console
+                  </Link>
+                ) : (
+                  <Link
+                    to="/account/bookings"
+                    onClick={() => setMobileOpen(false)}
+                    className="px-3 py-2 rounded-3 text-decoration-none text-dark d-flex align-items-center gap-2"
+                  >
+                    <CalendarCheck size={16} /> My Bookings
                   </Link>
                 )}
                 <button

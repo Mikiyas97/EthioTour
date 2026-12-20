@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Building2 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { SearchActionBar, DemoNoticeBanner, EmptyState } from '../../components/common/CommonUI';
+import { SearchActionBar, EmptyState } from '../../components/common/CommonUI';
 import { HotelCard } from '../../components/cards/EntityCards';
 
 export default function HotelsPage() {
@@ -32,15 +32,11 @@ export default function HotelsPage() {
 
   return (
     <div className="container py-4 py-md-5 bg-white">
-      <div className="mb-3">
+      <div className="mb-4">
         <h1 className="font-display fw-bold h2 mb-1">Hotels &amp; Accommodations</h1>
         <p className="text-muted small mb-0">
           {publishedHotels.length} lodges, resorts, and guesthouses with room tiers and simulated reservations.
         </p>
-      </div>
-
-      <div className="mb-4">
-        <DemoNoticeBanner />
       </div>
 
       <div className="row g-3 mb-4">

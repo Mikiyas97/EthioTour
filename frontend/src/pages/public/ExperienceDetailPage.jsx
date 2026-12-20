@@ -4,6 +4,7 @@ import { ChevronLeft, MapPin, Clock, Sun, Heart, CalendarPlus } from 'lucide-rea
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { AddToTripModal, EmptyState } from '../../components/common/CommonUI';
+import ReviewsSection from '../../components/common/ReviewsSection';
 import { ExperienceCard } from '../../components/cards/EntityCards';
 
 export default function ExperienceDetailPage() {
@@ -113,6 +114,8 @@ export default function ExperienceDetailPage() {
           </div>
         </div>
       </div>
+
+      <ReviewsSection contentType="EXPERIENCE" contentId={exp.id} />
 
       {related.length > 0 && (
         <div>

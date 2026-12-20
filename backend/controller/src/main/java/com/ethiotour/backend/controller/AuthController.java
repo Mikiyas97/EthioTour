@@ -1,6 +1,7 @@
 package com.ethiotour.backend.controller;
 
 import com.ethiotour.backend.domain.model.User;
+import com.ethiotour.backend.dto.request.ChangePasswordRequest;
 import com.ethiotour.backend.dto.request.LoginRequest;
 import com.ethiotour.backend.dto.request.RefreshTokenRequest;
 import com.ethiotour.backend.dto.request.RegisterRequest;
@@ -81,6 +82,20 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserSummaryResponse>> me(@AuthenticationPrincipal AuthenticatedUser principal) {
         User currentUser = authService.getCurrentUser(principal.getId());
         return ResponseEntity.ok(ApiResponse.ok(UserSummaryResponse.fromDomain(currentUser)));
+    }
+
+    @PostMapping("/change-password")
+    @Operation(
+            summary = "Change current user's password",
+            description = "Verifies current password, updates password hash, and revokes existing refresh tokens.",
+            security = @SecurityRequirement(name = "bearerAuth")
+    )
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody ChangePasswordRequest request
+    ) {
+        authService.changePassword(principal.getId(), request.currentPassword(), request.newPassword());
+        return ResponseEntity.ok(ApiResponse.ok("Password updated successfully", null));
     }
 
     private AuthTokenResponse toTokenResponse(AuthSession session) {
