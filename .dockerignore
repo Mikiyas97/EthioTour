@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/target
+frontend/dist
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+*.iml
+.idea
+doc.tex
