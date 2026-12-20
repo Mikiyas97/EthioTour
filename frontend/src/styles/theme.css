@@ -894,10 +894,12 @@ h1, h2, h3, h4, h5, h6,
 
 /* Split Login Showcase */
 .et-login-visual {
-  position: relative;
+  position: sticky;
+  top: 1rem;
   border-radius: 24px;
   overflow: hidden;
-  min-height: calc(100vh - 2rem);
+  height: calc(100vh - 2rem);
+  min-height: 520px;
   background-color: #102a20;
 }
 .et-login-visual img {
