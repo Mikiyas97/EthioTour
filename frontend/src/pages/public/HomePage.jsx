@@ -252,7 +252,7 @@ export default function HomePage() {
                   className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
                   style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
                 >
-                  <Heart size={16} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
+                  <Heart size={16} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#111113'} />
                 </button>
                 <div className="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white">
                   <div

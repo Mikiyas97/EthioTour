@@ -172,7 +172,7 @@ export default function DestinationDetailPage() {
                 style={{ width: 44 }}
                 aria-label="Toggle favorite"
               >
-                <Heart size={18} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#ffffff'} />
+                <Heart size={18} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#ffffff'} />
               </button>
               <button
                 type="button"
