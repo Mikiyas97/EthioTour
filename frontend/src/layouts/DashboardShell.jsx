@@ -1,12 +1,125 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Compass, ExternalLink, LogOut, Menu, User, X } from 'lucide-react';
+import { Check, Compass, ExternalLink, Lock, LogOut, Menu, Sliders, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+const TRAVEL_STYLES = ['CULTURAL', 'ADVENTURE', 'LUXURY', 'BUDGET', 'FAMILY', 'SOLO', 'ECO_TOURISM'];
+const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,100}$/;
+
 function UserProfileModal({ user, onClose, onSignOut }) {
+  const { updateProfile, updatePreferences, changePassword, deactivateAccount } = useAuth();
+  const navigate = useNavigate();
+
+  const [tab, setTab] = useState('profile');
+  const [form, setForm] = useState({
+    name: user?.name || '',
+    phone: user?.phone || '',
+    country: user?.country || 'Ethiopia',
+    bio: user?.bio || '',
+  });
+  const [prefs, setPrefs] = useState({
+    preferredCurrency: user?.preferredCurrency || 'ETB',
+    travelStyle: user?.travelStyle || 'CULTURAL',
+    interestsText: (user?.travelInterests || []).join(', '),
+  });
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '' });
+
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [savingPw, setSavingPw] = useState(false);
+  const [savedNotice, setSavedNotice] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!user) return;
+    setForm({
+      name: user.name || '',
+      phone: user.phone || '',
+      country: user.country || 'Ethiopia',
+      bio: user.bio || '',
+    });
+    setPrefs({
+      preferredCurrency: user.preferredCurrency || 'ETB',
+      travelStyle: user.travelStyle || 'CULTURAL',
+      interestsText: (user.travelInterests || []).join(', '),
+    });
+  }, [user]);
+
   if (!user) return null;
   const isAdmin = user.role === 'admin';
   const joined = user.joinedAt ? String(user.joinedAt).split('T')[0] : null;
+
+  const flashNotice = (label) => {
+    setSavedNotice(label);
+    setTimeout(() => setSavedNotice(''), 2400);
+  };
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSavingProfile(true);
+    try {
+      await updateProfile(form);
+      flashNotice('profile');
+    } catch (err) {
+      setError(err.message || 'Could not update profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSavePrefs = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSavingPrefs(true);
+    try {
+      const travelInterests = prefs.interestsText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      await updatePreferences({
+        preferredCurrency: prefs.preferredCurrency,
+        travelStyle: prefs.travelStyle,
+        travelInterests,
+      });
+      flashNotice('prefs');
+    } catch (err) {
+      setError(err.message || 'Could not update preferences.');
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!PASSWORD_PATTERN.test(pwForm.newPassword)) {
+      setError('New password must be 8+ characters with uppercase, lowercase, and a number.');
+      return;
+    }
+    setSavingPw(true);
+    try {
+      await changePassword(pwForm);
+      setPwForm({ currentPassword: '', newPassword: '' });
+      flashNotice('password');
+    } catch (err) {
+      setError(err.message || 'Could not change password.');
+    } finally {
+      setSavingPw(false);
+    }
+  };
+
+  const handleDeactivate = async () => {
+    if (!window.confirm('Deactivate your account? You will be signed out immediately.')) return;
+    setError('');
+    try {
+      await deactivateAccount();
+      onClose();
+      navigate('/');
+    } catch (err) {
+      setError(err.message || 'Could not deactivate account.');
+    }
+  };
 
   return (
     <div
@@ -14,7 +127,7 @@ function UserProfileModal({ user, onClose, onSignOut }) {
       style={{ backgroundColor: 'rgba(17,17,19,0.5)', zIndex: 1060 }}
       onClick={onClose}
     >
-      <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
         <div className="modal-content rounded-4 bg-white p-4 border">
           <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
             <div className="d-flex align-items-center gap-3">
@@ -33,60 +146,223 @@ function UserProfileModal({ user, onClose, onSignOut }) {
           </div>
 
           <div className="d-flex flex-wrap gap-2 mb-3">
-            <span
-              className="badge rounded-pill px-3 py-1 text-uppercase"
-              style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff', fontSize: '0.72rem' }}
+            <button
+              type="button"
+              onClick={() => { setTab('profile'); setError(''); }}
+              className={`btn btn-sm ${tab === 'profile' ? 'btn-forest' : 'btn-outline-ink'} d-inline-flex align-items-center gap-1`}
             >
-              {isAdmin ? 'Admin' : 'Visitor'}
-            </span>
-            <span className="badge rounded-pill px-3 py-1 bg-success-subtle text-success text-capitalize" style={{ fontSize: '0.72rem' }}>
-              {user.status || 'active'}
-            </span>
+              <User size={14} /> Profile
+            </button>
+            <button
+              type="button"
+              onClick={() => { setTab('settings'); setError(''); }}
+              className={`btn btn-sm ${tab === 'settings' ? 'btn-forest' : 'btn-outline-ink'} d-inline-flex align-items-center gap-1`}
+            >
+              <Sliders size={14} /> Settings
+            </button>
+            <button
+              type="button"
+              onClick={() => { setTab('password'); setError(''); }}
+              className={`btn btn-sm ${tab === 'password' ? 'btn-forest' : 'btn-outline-ink'} d-inline-flex align-items-center gap-1`}
+            >
+              <Lock size={14} /> Change Password
+            </button>
           </div>
 
-          <div className="border-top pt-3 d-flex flex-column gap-2 small">
-            <div className="d-flex justify-content-between">
-              <span className="text-muted">Full Name</span>
-              <span className="fw-semibold text-dark">{user.fullName || user.name}</span>
-            </div>
-            <div className="d-flex justify-content-between">
-              <span className="text-muted">Phone</span>
-              <span className="fw-medium text-dark">{user.phone || 'Not provided'}</span>
-            </div>
-            <div className="d-flex justify-content-between">
-              <span className="text-muted">Country</span>
-              <span className="fw-medium text-dark">{user.country || 'Ethiopia'}</span>
-            </div>
-            {!isAdmin && user.preferredCurrency && (
-              <div className="d-flex justify-content-between">
-                <span className="text-muted">Preferred Currency</span>
-                <span className="fw-medium text-dark">{user.preferredCurrency}</span>
+          {error && <div className="alert alert-danger py-2 small">{error}</div>}
+
+          {tab === 'profile' && (
+            <>
+              <div className="d-flex flex-wrap gap-2 mb-3">
+                <span
+                  className="badge rounded-pill px-3 py-1 text-uppercase"
+                  style={{ backgroundColor: 'var(--et-accent)', color: '#ffffff', fontSize: '0.72rem' }}
+                >
+                  {isAdmin ? 'Admin' : 'Visitor'}
+                </span>
+                <span className="badge rounded-pill px-3 py-1 bg-success-subtle text-success text-capitalize" style={{ fontSize: '0.72rem' }}>
+                  {user.status || 'active'}
+                </span>
               </div>
-            )}
-            {joined && (
-              <div className="d-flex justify-content-between">
-                <span className="text-muted">Member Since</span>
-                <span className="fw-medium text-dark">{joined}</span>
+
+              <div className="border-top pt-3 d-flex flex-column gap-2 small">
+                <div className="d-flex justify-content-between">
+                  <span className="text-muted">Full Name</span>
+                  <span className="fw-semibold text-dark">{user.fullName || user.name}</span>
+                </div>
+                <div className="d-flex justify-content-between">
+                  <span className="text-muted">Phone</span>
+                  <span className="fw-medium text-dark">{user.phone || 'Not provided'}</span>
+                </div>
+                <div className="d-flex justify-content-between">
+                  <span className="text-muted">Country</span>
+                  <span className="fw-medium text-dark">{user.country || 'Ethiopia'}</span>
+                </div>
+                {!isAdmin && user.preferredCurrency && (
+                  <div className="d-flex justify-content-between">
+                    <span className="text-muted">Preferred Currency</span>
+                    <span className="fw-medium text-dark">{user.preferredCurrency}</span>
+                  </div>
+                )}
+                {!isAdmin && user.travelStyle && (
+                  <div className="d-flex justify-content-between">
+                    <span className="text-muted">Travel Style</span>
+                    <span className="fw-medium text-dark">{user.travelStyle.replace('_', ' ')}</span>
+                  </div>
+                )}
+                {joined && (
+                  <div className="d-flex justify-content-between">
+                    <span className="text-muted">Member Since</span>
+                    <span className="fw-medium text-dark">{joined}</span>
+                  </div>
+                )}
+                {user.bio && (
+                  <div className="border-top pt-2 mt-1">
+                    <div className="text-muted mb-1">Bio</div>
+                    <div className="text-dark">{user.bio}</div>
+                  </div>
+                )}
               </div>
-            )}
-            {user.bio && (
-              <div className="border-top pt-2 mt-1">
-                <div className="text-muted mb-1">Bio</div>
-                <div className="text-dark">{user.bio}</div>
+            </>
+          )}
+
+          {tab === 'settings' && (
+            <div className="border-top pt-3 d-flex flex-column gap-4">
+              <form onSubmit={handleSaveProfile} className="d-flex flex-column gap-2">
+                <h6 className="font-display fw-bold small text-uppercase text-muted mb-1">Account Details</h6>
+                <div>
+                  <label className="form-label small fw-semibold mb-1">Display Name</label>
+                  <input type="text" className="form-control form-control-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold mb-1">Email</label>
+                  <input type="email" className="form-control form-control-sm" value={user.email} disabled />
+                </div>
+                <div className="row g-2">
+                  <div className="col-sm-6">
+                    <label className="form-label small fw-semibold mb-1">Phone</label>
+                    <input type="text" className="form-control form-control-sm" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                  </div>
+                  <div className="col-sm-6">
+                    <label className="form-label small fw-semibold mb-1">Country / Residence</label>
+                    <input type="text" className="form-control form-control-sm" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold mb-1">Bio</label>
+                  <textarea className="form-control form-control-sm" rows={2} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Travel interests..." />
+                </div>
+                <div className="d-flex align-items-center gap-2 mt-1">
+                  <button type="submit" disabled={savingProfile} className="btn btn-forest btn-sm px-3">
+                    {savingProfile ? 'Saving...' : 'Save Profile'}
+                  </button>
+                  {savedNotice === 'profile' && (
+                    <span className="small text-success d-inline-flex align-items-center gap-1">
+                      <Check size={14} /> Saved
+                    </span>
+                  )}
+                </div>
+              </form>
+
+              {!isAdmin && (
+                <form onSubmit={handleSavePrefs} className="border-top pt-3 d-flex flex-column gap-2">
+                  <h6 className="font-display fw-bold small text-uppercase text-muted mb-1">Travel Preferences</h6>
+                  <div className="row g-2">
+                    <div className="col-sm-6">
+                      <label className="form-label small fw-semibold mb-1">Display Currency</label>
+                      <select
+                        className="form-select form-select-sm"
+                        value={prefs.preferredCurrency}
+                        onChange={(e) => setPrefs({ ...prefs, preferredCurrency: e.target.value })}
+                      >
+                        <option value="ETB">ETB (Ethiopian Birr)</option>
+                        <option value="USD">USD (US Dollar)</option>
+                      </select>
+                    </div>
+                    <div className="col-sm-6">
+                      <label className="form-label small fw-semibold mb-1">Travel Style</label>
+                      <select
+                        className="form-select form-select-sm"
+                        value={prefs.travelStyle}
+                        onChange={(e) => setPrefs({ ...prefs, travelStyle: e.target.value })}
+                      >
+                        {TRAVEL_STYLES.map((st) => (
+                          <option key={st} value={st}>{st.replace('_', ' ')}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="form-label small fw-semibold mb-1">Interests (comma-separated)</label>
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      value={prefs.interestsText}
+                      onChange={(e) => setPrefs({ ...prefs, interestsText: e.target.value })}
+                      placeholder="Heritage, Highlands, Coffee"
+                    />
+                  </div>
+                  <div className="d-flex align-items-center justify-content-between gap-2 mt-1">
+                    <div className="d-flex align-items-center gap-2">
+                      <button type="submit" disabled={savingPrefs} className="btn btn-forest btn-sm px-3">
+                        {savingPrefs ? 'Updating...' : 'Save Preferences'}
+                      </button>
+                      {savedNotice === 'prefs' && (
+                        <span className="small text-success d-inline-flex align-items-center gap-1">
+                          <Check size={14} /> Updated
+                        </span>
+                      )}
+                    </div>
+                    <button type="button" onClick={handleDeactivate} className="btn btn-link btn-sm text-danger p-0">
+                      Deactivate Account
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
+          {tab === 'password' && (
+            <form onSubmit={handleChangePassword} className="border-top pt-3 d-flex flex-column gap-3">
+              <div>
+                <label className="form-label small fw-semibold mb-1">Current Password</label>
+                <input
+                  type="password"
+                  className="form-control form-control-sm"
+                  value={pwForm.currentPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                  required
+                />
               </div>
-            )}
-          </div>
+              <div>
+                <label className="form-label small fw-semibold mb-1">New Password</label>
+                <input
+                  type="password"
+                  className="form-control form-control-sm"
+                  value={pwForm.newPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                  required
+                />
+                <div className="form-text">8+ characters with uppercase, lowercase, and a number.</div>
+              </div>
+              <div className="d-flex align-items-center gap-2">
+                <button type="submit" disabled={savingPw} className="btn btn-forest btn-sm px-3">
+                  {savingPw ? 'Updating...' : 'Update Password'}
+                </button>
+                {savedNotice === 'password' && (
+                  <span className="small text-success d-inline-flex align-items-center gap-1">
+                    <Check size={14} /> Password updated
+                  </span>
+                )}
+              </div>
+            </form>
+          )}
 
           <div className="d-flex justify-content-end gap-2 border-top pt-3 mt-3">
-            {!isAdmin && (
-              <Link to="/account/profile" onClick={onClose} className="btn btn-outline-ink btn-sm px-3">
-                Edit Profile
-              </Link>
-            )}
             <button type="button" onClick={onSignOut} className="btn btn-outline-danger btn-sm px-3">
               Sign Out
             </button>
-            <button type="button" onClick={onClose} className="btn btn-forest btn-sm px-3">
+            <button type="button" onClick={onClose} className="btn btn-outline-ink btn-sm px-3">
               Close
             </button>
           </div>
