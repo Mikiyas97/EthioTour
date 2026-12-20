@@ -97,7 +97,7 @@ export default function HotelDetailPage() {
                   <CalendarPlus size={15} /> Trip
                 </button>
                 <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3">
-                  <Heart size={15} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
+                  <Heart size={15} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#111113'} />
                 </button>
               </div>
             </div>

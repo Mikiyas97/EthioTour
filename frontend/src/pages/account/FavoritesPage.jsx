@@ -30,7 +30,7 @@ export default function FavoritesPage() {
         <p className="text-muted small mb-0">Saved Ethiopian places, experiences, tours, and accommodations.</p>
       </div>
 
-      <div className="et-tab-track mb-4" style={{ maxWidth: 620 }}>
+      <div className="et-tab-track mb-4">
         {tabs.map((t) => (
           <button key={t.key} type="button" onClick={() => setTab(t.key)} className={`et-tab-btn ${tab === t.key ? 'active' : ''}`}>
             {t.label}

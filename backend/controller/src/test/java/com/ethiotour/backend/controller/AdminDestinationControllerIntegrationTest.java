@@ -209,6 +209,29 @@ class AdminDestinationControllerIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorCode").value("NOT_FOUND"));
+
+        // 6. CREATE WITHOUT CODE -> auto-generates next sequential ETD-XX code (ETD-54)
+        String autoCodePayload = """
+                {
+                  "slug": "auto-code-destination-test",
+                  "name": "Auto Code Destination",
+                  "region": "Amhara",
+                  "category": "Heritage",
+                  "summary": "Summary for auto code test.",
+                  "description": "Description for auto code test."
+                }
+                """;
+        MvcResult autoCodeRes = mockMvc.perform(post("/api/v1/admin/destinations")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(autoCodePayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.code").value("ETD-54"))
+                .andReturn();
+        String autoCodeId = JsonPath.read(autoCodeRes.getResponse().getContentAsString(), "$.data.id");
+        mockMvc.perform(delete("/api/v1/admin/destinations/{id}", autoCodeId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk());
     }
 
     @Test

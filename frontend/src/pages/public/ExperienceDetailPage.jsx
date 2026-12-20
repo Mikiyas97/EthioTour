@@ -82,7 +82,7 @@ export default function ExperienceDetailPage() {
                 <CalendarPlus size={15} /> Add to Trip
               </button>
               <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1">
-                <Heart size={15} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} /> {saved ? 'Saved' : 'Save'}
+                <Heart size={15} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#111113'} /> {saved ? 'Saved' : 'Save'}
               </button>
             </div>
           </div>

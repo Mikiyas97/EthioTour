@@ -198,7 +198,7 @@ export function AppDataProvider({ children }) {
       || dest.region
       || 'Amhara';
     const payload = {
-      code: dest.code || `ETD-${String(Date.now()).slice(-4)}`,
+      code: dest.code ? dest.code.trim() : null,
       slug: dest.slug || slugify(dest.name),
       name: dest.name,
       region: regionName,

@@ -4,6 +4,15 @@ import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
 import { ImageUploadField } from '../../components/common/CommonUI';
 
+const TOUR_CATEGORIES = [
+  'Heritage',
+  'Adventure',
+  'Culture',
+  'Nature',
+  'Wildlife',
+  'Festivals',
+];
+
 const BLANK_TOUR = {
   id: '',
   slug: '',
@@ -187,6 +196,7 @@ export default function AdminToursPage() {
                 <button type="button" className="btn-close" onClick={() => setEditing(null)} />
               </div>
               <div className="modal-body d-flex flex-column gap-3">
+                {error && <div className="alert alert-danger py-2 small mb-0">{error}</div>}
                 <div className="row g-3">
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Package Title</label>
@@ -206,7 +216,19 @@ export default function AdminToursPage() {
                 <div className="row g-3">
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Category</label>
-                    <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} required />
+                    <select
+                      className="form-select"
+                      value={editing.category || TOUR_CATEGORIES[0]}
+                      onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                      required
+                    >
+                      {editing.category && !TOUR_CATEGORIES.includes(editing.category) && (
+                        <option value={editing.category}>{editing.category}</option>
+                      )}
+                      {TOUR_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Days</label>

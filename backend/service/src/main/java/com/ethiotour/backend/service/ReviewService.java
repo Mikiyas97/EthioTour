@@ -47,12 +47,14 @@ public class ReviewService {
         catalogRepository.findSummary(contentType, contentId)
                 .orElseThrow(() -> new DomainException(DomainErrorCode.NOT_FOUND, "Catalog item not found: " + contentId));
 
-        Review review = reviewRepository.findByUserAndItem(userId, contentType, contentId)
-                .map(existing -> {
-                    existing.update(user.getFullName(), rating, comment);
-                    return existing;
-                })
-                .orElseGet(() -> Review.create(userId, user.getFullName(), contentType, contentId, rating, comment));
+        if (reviewRepository.findByUserAndItem(userId, contentType, contentId).isPresent()) {
+            throw new DomainException(
+                    DomainErrorCode.CONFLICT,
+                    "You have already submitted a review for this item"
+            );
+        }
+
+        Review review = Review.create(userId, user.getFullName(), contentType, contentId, rating, comment);
         return reviewRepository.save(review);
     }
 

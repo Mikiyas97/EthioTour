@@ -81,7 +81,6 @@ export default function AdminDestinationsPage() {
       const payload = {
         ...editing,
         slug: editing.slug || slugify(editing.name),
-        code: editing.code || `ETD-${String(Date.now()).slice(-4)}`,
         shortSummary: editing.shortSummary || editing.backgroundHistory.slice(0, 140),
         gallery: editing.gallery?.length ? editing.gallery : [editing.imageUrl],
         entryFeeEtb: editing.entryFeeEtb !== '' && editing.entryFeeEtb !== null ? Number(editing.entryFeeEtb) : null,
@@ -169,7 +168,10 @@ export default function AdminDestinationsPage() {
                   <td>
                     <div className="d-flex align-items-center gap-2">
                       <img src={d.imageUrl} alt={d.name} className="rounded-2 object-fit-cover" style={{ width: 40, height: 30 }} />
-                      <span className="fw-semibold">{d.name}</span>
+                      <div>
+                        <div className="fw-semibold">{d.name}</div>
+                        {d.code && <div className="text-muted" style={{ fontSize: '0.72rem' }}>{d.code}</div>}
+                      </div>
                     </div>
                   </td>
                   <td>{regions.find((r) => r.id === d.regionId)?.name || d.region}</td>
@@ -211,24 +213,26 @@ export default function AdminDestinationsPage() {
           <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
               <div className="modal-header">
-                <h5 className="modal-title font-display fw-bold">{editing.isNew ? 'Add Destination' : `Edit ${editing.name}`}</h5>
+                <h5 className="modal-title font-display fw-bold d-flex align-items-center gap-2">
+                  <span>{editing.isNew ? 'Add Destination' : `Edit ${editing.name}`}</span>
+                  {!editing.isNew && editing.code && (
+                    <span className="badge bg-light text-dark border" style={{ fontSize: '0.72rem' }}>{editing.code}</span>
+                  )}
+                </h5>
                 <button type="button" className="btn-close" onClick={() => setEditing(null)} />
               </div>
               <div className="modal-body d-flex flex-column gap-3">
+                {error && <div className="alert alert-danger py-2 small mb-0">{error}</div>}
                 <div className="row g-3">
-                  <div className="col-md-5">
+                  <div className="col-md-7">
                     <label className="form-label small fw-semibold">Name</label>
                     <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-5">
                     <label className="form-label small fw-semibold">Region</label>
                     <select className="form-select" value={editing.regionId} onChange={(e) => setEditing({ ...editing, regionId: e.target.value })}>
                       {regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                     </select>
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label small fw-semibold">Code</label>
-                    <input type="text" className="form-control" placeholder="ETD-54" value={editing.code || ''} onChange={(e) => setEditing({ ...editing, code: e.target.value })} />
                   </div>
                 </div>
                 <div>

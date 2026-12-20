@@ -109,7 +109,9 @@ public class AdminDestinationService {
             boolean featured,
             boolean published
     ) {
-        String normalizedCode = normalizeRequired(code, "Code");
+        String normalizedCode = (code == null || code.isBlank())
+                ? generateNextCode()
+                : normalizeRequired(code, "Code");
         String normalizedSlug = normalizeSlug(slug);
 
         if (destinationRepository.existsByCodeIgnoreCase(normalizedCode)) {
@@ -209,7 +211,9 @@ public class AdminDestinationService {
             boolean published
     ) {
         Destination existing = getDestinationById(id);
-        String normalizedCode = normalizeRequired(code, "Code");
+        String normalizedCode = (code == null || code.isBlank())
+                ? generateNextCode()
+                : normalizeRequired(code, "Code");
         String normalizedSlug = normalizeSlug(slug);
 
         if (!existing.getCode().equalsIgnoreCase(normalizedCode)
@@ -307,6 +311,33 @@ public class AdminDestinationService {
 
     private String normalizeSlug(String slug) {
         return normalizeRequired(slug, "Slug").toLowerCase(Locale.ROOT);
+    }
+
+    private String generateNextCode() {
+        List<Destination> existing = destinationRepository
+                .search(null, null, null, false, Pageable.unpaged())
+                .getContent();
+        int maxNum = 0;
+        for (Destination d : existing) {
+            String c = d.getCode();
+            if (c != null && c.toUpperCase(Locale.ROOT).startsWith("ETD-")) {
+                String suffix = c.substring(4).trim();
+                if (!suffix.isEmpty() && suffix.chars().allMatch(Character::isDigit)) {
+                    try {
+                        maxNum = Math.max(maxNum, Integer.parseInt(suffix));
+                    } catch (NumberFormatException ignored) {
+                        // Ignore oversized numeric suffixes
+                    }
+                }
+            }
+        }
+        int next = maxNum + 1;
+        String candidate = String.format("ETD-%02d", next);
+        while (destinationRepository.existsByCodeIgnoreCase(candidate)) {
+            next++;
+            candidate = String.format("ETD-%02d", next);
+        }
+        return candidate;
     }
 
     private String normalizeRequired(String value, String fieldName) {

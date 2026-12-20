@@ -4,10 +4,13 @@ import { Star, Trash2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
+const STAR_VALUES = [1, 2, 3, 4, 5];
+
 export default function ReviewsSection({ contentType, contentId, title = 'Traveler Reviews' }) {
   const { currentUser } = useAuth();
   const [data, setData] = useState({ averageRating: 0, reviewCount: 0, reviews: [] });
   const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -26,6 +29,8 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
     load();
   }, [load]);
 
+  const myReview = currentUser ? data.reviews.find((r) => r.userId === currentUser.id) : null;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!comment.trim()) return;
@@ -34,6 +39,7 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
     try {
       await api.post('/api/v1/reviews', { contentType, contentId, rating: Number(rating), comment: comment.trim() });
       setComment('');
+      setRating(5);
       await load();
     } catch (err) {
       setError(err.message || 'Could not submit review.');
@@ -51,6 +57,8 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
       setError(err.message || 'Could not delete review.');
     }
   };
+
+  const activeRating = hoverRating || rating;
 
   return (
     <section className="et-card p-4 mt-4">
@@ -73,37 +81,53 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       {currentUser ? (
-        <form onSubmit={handleSubmit} className="border rounded-3 p-3 mb-4 bg-light">
-          <div className="row g-2 align-items-center mb-2">
-            <div className="col-auto">
-              <label className="form-label small fw-semibold mb-0">Rating</label>
-            </div>
-            <div className="col-auto">
-              <select
-                className="form-select form-select-sm"
-                value={rating}
-                onChange={(e) => setRating(Number(e.target.value))}
-                disabled={submitting}
+        !myReview && (
+          <form onSubmit={handleSubmit} className="border rounded-3 p-3 mb-4 bg-light">
+            <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span className="small fw-semibold">Rating</span>
+              <div
+                className="d-inline-flex align-items-center gap-1"
+                role="radiogroup"
+                aria-label="Star rating"
+                onMouseLeave={() => setHoverRating(0)}
               >
-                {[5, 4, 3, 2, 1].map((n) => (
-                  <option key={n} value={n}>{n} Star{n > 1 ? 's' : ''}</option>
-                ))}
-              </select>
+                {STAR_VALUES.map((n) => {
+                  const filled = n <= activeRating;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={submitting}
+                      onMouseEnter={() => setHoverRating(n)}
+                      onClick={() => setRating(n)}
+                      className="btn p-0 border-0 bg-transparent d-inline-flex align-items-center"
+                      aria-label={`Rate ${n} out of 5 stars`}
+                      aria-pressed={rating === n}
+                    >
+                      <Star
+                        size={20}
+                        fill={filled ? '#f5a623' : 'none'}
+                        color={filled ? '#f5a623' : '#adb5bd'}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-          <textarea
-            className="form-control form-control-sm mb-2"
-            rows={2}
-            placeholder="Share practical tips or highlights from your visit..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            required
-            disabled={submitting}
-          />
-          <button type="submit" disabled={submitting} className="btn btn-forest btn-sm px-3">
-            {submitting ? 'Submitting...' : 'Submit Review'}
-          </button>
-        </form>
+            <textarea
+              className="form-control form-control-sm mb-2"
+              rows={2}
+              placeholder="Share practical tips or highlights from your visit..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              required
+              disabled={submitting}
+            />
+            <button type="submit" disabled={submitting} className="btn btn-forest btn-sm px-3">
+              {submitting ? 'Submitting...' : 'Submit Review'}
+            </button>
+          </form>
+        )
       ) : (
         <p className="small text-muted mb-3">
           <Link to="/login" className="fw-semibold text-decoration-none" style={{ color: 'var(--et-accent)' }}>Sign in</Link> to leave a rating and review.
@@ -115,10 +139,17 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
           {data.reviews.map((rev) => (
             <div key={rev.id} className="border-top pt-3 d-flex justify-content-between gap-3">
               <div>
-                <div className="d-flex align-items-center gap-2 mb-1">
+                <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
                   <strong className="small">{rev.authorName}</strong>
-                  <span className="d-inline-flex align-items-center gap-1 small fw-semibold">
-                    <Star size={12} fill="#f5a623" color="#f5a623" /> {rev.rating}
+                  <span className="d-inline-flex align-items-center gap-1" aria-label={`${rev.rating} out of 5 stars`}>
+                    {STAR_VALUES.map((n) => (
+                      <Star
+                        key={n}
+                        size={13}
+                        fill={n <= rev.rating ? '#f5a623' : 'none'}
+                        color={n <= rev.rating ? '#f5a623' : '#ced4da'}
+                      />
+                    ))}
                   </span>
                   <span className="text-muted" style={{ fontSize: '0.72rem' }}>
                     {rev.createdAt ? String(rev.createdAt).split('T')[0] : ''}

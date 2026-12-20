@@ -10,7 +10,7 @@ import ReviewsSection from '../../components/common/ReviewsSection';
 export default function TourDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { tours, destinations, fetchTourDetail } = useAppData();
+  const { tours, destinations, regions, fetchTourDetail } = useAppData();
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [tripOpen, setTripOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -81,7 +81,7 @@ export default function TourDetailPage() {
                     <CalendarPlus size={15} /> Trip
                   </button>
                   <button type="button" onClick={handleSave} className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1">
-                    <Heart size={15} fill={saved ? '#174D3A' : 'none'} color={saved ? '#174D3A' : '#111113'} />
+                    <Heart size={15} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#111113'} />
                   </button>
                 </div>
               </div>
@@ -91,16 +91,38 @@ export default function TourDetailPage() {
           {coveredDestinations.length > 0 && (
             <div className="et-card p-4 mb-4">
               <h3 className="font-display fw-bold h5 mb-3">Destinations Covered</h3>
-              <div className="d-flex flex-wrap gap-2">
-                {coveredDestinations.map((dest) => (
-                  <Link
-                    key={dest.id}
-                    to={`/destinations/${dest.id}`}
-                    className="btn btn-outline-ink btn-sm d-inline-flex align-items-center gap-1"
-                  >
-                    <MapPin size={13} style={{ color: 'var(--et-accent)' }} /> {dest.name}
-                  </Link>
-                ))}
+              <div className="row g-3">
+                {coveredDestinations.map((dest) => {
+                  const regionName = regions.find((r) => r.id === dest.regionId)?.name || dest.region;
+                  return (
+                    <div key={dest.id} className="col-6 col-md-4">
+                      <Link
+                        to={`/destinations/${dest.id}`}
+                        className="et-card et-card-hover d-block text-decoration-none text-dark h-100"
+                      >
+                        <div className="et-card-media" style={{ aspectRatio: '16 / 10' }}>
+                          <img src={dest.imageUrl} alt={dest.name} loading="lazy" />
+                          <div className="et-media-scrim" />
+                          {regionName && (
+                            <span
+                              className="position-absolute top-0 start-0 m-2 badge rounded-pill bg-white text-dark fw-semibold px-2 py-1"
+                              style={{ fontSize: '0.66rem' }}
+                            >
+                              {regionName}
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-2 p-sm-3">
+                          <div className="font-display fw-bold small text-truncate mb-1">{dest.name}</div>
+                          <div className="d-flex align-items-center gap-1 text-muted" style={{ fontSize: '0.72rem' }}>
+                            <MapPin size={11} style={{ color: 'var(--et-accent)' }} />
+                            <span className="text-truncate">{dest.categories?.[0] || regionName}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
