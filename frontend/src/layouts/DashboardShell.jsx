@@ -451,7 +451,7 @@ export default function DashboardShell({
 
   return (
     <div className="min-vh-100 d-flex bg-white">
-      <aside className="et-admin-sidebar d-none d-lg-block flex-shrink-0">{sidebarContent}</aside>
+      <aside className="et-admin-sidebar et-admin-sidebar-sticky d-none d-lg-block flex-shrink-0">{sidebarContent}</aside>
 
       {sidebarOpen && (
         <div
@@ -466,7 +466,7 @@ export default function DashboardShell({
       )}
 
       <div className="flex-grow-1 d-flex flex-column min-w-0 bg-white">
-        <header className="border-bottom bg-white px-3 px-md-4 py-3 d-flex align-items-center justify-content-between">
+        <header className="et-dashboard-topbar border-bottom px-3 px-md-4 py-3 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center gap-2">
             <button
               type="button"

@@ -629,6 +629,19 @@ h1, h2, h3, h4, h5, h6,
   background-color: #ffffff;
   border-right: 1px solid var(--et-border);
 }
+.et-admin-sidebar-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.et-dashboard-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+}
 .et-admin-nav-link {
   display: flex;
   align-items: center;
