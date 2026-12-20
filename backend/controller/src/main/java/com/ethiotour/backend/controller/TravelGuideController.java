@@ -4,6 +4,7 @@ import com.ethiotour.backend.dto.request.TravelGuideAskRequest;
 import com.ethiotour.backend.dto.response.ApiResponse;
 import com.ethiotour.backend.dto.response.TravelGuideAskResponse;
 import com.ethiotour.backend.dto.response.TravelGuideSectionResponse;
+import com.ethiotour.backend.service.TravelGuideAiClient.ChatTurn;
 import com.ethiotour.backend.service.TravelGuideService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,7 +44,10 @@ public class TravelGuideController {
     @PostMapping("/ask")
     @Operation(summary = "Ask the Gemini-powered Selam travel guide assistant")
     public ResponseEntity<ApiResponse<TravelGuideAskResponse>> askGuide(@Valid @RequestBody TravelGuideAskRequest req) {
-        var reply = travelGuideService.askGuide(req.question());
+        List<ChatTurn> history = req.history() == null ? List.of() : req.history().stream()
+                .map(turn -> new ChatTurn(turn.role(), turn.text()))
+                .toList();
+        var reply = travelGuideService.askGuide(req.question(), history);
         return ResponseEntity.ok(ApiResponse.ok(TravelGuideAskResponse.fromReply(reply)));
     }
 }

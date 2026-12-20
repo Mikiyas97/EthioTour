@@ -55,6 +55,20 @@ class FrontendWorkflowIntegrationTest {
                 .andExpect(jsonPath("$.data.answer").isNotEmpty())
                 .andExpect(jsonPath("$.data.model").value("gemini-flash-latest"))
                 .andExpect(jsonPath("$.data.fallbackUsed").value(true));
+
+        mockMvc.perform(post("/api/v1/travel-guide/ask")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "question": "How many days should I stay there?",
+                                  "history": [
+                                    {"role": "user", "text": "Tell me about Lalibela."},
+                                    {"role": "assistant", "text": "Lalibela is famous for its rock-hewn churches."}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.answer").isNotEmpty());
     }
 
     @Test

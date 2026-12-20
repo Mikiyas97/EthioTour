@@ -7,6 +7,7 @@ import com.ethiotour.backend.domain.model.Region;
 import com.ethiotour.backend.domain.model.TourPackage;
 import com.ethiotour.backend.domain.model.TravelGuideSection;
 import com.ethiotour.backend.service.TravelGuideAiClient.AiGuideReply;
+import com.ethiotour.backend.service.TravelGuideAiClient.ChatTurn;
 import com.ethiotour.backend.service.repository.DestinationRepository;
 import com.ethiotour.backend.service.repository.RegionRepository;
 import com.ethiotour.backend.service.repository.TourPackageRepository;
@@ -50,12 +51,15 @@ public class TravelGuideService {
     }
 
     @Transactional(readOnly = true)
-    public AiGuideReply askGuide(String question) {
+    public AiGuideReply askGuide(String question, List<ChatTurn> history) {
         if (question == null || question.isBlank()) {
             throw new DomainException(DomainErrorCode.VALIDATION_ERROR, "Question must not be blank");
         }
+        List<ChatTurn> cleanHistory = history == null ? List.of() : history.stream()
+                .filter(turn -> turn != null && turn.text() != null && !turn.text().isBlank())
+                .toList();
         String context = buildGroundingContext();
-        return travelGuideAiClient.askGuide(question.trim(), context);
+        return travelGuideAiClient.askGuide(question.trim(), cleanHistory, context);
     }
 
     private String buildGroundingContext() {
