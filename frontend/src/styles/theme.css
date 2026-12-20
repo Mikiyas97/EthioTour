@@ -587,6 +587,8 @@ h1, h2, h3, h4, h5, h6,
 /* Segmented Tabs (matches screenshot pill tab bar on pure white) */
 .et-tab-track {
   display: flex;
+  width: fit-content;
+  max-width: 100%;
   gap: 0.35rem;
   overflow-x: auto;
   scrollbar-width: none;
