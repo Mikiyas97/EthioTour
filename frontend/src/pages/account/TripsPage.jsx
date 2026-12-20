@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Map, Plus, Trash2, Calendar, Edit2, Printer } from 'lucide-react';
+import { Map as MapIcon, Plus, Trash2, Calendar, Edit2, Printer } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
 import { EmptyState } from '../../components/common/CommonUI';
@@ -393,7 +393,7 @@ export default function TripsPage() {
         </div>
       ) : (
         <EmptyState
-          icon={Map}
+          icon={MapIcon}
           title="No trip itineraries yet"
           description="Create a trip board and add Ethiopian destinations, hotels, and tours."
           action={<button type="button" onClick={() => setShowNew(true)} className="btn btn-forest btn-sm px-4">Create First Trip</button>}
