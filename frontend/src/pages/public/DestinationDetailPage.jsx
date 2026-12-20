@@ -4,8 +4,6 @@ import {
   ChevronLeft,
   Heart,
   MapPin,
-  Clock,
-  Ticket,
   Info,
   Landmark,
   ShieldAlert,
@@ -25,10 +23,10 @@ import { DestinationCard, HotelCard, TourCard, ExperienceCard } from '../../comp
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: Info },
-  { key: 'culture', label: 'Culture & History', icon: Landmark },
-  { key: 'safety', label: 'Safety & Info', icon: ShieldAlert },
+  { key: 'culture', label: 'Culture', icon: Landmark },
+  { key: 'safety', label: 'Info', icon: ShieldAlert },
   { key: 'hotels', label: 'Hotels', icon: Building2 },
-  { key: 'tours', label: 'Tours & Exp.', icon: Compass },
+  { key: 'tours', label: 'Tours', icon: Compass },
   { key: 'photos', label: 'Photos', icon: ImageIcon },
   { key: 'map', label: 'Map', icon: MapIcon },
 ];
@@ -135,24 +133,7 @@ export default function DestinationDetailPage() {
                 )}
               </div>
 
-              <h1 className="font-display fw-bold text-white display-6 mb-2">{destination.name}</h1>
-
-              {(destination.ticketPriceRaw || destination.openingHoursDisplay) && (
-                <div className="d-flex flex-wrap align-items-center gap-3 small text-white">
-                  {destination.ticketPriceRaw && (
-                    <span className="d-inline-flex align-items-center gap-1">
-                      <Ticket size={14} style={{ color: 'var(--et-gold)' }} />
-                      {destination.ticketPriceRaw}
-                    </span>
-                  )}
-                  {destination.openingHoursDisplay && (
-                    <span className="d-inline-flex align-items-center gap-1 text-white-50">
-                      <Clock size={14} />
-                      {destination.openingHoursDisplay}
-                    </span>
-                  )}
-                </div>
-              )}
+              <h1 className="font-display fw-bold text-white display-6 mb-0">{destination.name}</h1>
             </div>
 
             <div className="d-flex align-items-center gap-2 flex-shrink-0">

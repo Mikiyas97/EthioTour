@@ -59,7 +59,6 @@ export default function Footer() {
 
         <div className="border-top pt-3 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 small text-muted">
           <span>© 2026 EthioTour.</span>
-          <span>{destCount} published destinations across Ethiopia.</span>
         </div>
       </div>
     </footer>

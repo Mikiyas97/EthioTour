@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MapPin, Compass, ShieldCheck, Search, Pause, Play, Heart } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Compass, ShieldCheck, Search, Pause, Play } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { useAuth } from '../../context/AuthContext';
 import { ExperienceCard, TourCard, HotelCard } from '../../components/cards/EntityCards';
 
 const HERO_SPOTLIGHT_SLUGS = [
@@ -25,7 +24,6 @@ function getArcDiff(idx, centerIdx, total) {
 
 export default function HomePage() {
   const { destinations, experiences, tours, hotels, regions, siteContent } = useAppData();
-  const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [search, setSearch] = useState('');
   const [reel, setReel] = useState({ activeIdx: 0, prevIdx: null });
   const [isPlaying, setIsPlaying] = useState(true);
@@ -104,16 +102,6 @@ export default function HomePage() {
   const handleHeroSearch = (e) => {
     e.preventDefault();
     navigate(search.trim() ? `/destinations?q=${encodeURIComponent(search.trim())}` : '/destinations');
-  };
-
-  const handleToggleDestFavorite = (e, destId) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!currentUser) {
-      navigate('/login');
-      return;
-    }
-    toggleFavorite('destinations', destId);
   };
 
   return (
@@ -235,7 +223,6 @@ export default function HomePage() {
         <div className="et-bento-grid">
           {displayedDests.map((dest, idx) => {
             const regionName = regions.find((r) => r.id === dest.regionId)?.name || dest.region;
-            const saved = isFavorite('destinations', dest.id);
             const isWide = idx === 0 || idx === 5;
             return (
               <Link
@@ -245,15 +232,6 @@ export default function HomePage() {
               >
                 <img src={dest.imageUrl} alt={dest.name} loading="lazy" />
                 <div className="et-bento-scrim" />
-                <button
-                  type="button"
-                  onClick={(e) => handleToggleDestFavorite(e, dest.id)}
-                  aria-label={`Save ${dest.name}`}
-                  className="position-absolute top-0 end-0 m-3 border-0 rounded-circle d-flex align-items-center justify-content-center"
-                  style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.9)' }}
-                >
-                  <Heart size={16} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#111113'} />
-                </button>
                 <div className="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white">
                   <div
                     className="text-uppercase fw-semibold mb-1"
@@ -289,7 +267,7 @@ export default function HomePage() {
         <div className="row g-4">
           {featuredExps.map((exp) => (
             <div key={exp.id} className="col-12 col-md-4">
-              <ExperienceCard experience={exp} />
+              <ExperienceCard experience={exp} showFavorite={false} />
             </div>
           ))}
         </div>
@@ -309,7 +287,7 @@ export default function HomePage() {
         <div className="row g-4">
           {featuredTours.map((tour) => (
             <div key={tour.id} className="col-12 col-md-4">
-              <TourCard tour={tour} />
+              <TourCard tour={tour} showFavorite={false} />
             </div>
           ))}
         </div>
@@ -329,7 +307,7 @@ export default function HomePage() {
         <div className="row g-4">
           {featuredHotels.map((hotel) => (
             <div key={hotel.id} className="col-12 col-sm-6 col-lg-3">
-              <HotelCard hotel={hotel} />
+              <HotelCard hotel={hotel} showFavorite={false} />
             </div>
           ))}
         </div>
