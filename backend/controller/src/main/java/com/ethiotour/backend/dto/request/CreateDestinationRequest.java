@@ -11,7 +11,6 @@ import java.util.List;
  * Request payload for creating a tourism destination as an administrator.
  */
 public record CreateDestinationRequest(
-        @NotBlank(message = "Code is required")
         @Size(max = 32, message = "Code must not exceed 32 characters")
         String code,
 
