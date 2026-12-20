@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { AppDataProvider } from './context/AppDataContext';
 import PublicLayout from './layouts/PublicLayout';
+import AuthSplitLayout from './layouts/AuthSplitLayout';
 import AccountLayout from './layouts/AccountLayout';
 import AdminLayout from './layouts/AdminLayout';
 import { RequireAuth, RequireVisitor, RequireAdmin } from './components/common/RouteGuards';
@@ -54,8 +55,10 @@ export default function App() {
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+            <Route element={<AuthSplitLayout />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+            </Route>
 
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />

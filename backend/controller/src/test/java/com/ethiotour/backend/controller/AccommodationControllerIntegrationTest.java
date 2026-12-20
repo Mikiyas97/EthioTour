@@ -25,8 +25,8 @@ class AccommodationControllerIntegrationTest {
                         .param("sort", "nightlyRateUsd,asc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.totalElements").value(4))
-                .andExpect(jsonPath("$.data.content[0].slug").value("harar-heritage-guesthouse"))
+                .andExpect(jsonPath("$.data.totalElements").value(96))
+                .andExpect(jsonPath("$.data.content[0].nightlyRateUsd").value(4.0))
                 .andExpect(jsonPath("$.data.content[0].availableRooms").doesNotExist());
 
         mockMvc.perform(get("/api/v1/accommodations")

@@ -540,16 +540,16 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
-/* Destination Detail Hero (adapted from reference screenshot on pure white body) */
+/* Destination Detail Hero (sharp top image with smooth bottom gradient dissolve) */
 .et-detail-hero {
   position: relative;
-  height: 360px;
+  height: 440px;
   overflow: hidden;
-  background-color: #111113;
+  background-color: #ffffff;
 }
 @media (min-width: 768px) {
   .et-detail-hero {
-    height: 420px;
+    height: 480px;
   }
 }
 .et-detail-hero img {
@@ -560,7 +560,104 @@ h1, h2, h3, h4, h5, h6,
 .et-detail-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0.18) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.30) 0%,
+    rgba(0, 0, 0, 0.08) 38%,
+    rgba(0, 0, 0, 0.62) 68%,
+    rgba(0, 0, 0, 0.14) 86%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+.et-detail-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 145px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 45%,
+    rgba(255, 255, 255, 0.90) 78%,
+    #ffffff 100%
+  );
+  pointer-events: none;
+}
+
+/* Interactive Destination Map Card */
+.et-map-shell {
+  position: relative;
+  height: 460px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--et-border);
+  box-shadow: var(--et-shadow-card);
+  background-color: #f4f5f7;
+}
+.et-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.et-map-shell .leaflet-control-zoom {
+  border: 1px solid var(--et-border) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(17, 17, 19, 0.12) !important;
+  margin: 14px 0 0 14px !important;
+}
+.et-map-shell .leaflet-control-zoom a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  color: var(--et-ink) !important;
+  background-color: #ffffff !important;
+  border-bottom-color: var(--et-border) !important;
+}
+.et-map-shell .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(4px);
+  border-top-left-radius: 8px;
+  font-size: 0.68rem !important;
+}
+.et-map-pin-wrap {
+  background: transparent;
+  border: 0;
+}
+.et-map-pin {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  padding: 3px;
+  background-color: var(--et-accent);
+  box-shadow: 0 0 0 5px rgba(23, 77, 58, 0.22), 0 8px 20px rgba(17, 17, 19, 0.28);
+}
+.et-map-pin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+  display: block;
+}
+.et-map-floating-card {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 24px;
+  z-index: 500;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--et-border);
+  border-radius: 16px;
+  padding: 0.95rem 1.15rem;
+  box-shadow: 0 14px 36px rgba(17, 17, 19, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 .et-hero-glass-btn {
   height: 44px;
@@ -920,32 +1017,86 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
-/* Split Login Showcase */
-.et-login-visual {
-  position: sticky;
-  top: 1rem;
-  border-radius: 24px;
-  overflow: hidden;
-  height: calc(100vh - 2rem);
-  min-height: 520px;
+/* Full-Screen Auth Layout & Card */
+.et-auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   background-color: #102a20;
 }
-.et-login-visual img {
+.et-auth-bg img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
-.et-login-visual-scrim {
+.et-auth-bg img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+@keyframes etAuthSwap {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.et-auth-swap {
+  animation: etAuthSwap 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.et-auth-scrim {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(12, 32, 24, 0.35) 0%,
-    rgba(12, 32, 24, 0.12) 42%,
-    rgba(10, 26, 20, 0.86) 100%
+    rgba(10, 26, 20, 0.48) 0%,
+    rgba(10, 26, 20, 0.52) 50%,
+    rgba(10, 26, 20, 0.68) 100%
   );
+}
+.et-auth-card {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(10, 26, 20, 0.34);
+}
+@media (min-width: 768px) {
+  .et-auth-card {
+    min-height: 500px;
+  }
+}
+.et-auth-back-btn {
+  background-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.et-auth-back-btn:hover,
+.et-auth-back-btn:focus {
+  background-color: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
 }
 .et-login-field {
   border-radius: 12px;

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import AuthSplitLayout from '../../layouts/AuthSplitLayout';
 
 export default function LoginPage() {
   const { signIn } = useAuth();
@@ -44,15 +43,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthSplitLayout
-      imagePath="/images/simien-mountains.jpg"
-      imageAlt="Simien Mountains, Ethiopia"
-      locationLabel="Simien Mountains · Ethiopia"
-      headline="Discover Ethiopia, planned your way."
-      summary="Save historic landmarks, organize day-by-day trip routes, and manage tour and lodge reservations from one place."
-      title="Welcome Back"
-      subtitle="Sign in to manage favorites, trips, and bookings."
-    >
+    <>
       {error && <div className="alert alert-danger py-2 small rounded-3">{error}</div>}
 
       <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
@@ -107,34 +98,12 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="border-top mt-4 pt-4">
-        <p className="small text-muted fw-semibold mb-2">Quick Demonstration Sign-In:</p>
-        <div className="d-flex gap-2">
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => submitLogin('traveler@ethiotour.demo', 'demo123')}
-            className="btn btn-outline-ink btn-sm flex-grow-1 py-2"
-          >
-            Demo Traveler
-          </button>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => submitLogin('admin@ethiotour.demo', 'admin123')}
-            className="btn btn-outline-ink btn-sm flex-grow-1 py-2"
-          >
-            Demo Admin
-          </button>
-        </div>
-      </div>
-
       <p className="text-center small text-muted mt-4 mb-0">
         New to EthioTour?{' '}
         <Link to="/signup" className="fw-semibold text-decoration-none" style={{ color: 'var(--et-accent)' }}>
           Create an account
         </Link>
       </p>
-    </AuthSplitLayout>
+    </>
   );
 }

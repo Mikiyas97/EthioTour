@@ -6,7 +6,7 @@ import FloatingGuideChat from '../components/common/FloatingGuideChat';
 
 export default function PublicLayout() {
   const { pathname } = useLocation();
-  const isFullBleedHero = pathname === '/';
+  const isFullBleedHero = pathname === '/' || pathname.startsWith('/destinations/');
 
   return (
     <div className="min-vh-100 d-flex flex-column bg-white">

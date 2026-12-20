@@ -1,18 +1,3 @@
-const AVAILABLE_IMAGES = new Set([
-  '/images/aksum-obelisks.jpg',
-  '/images/bale-mountains.jpg',
-  '/images/blue-nile-falls.jpg',
-  '/images/danakil-depression.jpg',
-  '/images/erta-ale.jpg',
-  '/images/ethiopian-coffee.jpg',
-  '/images/ethiopian-lodge.jpg',
-  '/images/gondar-castle.jpg',
-  '/images/harar-jugol.jpg',
-  '/images/lake-tana.jpg',
-  '/images/lalibela-churches.jpg',
-  '/images/simien-mountains.jpg',
-]);
-
 const KEYWORD_IMAGES = [
   [/lalibela/, '/images/lalibela-churches.jpg'],
   [/simien|ras-dashen|gheralta|ankober/, '/images/simien-mountains.jpg'],
@@ -24,7 +9,7 @@ const KEYWORD_IMAGES = [
   [/dallol|danakil|afrera/, '/images/danakil-depression.jpg'],
   [/harar|jugol|rimbaud|dire-dawa/, '/images/harar-jugol.jpg'],
   [/bale|sanetti|sof-omar|awash|kaffa|chebera|gambella|nechisar|wolf/, '/images/bale-mountains.jpg'],
-  [/coffee|buna|yirgalem|merkato|gurage|dorze|konso|omo|meskel|doro-wat|kitfo|tej/, '/images/ethiopian-coffee.jpg'],
+  [/coffee|buna|yirgalem/, '/images/ethiopian-coffee.jpg'],
 ];
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
@@ -33,12 +18,11 @@ function withApiBase(path) {
   return API_BASE && path.startsWith('/') ? `${API_BASE}${path}` : path;
 }
 
-// Maps seeded V5/V8 image paths (which reference non-existent subfolders) to backend/uploads/images/*.jpg
 export function resolveImageUrl(url, hint = '', fallback = '/images/simien-mountains.jpg') {
   if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
     return url;
   }
-  if (url && (url.startsWith('/uploads/') || AVAILABLE_IMAGES.has(url))) {
+  if (url && (url.startsWith('/uploads/') || url.startsWith('/images/'))) {
     return withApiBase(url);
   }
   const haystack = `${url || ''} ${hint || ''}`.toLowerCase();
@@ -78,10 +62,10 @@ export function mapDestination(d) {
     backgroundHistory: d.description || d.summary || '',
     culturalNote: d.culturalNote || '',
     safetyGuideline: d.safetyGuideline || '',
-    ticketPriceRaw: d.ticketPriceRaw || (d.entryFeeEtb != null ? `${Number(d.entryFeeEtb).toLocaleString()} ETB` : 'Check locally'),
+    ticketPriceRaw: d.ticketPriceRaw || (d.entryFeeEtb != null ? `${Number(d.entryFeeEtb).toLocaleString()} ETB` : ''),
     entryFeeEtb: d.entryFeeEtb != null ? Number(d.entryFeeEtb) : null,
     openingHoursRaw: d.openingHoursRaw || '',
-    openingHoursDisplay: d.openingHoursDisplay || d.openingHoursRaw || 'Morning to afternoon (confirm locally)',
+    openingHoursDisplay: d.openingHoursDisplay || d.openingHoursRaw || '',
     highlights: d.highlights || [],
     bestTimeToVisit: d.bestTimeToVisit || 'Year-round',
     bestSeason: d.bestTimeToVisit || 'Year-round',

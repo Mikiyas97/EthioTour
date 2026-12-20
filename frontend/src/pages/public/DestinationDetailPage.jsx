@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   Heart,
-  Share2,
   MapPin,
   Clock,
   Ticket,
@@ -13,13 +12,14 @@ import {
   Building2,
   Compass,
   Image as ImageIcon,
+  Map as MapIcon,
   CalendarPlus,
   Award,
-  Check,
 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { AddToTripModal, EmptyState } from '../../components/common/CommonUI';
+import DestinationMap from '../../components/common/DestinationMap';
 import ReviewsSection from '../../components/common/ReviewsSection';
 import { DestinationCard, HotelCard, TourCard, ExperienceCard } from '../../components/cards/EntityCards';
 
@@ -30,6 +30,7 @@ const TABS = [
   { key: 'hotels', label: 'Hotels', icon: Building2 },
   { key: 'tours', label: 'Tours & Exp.', icon: Compass },
   { key: 'photos', label: 'Photos', icon: ImageIcon },
+  { key: 'map', label: 'Map', icon: MapIcon },
 ];
 
 export default function DestinationDetailPage() {
@@ -39,7 +40,6 @@ export default function DestinationDetailPage() {
   const { currentUser, isFavorite, toggleFavorite } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [tripModalOpen, setTripModalOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState(null);
   const [detailLoading, setDetailLoading] = useState(true);
 
@@ -49,7 +49,7 @@ export default function DestinationDetailPage() {
     let active = true;
     setDetailLoading(true);
     fetchDestinationDetail(id)
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setDetailLoading(false);
       });
@@ -87,6 +87,7 @@ export default function DestinationDetailPage() {
     .filter((d) => d.isPublished && d.id !== destination.id && d.regionId === destination.regionId)
     .slice(0, 3);
 
+  const regionName = region?.name || destination.region;
   const saved = isFavorite('destinations', destination.id);
 
   const handleFavorite = () => {
@@ -97,22 +98,15 @@ export default function DestinationDetailPage() {
     toggleFavorite('destinations', destination.id);
   };
 
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href).catch(() => {});
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
-
   return (
     <div className="bg-white pb-5">
       {/* Full-bleed Cover Hero */}
       <div className="et-detail-hero">
         <img src={destination.imageUrl} alt={destination.name} />
         <div className="et-detail-scrim" />
+        <div className="et-detail-fade" />
 
-        <div className="position-absolute top-0 start-0 end-0 p-3 p-md-4 z-1">
+        <div className="position-absolute top-0 start-0 end-0 px-3 px-md-4 z-1" style={{ paddingTop: '88px' }}>
           <div className="mx-auto" style={{ maxWidth: 960 }}>
             <Link to="/destinations" className="et-hero-glass-btn rounded-circle p-0" style={{ width: 42, height: 42 }} aria-label="Back to destinations">
               <ChevronLeft size={20} />
@@ -120,7 +114,7 @@ export default function DestinationDetailPage() {
           </div>
         </div>
 
-        <div className="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 z-1">
+        <div className="position-absolute bottom-0 start-0 end-0 px-3 px-md-4 z-1" style={{ paddingBottom: '76px' }}>
           <div className="mx-auto d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3" style={{ maxWidth: 960 }}>
             <div>
               <div className="d-flex flex-wrap gap-2 mb-2">
@@ -143,16 +137,22 @@ export default function DestinationDetailPage() {
 
               <h1 className="font-display fw-bold text-white display-6 mb-2">{destination.name}</h1>
 
-              <div className="d-flex flex-wrap align-items-center gap-3 small text-white">
-                <span className="d-inline-flex align-items-center gap-1">
-                  <Ticket size={14} style={{ color: 'var(--et-gold)' }} />
-                  {destination.ticketPriceRaw}
-                </span>
-                <span className="d-inline-flex align-items-center gap-1 text-white-50">
-                  <Clock size={14} />
-                  {destination.openingHoursDisplay}
-                </span>
-              </div>
+              {(destination.ticketPriceRaw || destination.openingHoursDisplay) && (
+                <div className="d-flex flex-wrap align-items-center gap-3 small text-white">
+                  {destination.ticketPriceRaw && (
+                    <span className="d-inline-flex align-items-center gap-1">
+                      <Ticket size={14} style={{ color: 'var(--et-gold)' }} />
+                      {destination.ticketPriceRaw}
+                    </span>
+                  )}
+                  {destination.openingHoursDisplay && (
+                    <span className="d-inline-flex align-items-center gap-1 text-white-50">
+                      <Clock size={14} />
+                      {destination.openingHoursDisplay}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="d-flex align-items-center gap-2 flex-shrink-0">
@@ -174,22 +174,13 @@ export default function DestinationDetailPage() {
               >
                 <Heart size={18} fill={saved ? '#dc2626' : 'none'} color={saved ? '#dc2626' : '#ffffff'} />
               </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="et-hero-glass-btn p-0"
-                style={{ width: 44 }}
-                aria-label="Share link"
-              >
-                {copied ? <Check size={18} /> : <Share2 size={18} />}
-              </button>
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Content Container */}
-      <div className="mx-auto px-3 px-md-4 pt-3" style={{ maxWidth: 960 }}>
+      <div className="mx-auto px-3 px-md-4 position-relative z-2" style={{ maxWidth: 960, marginTop: '-56px' }}>
         <div className="row g-2 mb-4">
           <div className="col-12 col-sm-6">
             <button
@@ -219,8 +210,8 @@ export default function DestinationDetailPage() {
               tab.key === 'hotels'
                 ? nearbyHotels.length
                 : tab.key === 'tours'
-                ? relatedTours.length + relatedExperiences.length
-                : null;
+                  ? relatedTours.length + relatedExperiences.length
+                  : null;
             return (
               <button
                 key={tab.key}
@@ -265,14 +256,18 @@ export default function DestinationDetailPage() {
                   <div className="text-muted">Best Time to Visit</div>
                   <div className="fw-semibold">{destination.bestSeason}</div>
                 </div>
-                <div className="col-sm-6">
-                  <div className="text-muted">Opening Hours</div>
-                  <div className="fw-semibold">{destination.openingHoursDisplay}</div>
-                </div>
-                <div className="col-sm-6">
-                  <div className="text-muted">Entry Fee</div>
-                  <div className="fw-semibold">{destination.ticketPriceRaw}</div>
-                </div>
+                {destination.openingHoursDisplay && (
+                  <div className="col-sm-6">
+                    <div className="text-muted">Opening Hours</div>
+                    <div className="fw-semibold">{destination.openingHoursDisplay}</div>
+                  </div>
+                )}
+                {destination.ticketPriceRaw && (
+                  <div className="col-sm-6">
+                    <div className="text-muted">Entry Fee</div>
+                    <div className="fw-semibold">{destination.ticketPriceRaw}</div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -311,8 +306,12 @@ export default function DestinationDetailPage() {
             <div className="et-card p-4">
               <h3 className="font-display fw-bold h5 mb-3">Practical Visitor Information</h3>
               <ul className="list-unstyled mb-0 d-flex flex-column gap-2 small">
-                <li><strong>Opening Schedule:</strong> {destination.openingHoursDisplay}</li>
-                <li><strong>Ticket Guidance:</strong> {destination.ticketPriceRaw}</li>
+                {destination.openingHoursDisplay && (
+                  <li><strong>Opening Schedule:</strong> {destination.openingHoursDisplay}</li>
+                )}
+                {destination.ticketPriceRaw && (
+                  <li><strong>Ticket Guidance:</strong> {destination.ticketPriceRaw}</li>
+                )}
                 <li><strong>Recommended Season:</strong> {destination.bestSeason}</li>
               </ul>
             </div>
@@ -387,6 +386,10 @@ export default function DestinationDetailPage() {
               </div>
             ))}
           </div>
+        )}
+
+        {activeTab === 'map' && (
+          <DestinationMap destination={destination} regionName={regionName} />
         )}
 
         <ReviewsSection contentType="DESTINATION" contentId={destination.id} />

@@ -6,7 +6,7 @@ import { api } from '../../services/api';
 import { resolveImageUrl } from '../../services/mappers';
 import ChatMarkdown from './ChatMarkdown';
 
-const CHATBOT_LOGO_URL = resolveImageUrl('/uploads/images/ethiotourai.png');
+const CHATBOT_LOGO_URL = resolveImageUrl('/uploads/images/ethiotourai.svg');
 
 const STORAGE_KEY = 'ethiotour_guide_chat_history';
 const MAX_STORED_MESSAGES = 50;
