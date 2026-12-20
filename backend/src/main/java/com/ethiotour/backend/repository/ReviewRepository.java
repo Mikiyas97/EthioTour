@@ -2,6 +2,9 @@ package com.ethiotour.backend.repository;
 
 import com.ethiotour.backend.domain.enums.ContentType;
 import com.ethiotour.backend.domain.model.Review;
+import com.ethiotour.backend.domain.valueobject.ReviewStats;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +30,10 @@ public interface ReviewRepository {
     );
 
     List<Review> findByVisitorId(UUID visitorId);
+
+    Page<Review> findApproved(ContentType contentType, UUID contentId, Pageable pageable);
+
+    ReviewStats calculateApprovedStats(ContentType contentType, UUID contentId);
 
     Review save(Review review);
 
