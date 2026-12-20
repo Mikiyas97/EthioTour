@@ -52,6 +52,21 @@ class ReviewAndBookingAvailabilityIntegrationTest {
                 .andReturn();
         String reviewId = JsonPath.read(created.getResponse().getContentAsString(), "$.data.id");
 
+        // Second review by same account for same item -> 409 CONFLICT
+        mockMvc.perform(post("/api/v1/reviews")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "contentType": "DESTINATION",
+                                  "contentId": "%s",
+                                  "rating": 4,
+                                  "comment": "Trying a duplicate review."
+                                }
+                                """.formatted(LALIBELA_ID)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("CONFLICT"));
+
         // Public list shows averageRating = 5.0 and count = 1
         mockMvc.perform(get("/api/v1/reviews")
                         .param("contentType", "DESTINATION")
