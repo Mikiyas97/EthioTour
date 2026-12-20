@@ -81,11 +81,7 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       {currentUser ? (
-        myReview ? (
-          <div className="border rounded-3 px-3 py-2 mb-4 bg-light small text-muted">
-            You have already reviewed this item. Delete your review below if you want to submit a new one.
-          </div>
-        ) : (
+        !myReview && (
           <form onSubmit={handleSubmit} className="border rounded-3 p-3 mb-4 bg-light">
             <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
               <span className="small fw-semibold">Rating</span>
