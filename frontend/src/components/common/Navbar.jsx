@@ -5,13 +5,11 @@ import { useAuth } from '../../context/AuthContext';
 
 const publicLinks = [
   { to: '/destinations', label: 'Destinations' },
-  { to: '/regions', label: 'Regions' },
   { to: '/experiences', label: 'Experiences' },
   { to: '/events', label: 'Events' },
-  { to: '/food-culture', label: 'Food & Culture' },
+  { to: '/food-culture', label: 'Food' },
   { to: '/tours', label: 'Tours' },
   { to: '/hotels', label: 'Hotels' },
-  { to: '/guide', label: 'Travel Guide' },
 ];
 
 export default function Navbar() {
@@ -127,8 +125,7 @@ export default function Navbar() {
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `px-3 py-2 rounded-3 text-decoration-none fw-medium ${
-                    isActive ? 'bg-light text-danger' : 'text-dark'
+                  `px-3 py-2 rounded-3 text-decoration-none fw-medium ${isActive ? 'bg-light text-danger' : 'text-dark'
                   }`
                 }
               >

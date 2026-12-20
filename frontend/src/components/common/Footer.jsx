@@ -31,7 +31,6 @@ export default function Footer() {
             <h6 className="font-display fw-semibold small text-uppercase text-muted mb-3">Explore</h6>
             <ul className="list-unstyled small d-flex flex-column gap-2">
               <li><Link to="/destinations" className="text-decoration-none text-muted">Destinations</Link></li>
-              <li><Link to="/regions" className="text-decoration-none text-muted">Regions</Link></li>
               <li><Link to="/events" className="text-decoration-none text-muted">Events &amp; Festivals</Link></li>
               <li><Link to="/food-culture" className="text-decoration-none text-muted">Food &amp; Culture</Link></li>
             </ul>
@@ -42,7 +41,6 @@ export default function Footer() {
             <ul className="list-unstyled small d-flex flex-column gap-2">
               <li><Link to="/tours" className="text-decoration-none text-muted">Tour Packages</Link></li>
               <li><Link to="/hotels" className="text-decoration-none text-muted">Hotels &amp; Lodges</Link></li>
-              <li><Link to="/guide" className="text-decoration-none text-muted">Ethiopia Travel Guide</Link></li>
               <li><Link to="/account/trips" className="text-decoration-none text-muted">Trip Itineraries</Link></li>
             </ul>
           </div>

@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import MobileNav from '../components/common/MobileNav';
+import FloatingGuideChat from '../components/common/FloatingGuideChat';
 
 export default function PublicLayout() {
   const { pathname } = useLocation();
@@ -18,6 +19,7 @@ export default function PublicLayout() {
       </main>
       <Footer />
       <MobileNav />
+      <FloatingGuideChat />
     </div>
   );
 }

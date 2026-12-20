@@ -20,8 +20,6 @@ import EventsPage from './pages/public/EventsPage';
 import EventDetailPage from './pages/public/EventDetailPage';
 import FoodCulturePage from './pages/public/FoodCulturePage';
 import FoodCultureDetailPage from './pages/public/FoodCultureDetailPage';
-import RegionsPage from './pages/public/RegionsPage';
-import TravelGuidePage from './pages/public/TravelGuidePage';
 
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
@@ -73,8 +71,6 @@ export default function App() {
               <Route path="/events/:id" element={<EventDetailPage />} />
               <Route path="/food-culture" element={<FoodCulturePage />} />
               <Route path="/food-culture/:id" element={<FoodCultureDetailPage />} />
-              <Route path="/regions" element={<RegionsPage />} />
-              <Route path="/guide" element={<TravelGuidePage />} />
 
               <Route element={<RequireAuth />}>
                 <Route path="/book/tour/:id" element={<BookingCheckoutPage mode="tour" />} />

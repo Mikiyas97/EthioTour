@@ -56,7 +56,6 @@ export function AppDataProvider({ children }) {
   const [foodCulture, setFoodCulture] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [siteContent, setSiteContent] = useState(DEFAULT_SITE_CONTENT);
-  const [travelGuideSections, setTravelGuideSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -67,7 +66,7 @@ export function AppDataProvider({ children }) {
     const hotelBase = asAdmin ? '/api/v1/admin/hotels' : '/api/v1/accommodations';
     const eventBase = asAdmin ? '/api/v1/admin/events' : '/api/v1/events';
 
-    const [regs, dests, exps, tourList, hotelList, eventList, foodList, content, guideSecs] = await Promise.all([
+    const [regs, dests, exps, tourList, hotelList, eventList, foodList, content] = await Promise.all([
       api.get('/api/v1/regions', undefined, { auth: false }),
       fetchAllPages(destBase, { sort: 'name,asc' }, 50),
       fetchAllPages(expBase, { sort: 'name,asc' }, 100),
@@ -76,7 +75,6 @@ export function AppDataProvider({ children }) {
       fetchAllPages(eventBase, { sort: 'eventDate,asc' }, 50),
       fetchAllPages('/api/v1/food-culture', { sort: 'name,asc' }, 100),
       api.get('/api/v1/site-content', undefined, { auth: false }),
-      api.get('/api/v1/travel-guide', undefined, { auth: false }),
     ]);
 
     setRegions((regs || []).map((r) => ({ ...r, id: r.slug || r.id, uuid: r.id })));
@@ -87,7 +85,6 @@ export function AppDataProvider({ children }) {
     setEvents(eventList.map(mapEvent));
     setFoodCulture(foodList.map(mapFoodCulture));
     setSiteContent(normalizeSiteContent(content));
-    setTravelGuideSections(guideSecs || []);
   }, []);
 
   useEffect(() => {
@@ -504,7 +501,6 @@ export function AppDataProvider({ children }) {
         foodCulture,
         bookings,
         siteContent,
-        travelGuideSections,
         loading,
         error,
         reloadCatalog: () => loadCatalog(currentUser?.role === 'admin'),

@@ -1,5 +1,6 @@
 import { User, CalendarCheck, Heart, Map } from 'lucide-react';
 import DashboardShell from './DashboardShell';
+import FloatingGuideChat from '../components/common/FloatingGuideChat';
 
 const accountNav = [
   { to: '/account/profile', label: 'Profile', icon: User },
@@ -10,14 +11,17 @@ const accountNav = [
 
 export default function AccountLayout() {
   return (
-    <DashboardShell
-      brandSubtitle="Traveler Hub"
-      brandTo="/account/profile"
-      headerTitle="Traveler Dashboard"
-      navItems={accountNav}
-      publicLinkTo="/destinations"
-      publicLinkLabel="Explore Public Site"
-      signOutRedirect="/"
-    />
+    <>
+      <DashboardShell
+        brandSubtitle="Traveler Hub"
+        brandTo="/account/profile"
+        headerTitle="Traveler Dashboard"
+        navItems={accountNav}
+        publicLinkTo="/destinations"
+        publicLinkLabel="Explore Public Site"
+        signOutRedirect="/"
+      />
+      <FloatingGuideChat />
+    </>
   );
 }
