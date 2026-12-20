@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.Experience;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -22,6 +23,33 @@ public class ExperienceEntity extends BaseCatalogEntity {
     private BigDecimal priceUsd;
 
     protected ExperienceEntity() {
+    }
+
+    public static ExperienceEntity fromDomain(Experience experience) {
+        ExperienceEntity entity = new ExperienceEntity();
+        entity.apply(
+                experience.getId(),
+                experience.getSlug(),
+                experience.getName(),
+                experience.getRegion(),
+                experience.getCategory(),
+                experience.getDestinationId(),
+                experience.getDurationHours(),
+                experience.getPriceUsd(),
+                experience.getSummary(),
+                experience.getDescription(),
+                experience.getImageUrl(),
+                experience.getCreatedAt(),
+                experience.getUpdatedAt()
+        );
+        return entity;
+    }
+
+    public Experience toDomain() {
+        return new Experience(
+                id, slug, name, region, category, destinationId,
+                durationHours, priceUsd, summary, description, imageUrl, createdAt, updatedAt
+        );
     }
 
     public void apply(

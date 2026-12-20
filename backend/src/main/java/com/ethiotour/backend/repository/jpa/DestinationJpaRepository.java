@@ -16,7 +16,11 @@ public interface DestinationJpaRepository extends JpaRepository<DestinationEntit
 
     boolean existsBySlug(String slug);
 
+    boolean existsBySlugAndIdNot(String slug, UUID id);
+
     boolean existsByCodeIgnoreCase(String code);
+
+    boolean existsByCodeIgnoreCaseAndIdNot(String code, UUID id);
 
     @Query("SELECT COUNT(DISTINCT d.region) FROM DestinationEntity d")
     long countDistinctRegions();

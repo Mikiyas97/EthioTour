@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.Destination;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -24,6 +25,34 @@ public class DestinationEntity extends BaseCatalogEntity {
     private boolean featured;
 
     protected DestinationEntity() {
+    }
+
+    public static DestinationEntity fromDomain(Destination destination) {
+        DestinationEntity entity = new DestinationEntity();
+        entity.apply(
+                destination.getId(),
+                destination.getCode(),
+                destination.getSlug(),
+                destination.getName(),
+                destination.getRegion(),
+                destination.getCategory(),
+                destination.getSummary(),
+                destination.getDescription(),
+                destination.getHighlights(),
+                destination.getBestTimeToVisit(),
+                destination.getImageUrl(),
+                destination.isFeatured(),
+                destination.getCreatedAt(),
+                destination.getUpdatedAt()
+        );
+        return entity;
+    }
+
+    public Destination toDomain() {
+        return new Destination(
+                id, code, slug, name, region, category,
+                summary, description, highlights, bestTimeToVisit, imageUrl, featured, createdAt, updatedAt
+        );
     }
 
     public void apply(

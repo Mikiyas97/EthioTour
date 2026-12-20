@@ -1,5 +1,6 @@
 package com.ethiotour.backend.repository.entity;
 
+import com.ethiotour.backend.domain.model.TourPackage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -22,6 +23,33 @@ public class TourPackageEntity extends BaseCatalogEntity {
     private String highlights;
 
     protected TourPackageEntity() {
+    }
+
+    public static TourPackageEntity fromDomain(TourPackage tourPackage) {
+        TourPackageEntity entity = new TourPackageEntity();
+        entity.apply(
+                tourPackage.getId(),
+                tourPackage.getSlug(),
+                tourPackage.getName(),
+                tourPackage.getRegion(),
+                tourPackage.getCategory(),
+                tourPackage.getDurationDays(),
+                tourPackage.getBasePriceUsd(),
+                tourPackage.getSummary(),
+                tourPackage.getDescription(),
+                tourPackage.getHighlights(),
+                tourPackage.getImageUrl(),
+                tourPackage.getCreatedAt(),
+                tourPackage.getUpdatedAt()
+        );
+        return entity;
+    }
+
+    public TourPackage toDomain() {
+        return new TourPackage(
+                id, slug, name, region, category, durationDays,
+                basePriceUsd, summary, description, highlights, imageUrl, createdAt, updatedAt
+        );
     }
 
     public void apply(
