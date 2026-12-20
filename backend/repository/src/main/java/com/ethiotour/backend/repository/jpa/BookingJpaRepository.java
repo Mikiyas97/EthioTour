@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,4 +30,20 @@ public interface BookingJpaRepository extends JpaRepository<BookingEntity, UUID>
 
     @Query("SELECT b.userId, COUNT(b) FROM BookingEntity b WHERE b.userId IN :userIds GROUP BY b.userId")
     List<Object[]> countBookingsByUserIds(@Param("userIds") List<UUID> userIds);
+
+    @Query("""
+            SELECT COUNT(b) FROM BookingEntity b
+            WHERE b.type = 'HOTEL'
+              AND b.itemId = :accommodationId
+              AND b.roomId = :roomId
+              AND b.status IN ('PENDING', 'CONFIRMED')
+              AND b.checkIn < :checkOut
+              AND b.checkOut > :checkIn
+            """)
+    long countOverlappingActiveRoomBookings(
+            @Param("accommodationId") UUID accommodationId,
+            @Param("roomId") UUID roomId,
+            @Param("checkIn") LocalDate checkIn,
+            @Param("checkOut") LocalDate checkOut
+    );
 }

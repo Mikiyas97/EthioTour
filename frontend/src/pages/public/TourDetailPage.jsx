@@ -5,6 +5,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { TourBookingWidget } from '../../components/booking/BookingWidgets';
 import { AddToTripModal, EmptyState } from '../../components/common/CommonUI';
+import ReviewsSection from '../../components/common/ReviewsSection';
 
 export default function TourDetailPage() {
   const { id } = useParams();
@@ -156,6 +157,8 @@ export default function TourDetailPage() {
               </div>
             </div>
           )}
+
+          <ReviewsSection contentType="TOUR_PACKAGE" contentId={tour.id} />
         </div>
 
         <div className="col-lg-4">

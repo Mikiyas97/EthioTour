@@ -5,6 +5,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { HotelBookingWidget } from '../../components/booking/BookingWidgets';
 import { AddToTripModal, EmptyState, RatingStars } from '../../components/common/CommonUI';
+import ReviewsSection from '../../components/common/ReviewsSection';
 
 export default function HotelDetailPage() {
   const { id } = useParams();
@@ -151,6 +152,8 @@ export default function HotelDetailPage() {
               </div>
             </div>
           )}
+
+          <ReviewsSection contentType="ACCOMMODATION" contentId={hotel.id} title="Guest Reviews" />
         </div>
 
         <div className="col-lg-4">

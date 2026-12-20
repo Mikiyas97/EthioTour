@@ -138,6 +138,27 @@ export function AuthProvider({ children }) {
     return nextUser;
   }, [currentUser]);
 
+  const updatePreferences = useCallback(async ({ preferredCurrency, travelStyle, travelInterests }) => {
+    const updated = await api.patch('/api/v1/profile/preferences', {
+      preferredCurrency,
+      travelStyle,
+      travelInterests,
+    });
+    const nextUser = mapUser(updated, updated);
+    setCurrentUser(nextUser);
+    return nextUser;
+  }, []);
+
+  const changePassword = useCallback(async ({ currentPassword, newPassword }) => {
+    await api.post('/api/v1/auth/change-password', { currentPassword, newPassword });
+  }, []);
+
+  const deactivateAccount = useCallback(async () => {
+    await api.patch('/api/v1/profile/status', { status: 'DEACTIVATED' });
+    clearTokens();
+    resetSessionState();
+  }, [resetSessionState]);
+
   const isFavorite = useCallback((kind, itemId) => {
     return (userFavorites[kind] || []).includes(itemId);
   }, [userFavorites]);
@@ -176,6 +197,18 @@ export function AuthProvider({ children }) {
     return mapped;
   }, [currentUser]);
 
+  const updateTrip = useCallback(async (tripId, { title, startDate = '', endDate = '', notes = '' }) => {
+    const updated = await api.put(`/api/v1/trips/${tripId}`, {
+      title: title.trim(),
+      startDate: startDate || null,
+      endDate: endDate || null,
+      notes: notes || null,
+    });
+    const mapped = mapTrip(updated);
+    setUserTrips((prev) => prev.map((t) => (t.id === tripId ? mapped : t)));
+    return mapped;
+  }, []);
+
   const deleteTrip = useCallback(async (tripId) => {
     await api.del(`/api/v1/trips/${tripId}`);
     setUserTrips((prev) => prev.filter((t) => t.id !== tripId));
@@ -209,11 +242,15 @@ export function AuthProvider({ children }) {
         signUp,
         signOut,
         updateProfile,
+        updatePreferences,
+        changePassword,
+        deactivateAccount,
         userFavorites,
         isFavorite,
         toggleFavorite,
         userTrips,
         createTrip,
+        updateTrip,
         deleteTrip,
         addItemToTrip,
         removeItemFromTrip,

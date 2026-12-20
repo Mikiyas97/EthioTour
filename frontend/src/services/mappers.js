@@ -18,25 +18,34 @@ const KEYWORD_IMAGES = [
   [/simien|ras-dashen|gheralta|ankober/, '/images/simien-mountains.jpg'],
   [/aksum|yeha|debre-damo|tiya/, '/images/aksum-obelisks.jpg'],
   [/gondar|fasil|timket/, '/images/gondar-castle.jpg'],
-  [/lake-tana|tana|hawassa|langano|wenchi|abijatta|bishoftu|chamo|baro/, '/images/lake-tana.jpg'],
+  [/lake-tana|tana|hawassa|langano|wenchi|abijatta|bishoftu|chamo|baro|irreecha|fichee/, '/images/lake-tana.jpg'],
   [/tis-abay|blue-nile|nile/, '/images/blue-nile-falls.jpg'],
   [/erta-ale/, '/images/erta-ale.jpg'],
   [/dallol|danakil|afrera/, '/images/danakil-depression.jpg'],
   [/harar|jugol|rimbaud|dire-dawa/, '/images/harar-jugol.jpg'],
   [/bale|sanetti|sof-omar|awash|kaffa|chebera|gambella|nechisar|wolf/, '/images/bale-mountains.jpg'],
-  [/coffee|buna|yirgalem|merkato|gurage|dorze|konso|omo/, '/images/ethiopian-coffee.jpg'],
+  [/coffee|buna|yirgalem|merkato|gurage|dorze|konso|omo|meskel|doro-wat|kitfo|tej/, '/images/ethiopian-coffee.jpg'],
 ];
 
-// Maps seeded V5/V8 image paths (which reference non-existent subfolders) to bundled public/images/*.jpg
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+function withApiBase(path) {
+  return API_BASE && path.startsWith('/') ? `${API_BASE}${path}` : path;
+}
+
+// Maps seeded V5/V8 image paths (which reference non-existent subfolders) to backend/uploads/images/*.jpg
 export function resolveImageUrl(url, hint = '', fallback = '/images/simien-mountains.jpg') {
-  if (url && (url.startsWith('http://') || url.startsWith('https://') || AVAILABLE_IMAGES.has(url))) {
+  if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
     return url;
+  }
+  if (url && (url.startsWith('/uploads/') || AVAILABLE_IMAGES.has(url))) {
+    return withApiBase(url);
   }
   const haystack = `${url || ''} ${hint || ''}`.toLowerCase();
   for (const [pattern, target] of KEYWORD_IMAGES) {
-    if (pattern.test(haystack)) return target;
+    if (pattern.test(haystack)) return withApiBase(target);
   }
-  return fallback;
+  return withApiBase(fallback);
 }
 
 export function slugify(text) {
@@ -248,6 +257,51 @@ export const TRIP_KIND_BY_CONTENT_TYPE = {
   TOUR_PACKAGE: 'tour',
   ACCOMMODATION: 'hotel',
 };
+
+export const USD_TO_ETB_RATE = 125;
+
+export function formatMoney(amountEtb, currency = 'ETB') {
+  const etb = Number(amountEtb || 0);
+  if (String(currency).toUpperCase() === 'USD') {
+    const usd = etb / USD_TO_ETB_RATE;
+    return `$${usd.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} USD`;
+  }
+  return `${Math.round(etb).toLocaleString()} ETB`;
+}
+
+export function mapEvent(e) {
+  const imageUrl = resolveImageUrl(e.imageUrl, `${e.slug} ${e.name}`, '/images/gondar-castle.jpg');
+  return {
+    id: e.id,
+    slug: e.slug || '',
+    name: e.name,
+    region: e.region || '',
+    regionId: slugify(e.region),
+    category: e.category || 'Cultural',
+    eventMonth: e.eventMonth || '',
+    eventDate: e.eventDate || '',
+    location: e.location || e.region || '',
+    summary: e.summary || '',
+    description: e.description || e.summary || '',
+    imageUrl,
+  };
+}
+
+export function mapFoodCulture(f) {
+  const imageUrl = resolveImageUrl(f.imageUrl, `${f.slug} ${f.name}`, '/images/ethiopian-coffee.jpg');
+  return {
+    id: f.id,
+    slug: f.slug || '',
+    name: f.name,
+    region: f.region || '',
+    regionId: slugify(f.region),
+    category: f.category || 'Cuisine',
+    itemType: f.itemType || 'Signature Dish',
+    summary: f.summary || '',
+    description: f.description || f.summary || '',
+    imageUrl,
+  };
+}
 
 export function mapTrip(t) {
   return {

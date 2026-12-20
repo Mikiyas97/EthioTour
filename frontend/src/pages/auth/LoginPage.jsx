@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Compass, Mail, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { DemoNoticeBanner } from '../../components/common/CommonUI';
 
 export default function LoginPage() {
   const { signIn } = useAuth();
@@ -121,10 +120,6 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-        </div>
-
-        <div className="mt-3">
-          <DemoNoticeBanner compact />
         </div>
 
         <p className="text-center small text-muted mt-3">

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
+import { ImageUploadField } from '../../components/common/CommonUI';
 
 const BLANK_TOUR = {
   id: '',
@@ -203,23 +204,27 @@ export default function AdminToursPage() {
                   </div>
                 </div>
                 <div className="row g-3">
-                  <div className="col-md-3">
+                  <div className="col-md-4">
                     <label className="form-label small fw-semibold">Category</label>
                     <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} required />
                   </div>
-                  <div className="col-md-2">
+                  <div className="col-md-4">
                     <label className="form-label small fw-semibold">Days</label>
                     <input type="number" className="form-control" min={1} value={editing.durationDays} onChange={(e) => setEditing({ ...editing, durationDays: e.target.value })} />
                   </div>
-                  <div className="col-md-3">
+                  <div className="col-md-4">
                     <label className="form-label small fw-semibold">Duration Label</label>
                     <input type="text" className="form-control" value={editing.durationLabel} onChange={(e) => setEditing({ ...editing, durationLabel: e.target.value })} />
                   </div>
-                  <div className="col-md-4">
-                    <label className="form-label small fw-semibold">Image URL</label>
-                    <input type="text" className="form-control" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
-                  </div>
                 </div>
+                <ImageUploadField
+                  label="Tour Cover Image"
+                  value={editing.imageUrl}
+                  hint={editing.title}
+                  onUploaded={(url) => setEditing((prev) => ({ ...prev, imageUrl: url }))}
+                  onUploadError={setError}
+                  disabled={saving}
+                />
                 <div>
                   <label className="form-label small fw-semibold">Summary</label>
                   <textarea className="form-control" rows={2} value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} required />

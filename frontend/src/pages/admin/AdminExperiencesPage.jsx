@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
+import { ImageUploadField } from '../../components/common/CommonUI';
 
 const EXPERIENCE_CATEGORIES = [
   'Culture',
@@ -148,22 +149,26 @@ export default function AdminExperiencesPage() {
                   </div>
                 </div>
                 <div className="row g-3">
-                  <div className="col-md-4">
+                  <div className="col-md-6">
                     <label className="form-label small fw-semibold">Destination</label>
                     <select className="form-select" value={editing.destinationId || ''} onChange={(e) => setEditing({ ...editing, destinationId: e.target.value })}>
                       <option value="">None</option>
                       {destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                     </select>
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-6">
                     <label className="form-label small fw-semibold">Location Label</label>
                     <input type="text" className="form-control" value={editing.locationLabel || ''} onChange={(e) => setEditing({ ...editing, locationLabel: e.target.value })} />
                   </div>
-                  <div className="col-md-4">
-                    <label className="form-label small fw-semibold">Image URL</label>
-                    <input type="text" className="form-control" value={editing.imageUrl || ''} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
-                  </div>
                 </div>
+                <ImageUploadField
+                  label="Experience Image"
+                  value={editing.imageUrl}
+                  hint={editing.title}
+                  onUploaded={(url) => setEditing((prev) => ({ ...prev, imageUrl: url }))}
+                  onUploadError={setError}
+                  disabled={saving}
+                />
                 <div>
                   <label className="form-label small fw-semibold">Summary</label>
                   <input type="text" className="form-control" value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} required />

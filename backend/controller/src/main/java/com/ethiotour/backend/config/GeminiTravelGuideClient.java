@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,7 +41,7 @@ public class GeminiTravelGuideClient implements TravelGuideAiClient {
 
     @Override
     @SuppressWarnings("unchecked")
-    public AiGuideReply askGuide(String question, String contextSummary) {
+    public AiGuideReply askGuide(String question, List<ChatTurn> history, String contextSummary) {
         String model = (properties.model() == null || properties.model().isBlank())
                 ? DEFAULT_MODEL
                 : properties.model().trim();
@@ -50,16 +51,28 @@ public class GeminiTravelGuideClient implements TravelGuideAiClient {
             return new AiGuideReply(buildFallbackReply(question), model, true);
         }
 
+        List<Map<String, Object>> contents = new ArrayList<>();
+        if (history != null) {
+            for (ChatTurn turn : history) {
+                String geminiRole = ("assistant".equalsIgnoreCase(turn.role()) || "model".equalsIgnoreCase(turn.role()))
+                        ? "model"
+                        : "user";
+                contents.add(Map.of(
+                        "role", geminiRole,
+                        "parts", List.of(Map.of("text", turn.text().trim()))
+                ));
+            }
+        }
+        contents.add(Map.of(
+                "role", "user",
+                "parts", List.of(Map.of("text", question))
+        ));
+
         Map<String, Object> payload = Map.of(
                 "systemInstruction", Map.of(
                         "parts", List.of(Map.of("text", SYSTEM_INSTRUCTION + "\n\nCONTEXT:\n" + contextSummary))
                 ),
-                "contents", List.of(
-                        Map.of(
-                                "role", "user",
-                                "parts", List.of(Map.of("text", question))
-                        )
-                )
+                "contents", contents
         );
 
         try {

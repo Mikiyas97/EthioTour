@@ -100,6 +100,20 @@ public class BookingService {
                 .orElseThrow(() -> new DomainException(DomainErrorCode.NOT_FOUND, "Accommodation not found: " + accommodationId));
 
         HotelRoom selectedRoom = resolveRoom(hotel, roomId);
+        if (selectedRoom != null && checkIn != null && checkOut != null && checkOut.isAfter(checkIn)) {
+            if (selectedRoom.availableCount() <= 0) {
+                throw new DomainException(DomainErrorCode.CONFLICT, "This room type is currently unavailable");
+            }
+            long overlapping = bookingRepository.countOverlappingActiveRoomBookings(
+                    hotel.id(), selectedRoom.id(), checkIn, checkOut
+            );
+            if (overlapping >= selectedRoom.availableCount()) {
+                throw new DomainException(
+                        DomainErrorCode.CONFLICT,
+                        "All rooms of this type are booked for the selected dates"
+                );
+            }
+        }
         BigDecimal nightlyEtb = selectedRoom != null
                 ? selectedRoom.pricePerNightEtb()
                 : (hotel.minPriceEtb() != null && hotel.minPriceEtb().compareTo(BigDecimal.ZERO) > 0

@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Search, Info, Star, Plus, Check } from 'lucide-react';
+import { Search, Star, Plus, Check, Upload, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../../services/api';
+import { resolveImageUrl } from '../../services/mappers';
 
 const STATUS_STYLES = {
   pending: { bg: '#fff7ed', color: '#c2410c', label: 'Pending' },
@@ -20,20 +22,6 @@ export function StatusBadge({ status }) {
     >
       {cfg.label}
     </span>
-  );
-}
-
-export function DemoNoticeBanner({ compact = false }) {
-  return (
-    <div
-      className={`d-flex align-items-start gap-2 rounded-3 border px-3 ${compact ? 'py-2' : 'py-2.5'}`}
-      style={{ backgroundColor: 'var(--et-surface-subtle)', borderColor: 'var(--et-border)' }}
-    >
-      <Info size={16} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--et-accent)' }} />
-      <span className="small text-muted">
-        <strong>Simulated Booking Notice:</strong> Reservations and room counts are simulated for planning — no real payment is processed.
-      </span>
-    </div>
   );
 }
 
@@ -210,6 +198,114 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
           </form>
         </div>
       </div>
+    </div>
+  );
+}
+
+export function ImageUploadField({ label = 'Image', value, hint = '', onUploaded, onUploadError, disabled = false }) {
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const res = await api.uploadImage(file);
+      if (res?.url) onUploaded(res.url);
+    } catch (err) {
+      onUploadError?.(err.message || 'Could not upload image.');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  return (
+    <div>
+      <label className="form-label small fw-semibold d-flex align-items-center gap-1">
+        <Upload size={14} /> {label}
+      </label>
+      <div className="d-flex align-items-center gap-3">
+        <img
+          src={resolveImageUrl(value, hint)}
+          alt={hint || label}
+          className="rounded-3 border object-fit-cover flex-shrink-0"
+          style={{ width: 64, height: 48 }}
+        />
+        <div className="flex-grow-1">
+          <input
+            type="file"
+            className="form-control form-control-sm"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={handleFile}
+            disabled={disabled || uploading}
+          />
+          <div className="form-text">
+            {uploading ? 'Uploading to backend...' : 'Upload JPEG, PNG, WEBP, or GIF (max 5 MB).'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function GalleryUploadField({ label = 'Gallery Photos', urls = [], onChange, onUploadError, disabled = false }) {
+  const [uploading, setUploading] = useState(false);
+
+  const handleAddFiles = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const res = await api.uploadImage(file);
+        if (res?.url) uploaded.push(res.url);
+      }
+      if (uploaded.length > 0) {
+        onChange([...urls, ...uploaded.filter((u) => !urls.includes(u))]);
+      }
+    } catch (err) {
+      onUploadError?.(err.message || 'Could not upload gallery photo.');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  return (
+    <div>
+      <label className="form-label small fw-semibold">{label}</label>
+      <div className="d-flex flex-wrap gap-2 mb-2">
+        {urls.map((u, idx) => (
+          <div key={`${u}-${idx}`} className="position-relative">
+            <img
+              src={resolveImageUrl(u)}
+              alt={`Gallery ${idx + 1}`}
+              className="rounded-3 border object-fit-cover"
+              style={{ width: 72, height: 54 }}
+            />
+            <button
+              type="button"
+              onClick={() => onChange(urls.filter((_, i) => i !== idx))}
+              className="btn btn-danger btn-sm rounded-circle p-0 position-absolute top-0 end-0 d-flex align-items-center justify-content-center"
+              style={{ width: 18, height: 18, transform: 'translate(25%, -25%)' }}
+              aria-label="Remove photo"
+            >
+              <X size={11} />
+            </button>
+          </div>
+        ))}
+      </div>
+      <input
+        type="file"
+        multiple
+        className="form-control form-control-sm"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={handleAddFiles}
+        disabled={disabled || uploading}
+      />
+      <div className="form-text">{uploading ? 'Uploading photos...' : 'Add one or more gallery photos.'}</div>
     </div>
   );
 }

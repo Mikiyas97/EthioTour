@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Check } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
+import { ImageUploadField } from '../../components/common/CommonUI';
 
 export default function AdminContentPage() {
   const { siteContent, updateSiteContent, destinations, tours, hotels, experiences } = useAppData();
@@ -57,6 +58,16 @@ export default function AdminContentPage() {
             <div className="col-12">
               <label className="form-label small fw-semibold">Hero Subtitle</label>
               <textarea className="form-control" rows={2} value={form.heroSubtitle || ''} onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })} required />
+            </div>
+            <div className="col-12">
+              <ImageUploadField
+                label="Hero Background Image"
+                value={form.heroImageUrl}
+                hint="hero"
+                onUploaded={(url) => setForm((prev) => ({ ...prev, heroImageUrl: url }))}
+                onUploadError={setError}
+                disabled={saving}
+              />
             </div>
             <div className="col-md-6">
               <label className="form-label small fw-semibold">Promo Banner Title</label>

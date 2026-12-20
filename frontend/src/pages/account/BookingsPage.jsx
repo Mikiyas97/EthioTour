@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
-import { StatusBadge, DemoNoticeBanner, EmptyState } from '../../components/common/CommonUI';
+import { StatusBadge, EmptyState } from '../../components/common/CommonUI';
 
 export default function BookingsPage() {
   const { currentUser } = useAuth();
@@ -32,13 +32,9 @@ export default function BookingsPage() {
 
   return (
     <div>
-      <div className="mb-3">
+      <div className="mb-4">
         <h1 className="font-display fw-bold h3 mb-1">My Bookings</h1>
         <p className="text-muted small mb-0">Track tour and hotel booking requests and status updates.</p>
-      </div>
-
-      <div className="mb-4">
-        <DemoNoticeBanner compact />
       </div>
 
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
