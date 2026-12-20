@@ -12,4 +12,6 @@ public interface FoodCultureJpaRepository extends JpaRepository<FoodCultureEntit
     Optional<FoodCultureEntity> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, UUID id);
 }

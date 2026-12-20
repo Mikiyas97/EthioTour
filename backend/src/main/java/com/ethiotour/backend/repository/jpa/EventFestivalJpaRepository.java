@@ -12,4 +12,6 @@ public interface EventFestivalJpaRepository extends JpaRepository<EventFestivalE
     Optional<EventFestivalEntity> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, UUID id);
 }

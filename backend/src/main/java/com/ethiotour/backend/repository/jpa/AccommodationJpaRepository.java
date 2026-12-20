@@ -12,4 +12,6 @@ public interface AccommodationJpaRepository extends JpaRepository<AccommodationE
     Optional<AccommodationEntity> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, UUID id);
 }
