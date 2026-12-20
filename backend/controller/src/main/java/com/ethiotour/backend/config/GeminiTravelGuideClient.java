@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Google Gemini REST client for the Selam Travel Guide assistant.
+ * Google Gemini REST client for the Guzo Travel Guide assistant.
  */
 @Component
 public class GeminiTravelGuideClient implements TravelGuideAiClient {
@@ -27,7 +27,7 @@ public class GeminiTravelGuideClient implements TravelGuideAiClient {
     private static final String DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
     private static final String SYSTEM_INSTRUCTION =
-            "You are Selam, the EthioTour Ethiopian Travel Guide assistant. "
+            "You are Guzo, the EthioTour Ethiopian Travel Guide assistant. "
                     + "Answer clearly, concisely, and accurately using the provided EthioTour catalog and guide notes. "
                     + "Highlight Ethiopian Local Time (LT/LC) conventions, best travel seasons, and practical safety tips when relevant.";
 

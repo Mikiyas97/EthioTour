@@ -24,7 +24,7 @@ function createWelcomeMessage(destinationCount) {
   return {
     id: 'msg-welcome',
     role: 'assistant',
-    text: `Selam! I am Selam, your Ethiopia Travel Guide companion. Ask me about our ${destinationCount || 'featured'} destinations, Ethiopian Local Time, best travel seasons, or curated tour routes.`,
+    text: `Selam! I am Guzo, your Ethiopia Travel Guide companion. Ask me about our ${destinationCount || 'featured'} destinations, Ethiopian Local Time, best travel seasons, or curated tour routes.`,
     links: [{ label: 'Explore Destinations', to: '/destinations' }],
   };
 }
@@ -35,9 +35,9 @@ function readStoredMessages(welcomeMsg) {
     if (!raw) return [welcomeMsg];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return [welcomeMsg];
-    const valid = parsed.filter(
-      (m) => m && typeof m.id === 'string' && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string'
-    );
+    const valid = parsed
+      .filter((m) => m && typeof m.id === 'string' && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
+      .map((m) => (m.id === 'msg-welcome' ? welcomeMsg : m));
     return valid.length > 0 ? valid.slice(-MAX_STORED_MESSAGES) : [welcomeMsg];
   } catch {
     return [welcomeMsg];
@@ -195,12 +195,12 @@ export default function FloatingGuideChat() {
           type="button"
           onClick={() => setIsOpen(true)}
           className="et-guide-fab"
-          aria-label="Open Selam AI Travel Guide"
-          title="Ask Selam AI"
+          aria-label="Open Guzo AI Travel Guide"
+          title="Ask Guzo AI"
         >
           <img
             src={CHATBOT_LOGO_URL}
-            alt="Selam AI Travel Guide"
+            alt="Guzo AI Travel Guide"
             className="et-guide-fab-img"
           />
         </button>
@@ -209,7 +209,7 @@ export default function FloatingGuideChat() {
       {isOpen && (
         <section
           className="et-guide-floating-panel et-card"
-          aria-label="Selam AI Travel Guide Chat"
+          aria-label="Guzo AI Travel Guide Chat"
         >
           <div
             className="p-3 border-bottom d-flex align-items-center justify-content-between gap-2 flex-shrink-0"
@@ -222,12 +222,12 @@ export default function FloatingGuideChat() {
               >
                 <div className="et-guide-avatar-ring" />
                 <div className="et-guide-avatar et-guide-avatar-logo">
-                  <img src={CHATBOT_LOGO_URL} alt="Selam AI" className="et-guide-avatar-img" />
+                  <img src={CHATBOT_LOGO_URL} alt="Guzo AI" className="et-guide-avatar-img" />
                 </div>
               </div>
               <div className="min-width-0">
                 <div className="d-flex align-items-center gap-2">
-                  <h2 className="font-display fw-bold h6 mb-0">Selam</h2>
+                  <h2 className="font-display fw-bold h6 mb-0">Guzo</h2>
                 </div>
                 <div className="text-muted text-truncate" style={{ fontSize: '0.72rem' }}>
                   {phase === 'thinking'
@@ -294,7 +294,7 @@ export default function FloatingGuideChat() {
             {phase === 'thinking' && (
               <div className="d-flex align-items-start et-msg-enter">
                 <div className="et-msg-bubble-bot">
-                  <div className="et-wave-dots" aria-label="Selam is thinking">
+                  <div className="et-wave-dots" aria-label="Guzo is thinking">
                     <span />
                     <span />
                     <span />

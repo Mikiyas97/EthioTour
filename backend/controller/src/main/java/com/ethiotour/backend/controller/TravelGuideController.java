@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Public endpoints for Ethiopia travel guide reference sections and Gemini-powered Selam AI assistant.
+ * Public endpoints for Ethiopia travel guide reference sections and Gemini-powered Guzo AI assistant.
  */
 @RestController
 @RequestMapping("/api/v1/travel-guide")
@@ -42,7 +42,7 @@ public class TravelGuideController {
     }
 
     @PostMapping("/ask")
-    @Operation(summary = "Ask the Gemini-powered Selam travel guide assistant")
+    @Operation(summary = "Ask the Gemini-powered Guzo travel guide assistant")
     public ResponseEntity<ApiResponse<TravelGuideAskResponse>> askGuide(@Valid @RequestBody TravelGuideAskRequest req) {
         List<ChatTurn> history = req.history() == null ? List.of() : req.history().stream()
                 .map(turn -> new ChatTurn(turn.role(), turn.text()))

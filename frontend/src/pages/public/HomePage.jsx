@@ -358,7 +358,7 @@ export default function HomePage() {
                 className="btn px-4 py-2.5 d-inline-flex align-items-center gap-2 fw-semibold"
                 style={{ borderRadius: 12, border: '1px solid rgba(255, 255, 255, 0.35)', color: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
               >
-                <ShieldCheck size={16} /> Ask Selam AI
+                <ShieldCheck size={16} /> Ask Guzo AI
               </button>
               <Link
                 to={siteContent.promoBanner.targetUrl || '/tours'}
