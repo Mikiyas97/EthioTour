@@ -15,7 +15,7 @@ const adminNav = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/destinations', label: 'Destinations', icon: MapPin },
   { to: '/admin/tours', label: 'Tour Packages', icon: Briefcase },
-  { to: '/admin/hotels', label: 'Hotels & Rooms', icon: Building2 },
+  { to: '/admin/hotels', label: 'Hotels', icon: Building2 },
   { to: '/admin/experiences', label: 'Experiences', icon: Sparkles },
   { to: '/admin/events', label: 'Events', icon: Calendar },
   { to: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
