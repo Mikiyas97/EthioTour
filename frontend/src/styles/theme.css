@@ -761,7 +761,35 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 4px 16px 16px 16px;
   padding: 0.85rem 1rem;
   max-width: 88%;
-  white-space: pre-line;
+}
+.et-chat-md > :last-child {
+  margin-bottom: 0 !important;
+}
+.et-chat-md-p {
+  margin-bottom: 0.55rem;
+  line-height: 1.55;
+}
+.et-chat-md-heading {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--et-accent);
+  margin: 0.65rem 0 0.35rem;
+}
+.et-chat-md > .et-chat-md-heading:first-child {
+  margin-top: 0;
+}
+.et-chat-md-list {
+  margin: 0 0 0.55rem;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  line-height: 1.5;
+}
+.et-chat-md-nested {
+  margin-left: 0.85rem;
+  list-style-type: circle;
 }
 .et-msg-bubble-user {
   background-color: var(--et-accent);

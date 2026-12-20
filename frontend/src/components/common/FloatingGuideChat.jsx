@@ -4,6 +4,7 @@ import { Send, Sparkles, Square, RotateCcw, X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { api } from '../../services/api';
 import { resolveImageUrl } from '../../services/mappers';
+import ChatMarkdown from './ChatMarkdown';
 
 const CHATBOT_LOGO_URL = resolveImageUrl('/uploads/images/ethiotourai.png');
 
@@ -269,9 +270,9 @@ export default function FloatingGuideChat() {
               >
                 <div
                   className={msg.role === 'user' ? 'et-msg-bubble-user small' : 'et-msg-bubble-bot small text-dark'}
-                  style={{ whiteSpace: 'pre-line' }}
+                  style={msg.role === 'user' ? { whiteSpace: 'pre-line' } : undefined}
                 >
-                  {msg.text}
+                  {msg.role === 'assistant' ? <ChatMarkdown text={msg.text} /> : msg.text}
                 </div>
                 {msg.links && msg.links.length > 0 && (
                   <div className="d-flex flex-wrap gap-1 mt-2">
@@ -305,9 +306,8 @@ export default function FloatingGuideChat() {
 
             {phase === 'speaking' && (
               <div className="d-flex align-items-start et-msg-enter">
-                <div className="et-msg-bubble-bot small text-dark" style={{ whiteSpace: 'pre-line' }}>
-                  {streamingText}
-                  <span className="et-typing-caret" />
+                <div className="et-msg-bubble-bot small text-dark">
+                  <ChatMarkdown text={streamingText} suffix={<span className="et-typing-caret" />} />
                 </div>
               </div>
             )}
