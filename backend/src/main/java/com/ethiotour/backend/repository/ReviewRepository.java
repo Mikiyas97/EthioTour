@@ -1,6 +1,7 @@
 package com.ethiotour.backend.repository;
 
 import com.ethiotour.backend.domain.enums.ContentType;
+import com.ethiotour.backend.domain.enums.ModerationStatus;
 import com.ethiotour.backend.domain.model.Review;
 import com.ethiotour.backend.domain.valueobject.ReviewStats;
 import org.springframework.data.domain.Page;
@@ -32,6 +33,8 @@ public interface ReviewRepository {
     List<Review> findByVisitorId(UUID visitorId);
 
     Page<Review> findApproved(ContentType contentType, UUID contentId, Pageable pageable);
+
+    Page<Review> findAllForAdmin(ModerationStatus moderationStatus, Pageable pageable);
 
     ReviewStats calculateApprovedStats(ContentType contentType, UUID contentId);
 

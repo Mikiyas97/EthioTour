@@ -80,6 +80,14 @@ public class JpaReviewRepository implements ReviewRepository {
     }
 
     @Override
+    public Page<Review> findAllForAdmin(ModerationStatus moderationStatus, Pageable pageable) {
+        if (moderationStatus == null) {
+            return reviewJpaRepository.findAll(pageable).map(ReviewEntity::toDomain);
+        }
+        return reviewJpaRepository.findByModerationStatus(moderationStatus, pageable).map(ReviewEntity::toDomain);
+    }
+
+    @Override
     public ReviewStats calculateApprovedStats(ContentType contentType, UUID contentId) {
         List<Object[]> rows;
         if (contentType != null && contentId != null) {

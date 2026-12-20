@@ -3,6 +3,8 @@ package com.ethiotour.backend.repository.jpa;
 import com.ethiotour.backend.domain.enums.ContentType;
 import com.ethiotour.backend.domain.enums.ModerationStatus;
 import com.ethiotour.backend.repository.entity.ReviewEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -27,6 +29,8 @@ public interface ReviewJpaRepository extends JpaRepository<ReviewEntity, UUID>, 
     );
 
     List<ReviewEntity> findByVisitorId(UUID visitorId);
+
+    Page<ReviewEntity> findByModerationStatus(ModerationStatus moderationStatus, Pageable pageable);
 
     @Query("SELECT r.rating, COUNT(r) FROM ReviewEntity r WHERE r.moderationStatus = :status GROUP BY r.rating")
     List<Object[]> countByRatingAndStatus(@Param("status") ModerationStatus status);
