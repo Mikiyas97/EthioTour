@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api, fetchAllPages } from '../services/api';
+import { api, fetchAllPages, retryOnTransient } from '../services/api';
 import { useAuth } from './AuthContext';
 import {
   mapBooking,
@@ -89,8 +89,7 @@ export function AppDataProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    loadCatalog(false)
+    retryOnTransient(() => loadCatalog(false), { isCancelled: () => !active })
       .then(() => {
         if (active) setError(null);
       })
@@ -104,6 +103,18 @@ export function AppDataProvider({ children }) {
       active = false;
     };
   }, [loadCatalog]);
+
+  const reloadCatalog = useCallback(async () => {
+    setLoading(true);
+    try {
+      await loadCatalog(currentUser?.role === 'admin');
+      setError(null);
+    } catch (err) {
+      setError(err.message || 'Failed to load catalog data from backend.');
+    } finally {
+      setLoading(false);
+    }
+  }, [loadCatalog, currentUser]);
 
   const refreshBookings = useCallback(async (user = currentUser) => {
     if (!user) {
@@ -503,7 +514,7 @@ export function AppDataProvider({ children }) {
         siteContent,
         loading,
         error,
-        reloadCatalog: () => loadCatalog(currentUser?.role === 'admin'),
+        reloadCatalog,
         refreshBookings,
         fetchDestinationDetail,
         fetchTourDetail,

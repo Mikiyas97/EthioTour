@@ -1,6 +1,6 @@
 import { readTokens, writeTokens, clearTokens } from './storage';
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 let refreshPromise = null;
 let onAuthFailure = null;
@@ -16,6 +16,28 @@ export class ApiError extends Error {
     this.status = status;
     this.errorCode = errorCode || null;
     this.fieldErrors = fieldErrors || [];
+  }
+}
+
+export function isTransientBackendError(err) {
+  const status = err?.status;
+  return !status || status === 502 || status === 503 || status === 504;
+}
+
+export async function retryOnTransient(
+  fn,
+  { isCancelled = () => false, delays = [1500, 3000, 5000, 5000, 5000] } = {}
+) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (isCancelled() || !isTransientBackendError(err) || attempt >= delays.length) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+      if (isCancelled()) throw err;
+    }
   }
 }
 

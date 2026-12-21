@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api, fetchAllPages, setAuthFailureHandler } from '../services/api';
+import { api, fetchAllPages, isTransientBackendError, retryOnTransient, setAuthFailureHandler } from '../services/api';
 import { readTokens, writeTokens, clearTokens } from '../services/storage';
 import {
   CONTENT_TYPE_BY_KIND,
@@ -69,9 +69,11 @@ export function AuthProvider({ children }) {
       return undefined;
     }
 
-    hydrateUserSession()
-      .catch(() => {
-        clearTokens();
+    retryOnTransient(() => hydrateUserSession(), { isCancelled: () => !active })
+      .catch((err) => {
+        if (!isTransientBackendError(err)) {
+          clearTokens();
+        }
         if (active) resetSessionState();
       })
       .finally(() => {
