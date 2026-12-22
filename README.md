@@ -31,44 +31,11 @@ EthioTour/
 
 ## Database Schema
 
-19 tables managed by Flyway migrations `V1`–`V11` (MySQL; H2 in MySQL mode for tests). See [schema.md](schema.md) for every column, constraint, and index.
+19 tables managed by Flyway migrations `V1`–`V11` (MySQL; H2 in MySQL mode for tests). Solid lines are enforced DB foreign keys; dashed lines are logical references without a DB foreign key.
 
-```text
-Legend:
-  ───<  One-to-many (enforced DB foreign key)
-  ────  One-to-one  (enforced DB foreign key + UNIQUE)
-  ┄┄┄<  Logical ref (no DB foreign key)
+![EthioTour Database Schema](database-schema.drawio.png)
 
-users (1)
- ├──< refresh_tokens (*)           [user_id -> users.id, ON DELETE CASCADE]
- ├──── visitor_profiles (0..1)     [user_id -> users.id, UNIQUE, ON DELETE CASCADE]
- ├──< favorites (*)                [visitor_id -> users.id, ON DELETE CASCADE]
- ├──< bookings (*)                 [user_id -> users.id, ON DELETE CASCADE]
- ├──< trips (*)                    [user_id -> users.id, ON DELETE CASCADE]
- │     └──< trip_items (*)         [trip_id -> trips.id, ON DELETE CASCADE]
- └──< reviews (*)                  [user_id -> users.id, ON DELETE CASCADE]
-
-destinations (0..1)
- ├──< experiences (*)              [destination_id -> destinations.id, ON DELETE SET NULL]
- └┄┄< tour_itinerary_days (*)      [destination_id (logical, no DB FK)]
-
-tour_packages (1)
- └──< tour_itinerary_days (*)      [tour_package_id -> tour_packages.id, ON DELETE CASCADE]
-
-accommodations (1)
- └──< accommodation_rooms (*)      [accommodation_id -> accommodations.id, ON DELETE CASCADE]
-       └┄┄< bookings (*)           [room_id (logical, no DB FK)]
-
-Polymorphic references (no DB foreign keys):
-  favorites.(content_type, content_id) ┄┄> destinations | experiences | tour_packages | accommodations
-                                           (CHECK: DESTINATION, EXPERIENCE, TOUR_PACKAGE, ACCOMMODATION)
-  trip_items.(content_type, item_id)   ┄┄> catalog item
-  reviews.(content_type, content_id)   ┄┄> catalog item
-  bookings.(booking_type, item_id)     ┄┄> tour_packages | accommodations
-
-Standalone tables (no foreign keys):
-  events_festivals, food_culture, regions, site_content, travel_guide_sections
-```
+See [schema.md](schema.md) for full column definitions, constraints, indexes, and polymorphic references.
 
 ## Demo Accounts
 
