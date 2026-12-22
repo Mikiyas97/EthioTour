@@ -78,6 +78,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll()
+                        .requestMatchers(request -> {
+                            if (!HttpMethod.GET.matches(request.getMethod())) {
+                                return false;
+                            }
+                            String path = request.getRequestURI().substring(request.getContextPath().length());
+                            return !path.startsWith("/api/")
+                                    && !path.startsWith("/actuator/")
+                                    && !path.startsWith("/swagger-ui")
+                                    && !path.startsWith("/v3/api-docs");
+                        }).permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
