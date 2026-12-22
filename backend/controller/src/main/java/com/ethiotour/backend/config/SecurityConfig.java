@@ -33,7 +33,7 @@ import java.time.Instant;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, GeminiProperties.class, StorageProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, GeminiProperties.class, SupabaseProperties.class})
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
@@ -60,9 +60,7 @@ public class SecurityConfig {
             "/api/v1/events/**",
             "/api/v1/site-content/**",
             "/api/v1/travel-guide/**",
-            "/api/v1/reviews/**",
-            "/uploads/**",
-            "/images/**"
+            "/api/v1/reviews/**"
     };
 
     @Bean

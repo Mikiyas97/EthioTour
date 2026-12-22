@@ -241,7 +241,7 @@ export function ImageUploadField({ label = 'Image', value, hint = '', onUploaded
             disabled={disabled || uploading}
           />
           <div className="form-text">
-            {uploading ? 'Uploading to backend...' : 'Upload JPEG, PNG, WEBP, or GIF (max 5 MB).'}
+            {uploading ? 'Uploading image...' : 'Upload JPEG, PNG, WEBP, or GIF (max 5 MB).'}
           </div>
         </div>
       </div>

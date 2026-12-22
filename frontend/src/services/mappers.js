@@ -12,24 +12,31 @@ const KEYWORD_IMAGES = [
   [/coffee|buna|yirgalem/, '/images/ethiopian-coffee.jpg'],
 ];
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const SUPABASE_STORAGE_URL = (
+  import.meta.env.VITE_SUPABASE_STORAGE_URL ||
+  'https://qyypbqgiuzhteofjmebv.supabase.co/storage/v1/object/public/ethiotour-images'
+).replace(/\/$/, '');
 
-function withApiBase(path) {
-  return API_BASE && path.startsWith('/') ? `${API_BASE}${path}` : path;
+function toSupabaseImageUrl(path) {
+  const clean = String(path || '')
+    .replace(/^\/uploads\/images\//, '')
+    .replace(/^\/images\//, '')
+    .replace(/^\/+/, '');
+  return `${SUPABASE_STORAGE_URL}/${clean}`;
 }
 
 export function resolveImageUrl(url, hint = '', fallback = '/images/simien-mountains.jpg') {
   if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
     return url;
   }
-  if (url && (url.startsWith('/uploads/') || url.startsWith('/images/'))) {
-    return withApiBase(url);
+  if (url && (url.startsWith('/uploads/images/') || url.startsWith('/images/'))) {
+    return toSupabaseImageUrl(url);
   }
   const haystack = `${url || ''} ${hint || ''}`.toLowerCase();
   for (const [pattern, target] of KEYWORD_IMAGES) {
-    if (pattern.test(haystack)) return withApiBase(target);
+    if (pattern.test(haystack)) return toSupabaseImageUrl(target);
   }
-  return withApiBase(fallback);
+  return toSupabaseImageUrl(fallback);
 }
 
 export function slugify(text) {

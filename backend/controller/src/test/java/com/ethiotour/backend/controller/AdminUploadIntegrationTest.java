@@ -1,8 +1,8 @@
 package com.ethiotour.backend.controller;
 
+import com.ethiotour.backend.config.TestImageStorageConfig;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -10,17 +10,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.nio.file.Path;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,19 +24,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class AdminUploadIntegrationTest {
 
-    @TempDir
-    static Path tempUploadDir;
-
-    @DynamicPropertySource
-    static void overrideStorageDir(DynamicPropertyRegistry registry) {
-        registry.add("app.storage.upload-dir", () -> tempUploadDir.toString());
-    }
-
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private TestImageStorageConfig testImageStorageConfig;
+
     @Test
-    void adminCanUploadAndServeImageWhileInvalidOrUnauthorizedRequestsFail() throws Exception {
+    void adminCanUploadImageToStorageWhileInvalidOrUnauthorizedRequestsFail() throws Exception {
         byte[] validJpeg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 16, 'J', 'F', 'I', 'F', 0, 1};
         MockMultipartFile imageFile = new MockMultipartFile("file", "photo.jpg", MediaType.IMAGE_JPEG_VALUE, validJpeg);
 
@@ -56,7 +46,7 @@ class AdminUploadIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + visitorToken))
                 .andExpect(status().isForbidden());
 
-        // Admin -> 201 and publicly served via /uploads/images/...
+        // Admin -> 201 and stored via ImageStorageService with public Supabase URL
         String adminToken = login("admin@ethiotour.demo", "admin123");
         MvcResult uploaded = mockMvc.perform(multipart("/api/v1/admin/uploads/images")
                         .file(imageFile)
@@ -66,9 +56,10 @@ class AdminUploadIntegrationTest {
                 .andReturn();
 
         String url = JsonPath.read(uploaded.getResponse().getContentAsString(), "$.data.url");
-        mockMvc.perform(get(url))
-                .andExpect(status().isOk())
-                .andExpect(content().bytes(validJpeg));
+        String fileName = JsonPath.read(uploaded.getResponse().getContentAsString(), "$.data.fileName");
+        assertThat(url).startsWith("https://").endsWith("/ethiotour-images/" + fileName);
+        assertThat(testImageStorageConfig.getStored(fileName)).isNotNull();
+        assertThat(testImageStorageConfig.getStored(fileName).content()).isEqualTo(validJpeg);
 
         // Disguised non-image payload -> 400
         MockMultipartFile badFile = new MockMultipartFile("file", "evil.jpg", MediaType.IMAGE_JPEG_VALUE, "not-a-jpeg-file".getBytes());
