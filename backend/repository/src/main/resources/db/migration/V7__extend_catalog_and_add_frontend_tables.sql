@@ -27,11 +27,11 @@ ALTER TABLE tour_packages ADD COLUMN featured BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE tour_packages ADD COLUMN published BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE tour_itinerary_days (
-    id              CHAR(36)     PRIMARY KEY,
-    tour_package_id CHAR(36)     NOT NULL,
+    id              UUID     PRIMARY KEY,
+    tour_package_id UUID     NOT NULL,
     day_number      INTEGER      NOT NULL,
     title           VARCHAR(200) NOT NULL,
-    destination_id  CHAR(36),
+    destination_id  UUID,
     description     TEXT,
     CONSTRAINT fk_tour_itinerary_package FOREIGN KEY (tour_package_id) REFERENCES tour_packages (id) ON DELETE CASCADE
 );
@@ -48,8 +48,8 @@ ALTER TABLE accommodations ADD COLUMN featured BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE accommodations ADD COLUMN published BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE accommodation_rooms (
-    id                  CHAR(36)       PRIMARY KEY,
-    accommodation_id    CHAR(36)       NOT NULL,
+    id                  UUID       PRIMARY KEY,
+    accommodation_id    UUID       NOT NULL,
     name                VARCHAR(150)   NOT NULL,
     capacity            INTEGER        NOT NULL,
     price_per_night_etb DECIMAL(12, 2) NOT NULL,
@@ -59,7 +59,7 @@ CREATE TABLE accommodation_rooms (
 CREATE INDEX idx_accommodation_rooms_hotel ON accommodation_rooms (accommodation_id);
 
 CREATE TABLE regions (
-    id          CHAR(36)     PRIMARY KEY,
+    id          UUID     PRIMARY KEY,
     slug        VARCHAR(100) NOT NULL,
     name        VARCHAR(120) NOT NULL,
     description VARCHAR(500) NOT NULL,
@@ -67,11 +67,11 @@ CREATE TABLE regions (
 );
 
 CREATE TABLE bookings (
-    id              CHAR(36)       PRIMARY KEY,
+    id              UUID       PRIMARY KEY,
     reference_code  VARCHAR(32)    NOT NULL,
     booking_type    VARCHAR(20)    NOT NULL,
-    user_id         CHAR(36)       NOT NULL,
-    item_id         CHAR(36)       NOT NULL,
+    user_id         UUID       NOT NULL,
+    item_id         UUID       NOT NULL,
     item_title      VARCHAR(200)   NOT NULL,
     status          VARCHAR(20)    NOT NULL,
     total_price_etb DECIMAL(12, 2) NOT NULL,
@@ -85,10 +85,10 @@ CREATE TABLE bookings (
     check_out       DATE,
     nights          INTEGER,
     guests          INTEGER,
-    room_id         CHAR(36),
+    room_id         UUID,
     room_name       VARCHAR(150),
-    created_at      DATETIME(6)    NOT NULL,
-    updated_at      DATETIME(6)    NOT NULL,
+    created_at      TIMESTAMP(6) WITH TIME ZONE    NOT NULL,
+    updated_at      TIMESTAMP(6) WITH TIME ZONE    NOT NULL,
     CONSTRAINT uk_bookings_reference UNIQUE (reference_code),
     CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
@@ -96,30 +96,30 @@ CREATE INDEX idx_bookings_user_id ON bookings (user_id);
 CREATE INDEX idx_bookings_status ON bookings (status);
 
 CREATE TABLE trips (
-    id         CHAR(36)     PRIMARY KEY,
-    user_id    CHAR(36)     NOT NULL,
+    id         UUID     PRIMARY KEY,
+    user_id    UUID     NOT NULL,
     title      VARCHAR(200) NOT NULL,
     start_date DATE,
     end_date   DATE,
     notes      TEXT,
-    created_at DATETIME(6)  NOT NULL,
-    updated_at DATETIME(6)  NOT NULL,
+    created_at TIMESTAMP(6) WITH TIME ZONE  NOT NULL,
+    updated_at TIMESTAMP(6) WITH TIME ZONE  NOT NULL,
     CONSTRAINT fk_trips_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 CREATE INDEX idx_trips_user_id ON trips (user_id);
 
 CREATE TABLE trip_items (
-    id           CHAR(36)    PRIMARY KEY,
-    trip_id      CHAR(36)    NOT NULL,
+    id           UUID    PRIMARY KEY,
+    trip_id      UUID    NOT NULL,
     content_type VARCHAR(32) NOT NULL,
-    item_id      CHAR(36)    NOT NULL,
+    item_id      UUID    NOT NULL,
     day_number   INTEGER     NOT NULL DEFAULT 1,
     CONSTRAINT fk_trip_items_trip FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
     CONSTRAINT uk_trip_items_unique UNIQUE (trip_id, content_type, item_id)
 );
 
 CREATE TABLE site_content (
-    id                       CHAR(36)     PRIMARY KEY,
+    id                       UUID     PRIMARY KEY,
     hero_title               VARCHAR(255) NOT NULL,
     hero_subtitle            VARCHAR(500) NOT NULL,
     hero_image_url           VARCHAR(500),
@@ -131,11 +131,11 @@ CREATE TABLE site_content (
     promo_title              VARCHAR(200),
     promo_subtitle           VARCHAR(500),
     promo_target_url         VARCHAR(255),
-    updated_at               DATETIME(6)  NOT NULL
+    updated_at               TIMESTAMP(6) WITH TIME ZONE  NOT NULL
 );
 
 CREATE TABLE travel_guide_sections (
-    id         CHAR(36)     PRIMARY KEY,
+    id         UUID     PRIMARY KEY,
     slug       VARCHAR(100) NOT NULL,
     title      VARCHAR(200) NOT NULL,
     summary    VARCHAR(500) NOT NULL,
