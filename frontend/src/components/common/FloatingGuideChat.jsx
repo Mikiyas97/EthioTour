@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Send, Sparkles, Square, RotateCcw, X } from 'lucide-react';
+import { Send, Square, RotateCcw, X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { api } from '../../services/api';
 import { resolveImageUrl } from '../../services/mappers';

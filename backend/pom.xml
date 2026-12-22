@@ -14,19 +14,6 @@
 	<packaging>pom</packaging>
 	<name>backend</name>
 	<description>EthioTour Backend API</description>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
 
 	<modules>
 		<module>domain</module>

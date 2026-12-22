@@ -235,14 +235,14 @@ export const KIND_BY_CONTENT_TYPE = {
   ACCOMMODATION: 'hotels',
 };
 
-export const TRIP_KIND_BY_CONTENT_TYPE = {
+const TRIP_KIND_BY_CONTENT_TYPE = {
   DESTINATION: 'destination',
   EXPERIENCE: 'experience',
   TOUR_PACKAGE: 'tour',
   ACCOMMODATION: 'hotel',
 };
 
-export const USD_TO_ETB_RATE = 125;
+const USD_TO_ETB_RATE = 125;
 
 export function formatMoney(amountEtb, currency = 'ETB') {
   const etb = Number(amountEtb || 0);

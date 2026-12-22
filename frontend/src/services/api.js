@@ -9,7 +9,7 @@ export function setAuthFailureHandler(handler) {
   onAuthFailure = handler;
 }
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(message, status, errorCode, fieldErrors) {
     super(message);
     this.name = 'ApiError';
@@ -103,7 +103,7 @@ async function refreshAccessToken() {
   return refreshPromise;
 }
 
-export async function apiRequest(path, { method = 'GET', params, body, auth = true, retry = true } = {}) {
+async function apiRequest(path, { method = 'GET', params, body, auth = true, retry = true } = {}) {
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const headers = {};
   if (body !== undefined && !isFormData) {

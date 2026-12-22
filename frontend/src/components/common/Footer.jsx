@@ -1,11 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Compass, MapPin } from 'lucide-react';
-import { useAppData } from '../../context/AppDataContext';
 
 export default function Footer() {
-  const { destinations } = useAppData();
-  const destCount = destinations.filter((d) => d.isPublished).length;
-
   return (
     <footer className="border-top bg-white pt-5 pb-5 pb-md-4 mt-5">
       <div className="container">
