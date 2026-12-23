@@ -170,7 +170,7 @@
             \item \textbf{Jira Project Board (\texttt{ETD}):} \url{https://mikiyashulualem.atlassian.net/jira/software/projects/ETD/boards/4}
             \item \textbf{GitHub Actions Pipeline:} \url{https://github.com/Mikiyas97/EthioTour/actions/workflows/ci-cd.yml}
             \item \textbf{Live Frontend URL (Vercel):} \url{https://ethio-tour-and-discovery.vercel.app}
-            \item \textbf{Live Backend Health URL (Render):} \texttt{[TO BE VERIFIED: https://<your-service>.onrender.com/api/v1/health]}
+            \item \textbf{Live Backend Health URL (Render):} \url{https://ethiotour.onrender.com/api/v1/health}
         \end{itemize}
     \end{evidencebox}
 
@@ -662,11 +662,11 @@ A core DevOps requirement is rapid root-cause diagnosis when a pipeline fails. T
 EthioTour is deployed using free-tier cloud platforms matched to each layer of the stack:
 \begin{itemize}[leftmargin=1.5em, itemsep=3pt]
     \item \textbf{Frontend (Vercel / Netlify):} Serves the static React 19 + Vite 8 SPA from \texttt{frontend/dist}. Configured with \texttt{VITE\_API\_BASE\_URL} pointing to the Render backend.
-    \item \textbf{Backend (Render):} Hosts the Spring Boot 4.2.0 REST API with managed database connectivity and automatic Flyway schema migration on startup.
+    \item \textbf{Backend (Render):} Hosts the Spring Boot 4.2.0 REST API (\url{https://ethiotour.onrender.com}) with managed database connectivity and automatic Flyway schema migration on startup.
     \item \textbf{Post-Deployment Verification:}
     \begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
-        \item Query \texttt{GET <backend-url>/api/v1/health} and confirm HTTP \texttt{200 OK} with status \texttt{UP} and active database connectivity.
-        \item Open the public frontend URL, verify the 53 seeded destinations load from the live API, authenticate as a traveler, and confirm favorites, itinerary creation, and booking submission persist across refreshes.
+        \item Query \texttt{GET} \url{https://ethiotour.onrender.com/api/v1/health} and confirm HTTP \texttt{200 OK} with status \texttt{UP} and active database connectivity.
+        \item Open the public frontend URL (\url{https://ethio-tour-and-discovery.vercel.app}), verify the 53 seeded destinations load from the live API, authenticate as a traveler, and confirm favorites, itinerary creation, and booking submission persist across refreshes.
     \end{enumerate}
 \end{itemize}
 
