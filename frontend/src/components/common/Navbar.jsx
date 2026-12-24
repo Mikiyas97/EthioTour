@@ -35,7 +35,7 @@ export default function Navbar() {
               <Compass size={20} />
             </span>
             <span className="font-display fw-bold fs-5" style={{ color: 'var(--et-ink)' }}>
-              Ethio<span style={{ color: 'var(--et-accent)' }}>Tour</span>
+              Ethiopia<span style={{ color: 'var(--et-accent)' }}>Tour</span>
             </span>
           </Link>
 
