@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
 import { ImageUploadField } from '../../components/common/CommonUI';
+import { validateSlug, validateText, firstError } from '../../services/validation';
 
 const EXPERIENCE_CATEGORIES = [
   'Culture',
@@ -41,13 +42,24 @@ export default function AdminExperiencesPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    const computedSlug = editing.slug || slugify(editing.title);
+    const validationError = firstError([
+      validateText(editing.title, 'Experience title', { max: 180 }),
+      validateSlug(computedSlug),
+      validateText(editing.summary, 'Summary', { max: 500 }),
+      validateText(editing.description, 'Description'),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSaving(true);
     try {
       const dest = destinations.find((d) => d.id === editing.destinationId);
       await saveExperience({
         ...editing,
         id: editing.id || null,
-        slug: editing.slug || slugify(editing.title),
+        slug: computedSlug,
         destinationId: editing.destinationId || null,
         region: editing.region || dest?.region || regions[0]?.name || 'Ethiopia',
         locationLabel: editing.locationLabel || dest?.name || 'Ethiopia',
@@ -130,16 +142,17 @@ export default function AdminExperiencesPage() {
       {editing && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
           <div className="modal-dialog modal-lg" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+            <form onSubmit={handleSave} noValidate className="modal-content rounded-4 bg-white">
               <div className="modal-header">
                 <h5 className="modal-title font-display fw-bold">{editing.id ? 'Edit Experience' : 'New Experience'}</h5>
                 <button type="button" className="btn-close" onClick={() => setEditing(null)} />
               </div>
               <div className="modal-body d-flex flex-column gap-3">
+                {error && <div className="alert alert-danger py-2 small mb-0">{error}</div>}
                 <div className="row g-3">
                   <div className="col-md-7">
                     <label className="form-label small fw-semibold">Title</label>
-                    <input type="text" className="form-control" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} maxLength={180} required />
                   </div>
                   <div className="col-md-5">
                     <label className="form-label small fw-semibold">Category</label>
@@ -171,7 +184,7 @@ export default function AdminExperiencesPage() {
                 />
                 <div>
                   <label className="form-label small fw-semibold">Summary</label>
-                  <input type="text" className="form-control" value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} required />
+                  <input type="text" className="form-control" value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} maxLength={500} required />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold">Description</label>

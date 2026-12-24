@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
 import { ImageUploadField, GalleryUploadField } from '../../components/common/CommonUI';
+import { validateSlug, validateText, firstError } from '../../services/validation';
 
 const ALL_CATEGORIES = [
   'Heritage',
@@ -76,12 +77,24 @@ export default function AdminDestinationsPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    const computedSlug = editing.slug || slugify(editing.name);
+    const validationError = firstError([
+      validateText(editing.name, 'Destination name', { max: 180 }),
+      validateSlug(computedSlug),
+      !editing.categories?.length ? 'Select at least one category.' : '',
+      validateText(editing.shortSummary, 'Short summary', { max: 500 }),
+      validateText(editing.backgroundHistory, 'Background & history'),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
         ...editing,
-        slug: editing.slug || slugify(editing.name),
-        shortSummary: editing.shortSummary || editing.backgroundHistory.slice(0, 140),
+        slug: computedSlug,
+        shortSummary: editing.shortSummary.trim(),
         gallery: editing.gallery?.length ? editing.gallery : [editing.imageUrl],
         entryFeeEtb: editing.entryFeeEtb !== '' && editing.entryFeeEtb !== null ? Number(editing.entryFeeEtb) : null,
       };
@@ -139,7 +152,7 @@ export default function AdminDestinationsPage() {
 
       <div className="row g-2 mb-3">
         <div className="col-md-5">
-          <input type="text" className="form-control form-control-sm" placeholder="Search destinations..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="text" className="form-control form-control-sm" placeholder="Search destinations..." maxLength={120} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <div className="col-md-3">
           <select className="form-select form-select-sm" value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)}>
@@ -211,7 +224,7 @@ export default function AdminDestinationsPage() {
       {editing && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
           <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+            <form onSubmit={handleSave} noValidate className="modal-content rounded-4 bg-white">
               <div className="modal-header">
                 <h5 className="modal-title font-display fw-bold d-flex align-items-center gap-2">
                   <span>{editing.isNew ? 'Add Destination' : `Edit ${editing.name}`}</span>
@@ -226,7 +239,7 @@ export default function AdminDestinationsPage() {
                 <div className="row g-3">
                   <div className="col-md-7">
                     <label className="form-label small fw-semibold">Name</label>
-                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} maxLength={180} required />
                   </div>
                   <div className="col-md-5">
                     <label className="form-label small fw-semibold">Region</label>
@@ -278,7 +291,7 @@ export default function AdminDestinationsPage() {
                 />
                 <div>
                   <label className="form-label small fw-semibold">Short Summary</label>
-                  <input type="text" className="form-control" value={editing.shortSummary || ''} onChange={(e) => setEditing({ ...editing, shortSummary: e.target.value })} required />
+                  <input type="text" className="form-control" value={editing.shortSummary || ''} onChange={(e) => setEditing({ ...editing, shortSummary: e.target.value })} maxLength={500} required />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold">Background &amp; History</label>

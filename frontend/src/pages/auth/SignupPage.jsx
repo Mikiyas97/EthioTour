@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,100}$/;
+import { validateEmail, validatePassword, validatePhone, validateText, firstError } from '../../services/validation';
 
 export default function SignupPage() {
   const { signUp } = useAuth();
@@ -17,8 +16,14 @@ export default function SignupPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!PASSWORD_PATTERN.test(form.password)) {
-      setError('Password must be 8+ characters and include uppercase, lowercase, and a number.');
+    const validationError = firstError([
+      validateText(form.name, 'Full name', { min: 2, max: 150 }),
+      validatePhone(form.phone),
+      validateEmail(form.email),
+      validatePassword(form.password),
+    ]);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setSubmitting(true);
@@ -38,7 +43,7 @@ export default function SignupPage() {
     <>
       {error && <div className="alert alert-danger py-2 small rounded-3 mb-2">{error}</div>}
 
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-2">
+      <form onSubmit={handleSubmit} noValidate className="d-flex flex-column gap-2">
         <div className="row g-2">
           <div className="col-12 col-sm-6">
             <label className="form-label small fw-semibold mb-1">Full Name</label>
@@ -51,6 +56,8 @@ export default function SignupPage() {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Abebe Bikila"
                 autoComplete="name"
+                minLength={2}
+                maxLength={150}
                 required
                 disabled={submitting}
               />
@@ -62,12 +69,13 @@ export default function SignupPage() {
             <div className="input-group et-login-field">
               <span className="input-group-text ps-3 pe-2"><Phone size={15} className="text-muted" /></span>
               <input
-                type="text"
+                type="tel"
                 className="form-control py-2"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+251..."
                 autoComplete="tel"
+                maxLength={40}
                 disabled={submitting}
               />
             </div>
@@ -85,6 +93,7 @@ export default function SignupPage() {
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="you@example.com"
               autoComplete="email"
+              maxLength={255}
               required
               disabled={submitting}
             />
@@ -102,6 +111,8 @@ export default function SignupPage() {
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               placeholder="Create a password"
               autoComplete="new-password"
+              minLength={8}
+              maxLength={100}
               required
               disabled={submitting}
             />

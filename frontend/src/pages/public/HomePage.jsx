@@ -139,6 +139,7 @@ export default function HomePage() {
               type="text"
               className="form-control px-1 py-1"
               placeholder="Search destinations or regions..."
+              maxLength={120}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
 import { ImageUploadField, GalleryUploadField } from '../../components/common/CommonUI';
+import { validatePositiveNumber, validateSlug, validateText, firstError } from '../../services/validation';
 
 const BLANK_HOTEL = {
   id: '',
@@ -42,6 +43,26 @@ export default function AdminHotelsPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    const computedSlug = editing.slug || slugify(editing.name);
+    const roomErrors = (editing.rooms || []).map((rm, idx) =>
+      firstError([
+        validateText(rm.name, `Room ${idx + 1} name`),
+        validatePositiveNumber(rm.pricePerNightEtb, `Room ${idx + 1} nightly rate`, { min: 1 }),
+        validatePositiveNumber(rm.capacity, `Room ${idx + 1} capacity`, { min: 1, integer: true }),
+        validatePositiveNumber(rm.availableCount, `Room ${idx + 1} units`, { min: 0, integer: true }),
+      ])
+    );
+    const validationError = firstError([
+      validateText(editing.name, 'Hotel name', { max: 180 }),
+      validateSlug(computedSlug),
+      validateText(editing.category, 'Category', { max: 80 }),
+      validateText(editing.description, 'Description'),
+      ...roomErrors,
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSaving(true);
     try {
       const prices = editing.rooms.map((r) => Number(r.pricePerNightEtb) || 0);
@@ -50,7 +71,7 @@ export default function AdminHotelsPage() {
       await saveHotel({
         ...editing,
         id: editing.id || null,
-        slug: editing.slug || slugify(editing.name),
+        slug: computedSlug,
         minPriceEtb: minRate,
         maxPriceEtb: maxRate,
         priceRangeDisplay: editing.priceRangeDisplay || `${minRate} birr`,
@@ -131,7 +152,7 @@ export default function AdminHotelsPage() {
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       <div className="mb-3" style={{ maxWidth: 380 }}>
-        <input type="text" className="form-control form-control-sm" placeholder="Search hotels..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="text" className="form-control form-control-sm" placeholder="Search hotels..." maxLength={120} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
       <div className="et-card p-3">
@@ -179,16 +200,17 @@ export default function AdminHotelsPage() {
       {editing && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
           <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+            <form onSubmit={handleSave} noValidate className="modal-content rounded-4 bg-white">
               <div className="modal-header">
                 <h5 className="modal-title font-display fw-bold">{editing.id ? `Edit ${editing.name}` : 'Add Hotel'}</h5>
                 <button type="button" className="btn-close" onClick={() => setEditing(null)} />
               </div>
               <div className="modal-body d-flex flex-column gap-3">
+                {error && <div className="alert alert-danger py-2 small mb-0">{error}</div>}
                 <div className="row g-3">
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Hotel Name</label>
-                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} maxLength={180} required />
                   </div>
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Region</label>
@@ -224,7 +246,7 @@ export default function AdminHotelsPage() {
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Category</label>
-                    <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} maxLength={80} required />
                   </div>
                 </div>
                 <div>
@@ -261,10 +283,10 @@ export default function AdminHotelsPage() {
                   <div className="d-flex flex-column gap-2">
                     {editing.rooms.map((rm, idx) => (
                       <div key={rm.id || `new-${idx}`} className="row g-2 align-items-center border rounded-3 p-2">
-                        <div className="col-md-5"><input type="text" className="form-control form-control-sm" value={rm.name} onChange={(e) => updateRoom(idx, 'name', e.target.value)} placeholder="Room type" /></div>
-                        <div className="col-4 col-md-3"><input type="number" className="form-control form-control-sm" value={rm.pricePerNightEtb} onChange={(e) => updateRoom(idx, 'pricePerNightEtb', e.target.value)} placeholder="Rate ETB" /></div>
-                        <div className="col-4 col-md-2"><input type="number" className="form-control form-control-sm" value={rm.capacity} onChange={(e) => updateRoom(idx, 'capacity', e.target.value)} placeholder="Guests" /></div>
-                        <div className="col-4 col-md-2"><input type="number" className="form-control form-control-sm" value={rm.availableCount} onChange={(e) => updateRoom(idx, 'availableCount', e.target.value)} placeholder="Units" /></div>
+                        <div className="col-md-5"><input type="text" className="form-control form-control-sm" value={rm.name} onChange={(e) => updateRoom(idx, 'name', e.target.value)} placeholder="Room type" required /></div>
+                        <div className="col-4 col-md-3"><input type="number" className="form-control form-control-sm" min={1} value={rm.pricePerNightEtb} onChange={(e) => updateRoom(idx, 'pricePerNightEtb', e.target.value)} placeholder="Rate ETB" required /></div>
+                        <div className="col-4 col-md-2"><input type="number" className="form-control form-control-sm" min={1} step={1} value={rm.capacity} onChange={(e) => updateRoom(idx, 'capacity', e.target.value)} placeholder="Guests" required /></div>
+                        <div className="col-4 col-md-2"><input type="number" className="form-control form-control-sm" min={0} step={1} value={rm.availableCount} onChange={(e) => updateRoom(idx, 'availableCount', e.target.value)} placeholder="Units" required /></div>
                       </div>
                     ))}
                   </div>

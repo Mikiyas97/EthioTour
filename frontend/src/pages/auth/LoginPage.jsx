@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { validateEmail, firstError } from '../../services/validation';
 
 export default function LoginPage() {
   const { signIn } = useAuth();
@@ -39,14 +40,22 @@ export default function LoginPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    submitLogin(email, password);
+    const validationError = firstError([
+      validateEmail(email),
+      !password.trim() ? 'Password is required.' : '',
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    submitLogin(email.trim(), password);
   };
 
   return (
     <>
       {error && <div className="alert alert-danger py-2 small rounded-3">{error}</div>}
 
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+      <form onSubmit={handleSubmit} noValidate className="d-flex flex-column gap-3">
         <div>
           <label className="form-label small fw-semibold mb-1">Email</label>
           <div className="input-group et-login-field">
@@ -58,6 +67,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               autoComplete="email"
+              maxLength={255}
               required
               disabled={submitting}
             />

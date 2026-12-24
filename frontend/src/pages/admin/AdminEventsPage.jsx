@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
 import { ImageUploadField } from '../../components/common/CommonUI';
+import { validateSlug, validateText, firstError } from '../../services/validation';
 
 const BLANK_EVENT = {
   id: '',
@@ -27,12 +28,26 @@ export default function AdminEventsPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    const computedSlug = editing.slug || slugify(editing.name);
+    const validationError = firstError([
+      validateText(editing.name, 'Event name', { max: 180 }),
+      validateSlug(computedSlug),
+      validateText(editing.category, 'Category', { max: 80 }),
+      validateText(editing.eventMonth, 'Event month', { max: 40 }),
+      validateText(editing.location, 'Location', { max: 180 }),
+      validateText(editing.summary, 'Summary', { max: 500 }),
+      validateText(editing.description, 'Description'),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSaving(true);
     try {
       await saveEvent({
         ...editing,
         id: editing.id || null,
-        slug: editing.slug || slugify(editing.name),
+        slug: computedSlug,
       });
       setEditing(null);
     } catch (err) {
@@ -105,16 +120,17 @@ export default function AdminEventsPage() {
       {editing && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
           <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+            <form onSubmit={handleSave} noValidate className="modal-content rounded-4 bg-white">
               <div className="modal-header">
                 <h5 className="modal-title font-display fw-bold">{editing.id ? `Edit ${editing.name}` : 'New Event / Festival'}</h5>
                 <button type="button" className="btn-close" onClick={() => setEditing(null)} />
               </div>
               <div className="modal-body d-flex flex-column gap-3">
+                {error && <div className="alert alert-danger py-2 small mb-0">{error}</div>}
                 <div className="row g-3">
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Name</label>
-                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} maxLength={180} required />
                   </div>
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Region</label>
@@ -124,13 +140,13 @@ export default function AdminEventsPage() {
                   </div>
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Category</label>
-                    <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} maxLength={80} required />
                   </div>
                 </div>
                 <div className="row g-3">
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Month</label>
-                    <input type="text" className="form-control" value={editing.eventMonth} onChange={(e) => setEditing({ ...editing, eventMonth: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.eventMonth} onChange={(e) => setEditing({ ...editing, eventMonth: e.target.value })} maxLength={40} required />
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Date</label>
@@ -138,7 +154,7 @@ export default function AdminEventsPage() {
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Location</label>
-                    <input type="text" className="form-control" value={editing.location} onChange={(e) => setEditing({ ...editing, location: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.location} onChange={(e) => setEditing({ ...editing, location: e.target.value })} maxLength={180} required />
                   </div>
                 </div>
                 <ImageUploadField
@@ -151,7 +167,7 @@ export default function AdminEventsPage() {
                 />
                 <div>
                   <label className="form-label small fw-semibold">Summary</label>
-                  <input type="text" className="form-control" value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} required />
+                  <input type="text" className="form-control" value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} maxLength={500} required />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold">Description</label>

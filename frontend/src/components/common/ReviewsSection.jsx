@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Star, Trash2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { validatePositiveNumber, validateText, firstError } from '../../services/validation';
 
 const STAR_VALUES = [1, 2, 3, 4, 5];
 
@@ -33,8 +34,15 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!comment.trim()) return;
     setError('');
+    const validationError = firstError([
+      validatePositiveNumber(rating, 'Rating', { min: 1, max: 5, integer: true }),
+      validateText(comment, 'Review comment', { max: 2000 }),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSubmitting(true);
     try {
       await api.post('/api/v1/reviews', { contentType, contentId, rating: Number(rating), comment: comment.trim() });
@@ -82,7 +90,7 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
 
       {currentUser ? (
         !myReview && (
-          <form onSubmit={handleSubmit} className="border rounded-3 p-3 mb-4 bg-light">
+          <form onSubmit={handleSubmit} noValidate className="border rounded-3 p-3 mb-4 bg-light">
             <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
               <span className="small fw-semibold">Rating</span>
               <div
@@ -120,12 +128,16 @@ export default function ReviewsSection({ contentType, contentId, title = 'Travel
               placeholder="Share practical tips or highlights from your visit..."
               value={comment}
               onChange={(e) => setComment(e.target.value)}
+              maxLength={2000}
               required
               disabled={submitting}
             />
-            <button type="submit" disabled={submitting} className="btn btn-forest btn-sm px-3">
-              {submitting ? 'Submitting...' : 'Submit Review'}
-            </button>
+            <div className="d-flex justify-content-between align-items-center">
+              <button type="submit" disabled={submitting} className="btn btn-forest btn-sm px-3">
+                {submitting ? 'Submitting...' : 'Submit Review'}
+              </button>
+              <span className="text-muted" style={{ fontSize: '0.72rem' }}>{comment.length}/2000</span>
+            </div>
           </form>
         )
       ) : (

@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { slugify } from '../../services/mappers';
 import { ImageUploadField } from '../../components/common/CommonUI';
+import { validatePositiveNumber, validateSlug, validateText, firstError } from '../../services/validation';
 
 const TOUR_CATEGORIES = [
   'Heritage',
@@ -51,11 +52,27 @@ export default function AdminToursPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    const computedSlug = editing.slug || slugify(editing.title);
+    const dayErrors = (editing.itinerary || []).map((day, idx) =>
+      validateText(day.title, `Itinerary day ${idx + 1} title`)
+    );
+    const validationError = firstError([
+      validateText(editing.title, 'Package title', { max: 180 }),
+      validateSlug(computedSlug),
+      validatePositiveNumber(editing.pricePerPersonEtb, 'Price per person', { min: 1 }),
+      validatePositiveNumber(editing.durationDays, 'Days', { min: 1, integer: true }),
+      validateText(editing.summary, 'Summary', { max: 500 }),
+      ...dayErrors,
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
         id: editing.id || null,
-        slug: editing.slug || slugify(editing.title),
+        slug: computedSlug,
         title: editing.title,
         region: editing.region || regions[0]?.name || 'Amhara',
         category: editing.category || 'Heritage',
@@ -190,7 +207,7 @@ export default function AdminToursPage() {
       {editing && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(17,17,19,0.5)' }} onClick={() => setEditing(null)}>
           <div className="modal-dialog modal-lg modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave} className="modal-content rounded-4 bg-white">
+            <form onSubmit={handleSave} noValidate className="modal-content rounded-4 bg-white">
               <div className="modal-header">
                 <h5 className="modal-title font-display fw-bold">{editing.id ? 'Edit Tour Package' : 'New Tour Package'}</h5>
                 <button type="button" className="btn-close" onClick={() => setEditing(null)} />
@@ -200,7 +217,7 @@ export default function AdminToursPage() {
                 <div className="row g-3">
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Package Title</label>
-                    <input type="text" className="form-control" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} required />
+                    <input type="text" className="form-control" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} maxLength={180} required />
                   </div>
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Region</label>
@@ -210,7 +227,7 @@ export default function AdminToursPage() {
                   </div>
                   <div className="col-md-3">
                     <label className="form-label small fw-semibold">Price / Person (ETB)</label>
-                    <input type="number" className="form-control" value={editing.pricePerPersonEtb} onChange={(e) => setEditing({ ...editing, pricePerPersonEtb: e.target.value })} required />
+                    <input type="number" className="form-control" min={1} value={editing.pricePerPersonEtb} onChange={(e) => setEditing({ ...editing, pricePerPersonEtb: e.target.value })} required />
                   </div>
                 </div>
                 <div className="row g-3">
@@ -232,7 +249,7 @@ export default function AdminToursPage() {
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Days</label>
-                    <input type="number" className="form-control" min={1} value={editing.durationDays} onChange={(e) => setEditing({ ...editing, durationDays: e.target.value })} />
+                    <input type="number" className="form-control" min={1} step={1} required value={editing.durationDays} onChange={(e) => setEditing({ ...editing, durationDays: e.target.value })} />
                   </div>
                   <div className="col-md-4">
                     <label className="form-label small fw-semibold">Duration Label</label>
@@ -249,7 +266,7 @@ export default function AdminToursPage() {
                 />
                 <div>
                   <label className="form-label small fw-semibold">Summary</label>
-                  <textarea className="form-control" rows={2} value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} required />
+                  <textarea className="form-control" rows={2} value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} maxLength={500} required />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold">Destinations Covered (Click to toggle)</label>

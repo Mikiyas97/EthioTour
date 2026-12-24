@@ -4,6 +4,7 @@ import { Send, Square, RotateCcw, X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { api } from '../../services/api';
 import { resolveImageUrl } from '../../services/mappers';
+import { validateText } from '../../services/validation';
 import ChatMarkdown from './ChatMarkdown';
 
 const CHATBOT_LOGO_URL = resolveImageUrl('/uploads/images/ethiotourai.svg');
@@ -63,6 +64,7 @@ export default function FloatingGuideChat() {
   const [phase, setPhase] = useState('idle'); // idle | thinking | speaking
   const [streamingText, setStreamingText] = useState('');
   const [pendingReply, setPendingReply] = useState(null);
+  const [inputError, setInputError] = useState('');
 
   const streamRef = useRef(null);
   const streamContainerRef = useRef(null);
@@ -115,7 +117,13 @@ export default function FloatingGuideChat() {
 
   const askQuestion = async (questionText) => {
     const trimmed = questionText.trim();
-    if (!trimmed || phase !== 'idle') return;
+    if (phase !== 'idle') return;
+    const validationError = validateText(trimmed, 'Question', { max: 1000 });
+    if (validationError) {
+      setInputError(validationError);
+      return;
+    }
+    setInputError('');
 
     const history = messages
       .filter((m) => m.id !== 'msg-welcome' && !m.isError && m.text.trim())
@@ -330,32 +338,39 @@ export default function FloatingGuideChat() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-2 p-sm-3 border-top bg-white d-flex gap-2 flex-shrink-0">
-            <input
-              type="text"
-              className="form-control form-control-sm"
-              placeholder="Ask about Lalibela, seasons, tours..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              disabled={phase !== 'idle'}
-            />
-            {phase === 'idle' ? (
-              <button
-                type="submit"
-                className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1 flex-shrink-0"
-                disabled={!input.trim()}
-              >
-                <Send size={14} /> Ask
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={finishImmediate}
-                className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1 flex-shrink-0"
-              >
-                <Square size={13} /> Stop
-              </button>
-            )}
+          <form onSubmit={handleSubmit} noValidate className="p-2 p-sm-3 border-top bg-white flex-shrink-0">
+            {inputError && <div className="text-danger small mb-1">{inputError}</div>}
+            <div className="d-flex gap-2">
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                placeholder="Ask about Lalibela, seasons, tours..."
+                value={input}
+                maxLength={1000}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  if (inputError) setInputError('');
+                }}
+                disabled={phase !== 'idle'}
+              />
+              {phase === 'idle' ? (
+                <button
+                  type="submit"
+                  className="btn btn-forest btn-sm px-3 d-inline-flex align-items-center gap-1 flex-shrink-0"
+                  disabled={!input.trim()}
+                >
+                  <Send size={14} /> Ask
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={finishImmediate}
+                  className="btn btn-outline-ink btn-sm px-3 d-inline-flex align-items-center gap-1 flex-shrink-0"
+                >
+                  <Square size={13} /> Stop
+                </button>
+              )}
+            </div>
           </form>
         </section>
       )}

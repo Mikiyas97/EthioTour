@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { resolveImageUrl } from '../../services/mappers';
+import { validateImageFile, validateText } from '../../services/validation';
 
 const STATUS_STYLES = {
   pending: { bg: '#fff7ed', color: '#c2410c', label: 'Pending' },
@@ -45,6 +46,7 @@ export function SearchActionBar({ value, onChange, placeholder, rightAction }) {
           type="text"
           className="form-control px-1 py-1"
           placeholder={placeholder}
+          maxLength={120}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -130,8 +132,12 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
 
   const handleCreateAndAdd = async (e) => {
     e.preventDefault();
-    if (!newTitle.trim()) return;
     setError('');
+    const validationError = validateText(newTitle, 'Trip title', { max: 200 });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setBusy(true);
     try {
       const trip = await createTrip({ title: newTitle });
@@ -182,13 +188,14 @@ export function AddToTripModal({ isOpen, onClose, kind, itemId, itemTitle }) {
             </div>
           )}
 
-          <form onSubmit={handleCreateAndAdd} className="border-top pt-3">
+          <form onSubmit={handleCreateAndAdd} noValidate className="border-top pt-3">
             <label className="form-label small fw-semibold">Or create a new trip</label>
             <div className="input-group">
               <input
                 type="text"
                 className="form-control form-control-sm"
                 placeholder="e.g., Northern Heritage Loop"
+                maxLength={200}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 disabled={busy}
@@ -208,6 +215,12 @@ export function ImageUploadField({ label = 'Image', value, hint = '', onUploaded
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const fileError = validateImageFile(file);
+    if (fileError) {
+      onUploadError?.(fileError);
+      e.target.value = '';
+      return;
+    }
     setUploading(true);
     try {
       const res = await api.uploadImage(file);
@@ -255,6 +268,12 @@ export function GalleryUploadField({ label = 'Gallery Photos', urls = [], onChan
   const handleAddFiles = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
+    const invalidMsg = files.map(validateImageFile).find(Boolean);
+    if (invalidMsg) {
+      onUploadError?.(invalidMsg);
+      e.target.value = '';
+      return;
+    }
     setUploading(true);
     try {
       const uploaded = [];

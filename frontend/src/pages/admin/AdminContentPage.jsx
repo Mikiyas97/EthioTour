@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Check } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { ImageUploadField } from '../../components/common/CommonUI';
+import { validateText, firstError } from '../../services/validation';
 
 export default function AdminContentPage() {
   const { siteContent, updateSiteContent, destinations, tours, hotels, experiences } = useAppData();
@@ -26,6 +27,15 @@ export default function AdminContentPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+    const validationError = firstError([
+      validateText(form.heroTitle, 'Hero headline', { max: 255 }),
+      validateText(form.heroSubtitle, 'Hero subtitle', { max: 500 }),
+      form.promoBanner?.enabled ? validateText(form.promoBanner?.title, 'Promo banner title', { max: 200 }) : '',
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSaving(true);
     try {
       await updateSiteContent(form);
@@ -47,17 +57,17 @@ export default function AdminContentPage() {
 
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
-      <form onSubmit={handleSave} className="d-flex flex-column gap-4">
+      <form onSubmit={handleSave} noValidate className="d-flex flex-column gap-4">
         <div className="et-card p-4">
           <h5 className="font-display fw-bold h6 mb-3">Hero &amp; Promotional Banner</h5>
           <div className="row g-3">
             <div className="col-12">
               <label className="form-label small fw-semibold">Hero Headline</label>
-              <input type="text" className="form-control" value={form.heroTitle || ''} onChange={(e) => setForm({ ...form, heroTitle: e.target.value })} required />
+              <input type="text" className="form-control" value={form.heroTitle || ''} onChange={(e) => setForm({ ...form, heroTitle: e.target.value })} maxLength={255} required />
             </div>
             <div className="col-12">
               <label className="form-label small fw-semibold">Hero Subtitle</label>
-              <textarea className="form-control" rows={2} value={form.heroSubtitle || ''} onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })} required />
+              <textarea className="form-control" rows={2} value={form.heroSubtitle || ''} onChange={(e) => setForm({ ...form, heroSubtitle: e.target.value })} maxLength={500} required />
             </div>
             <div className="col-12">
               <ImageUploadField

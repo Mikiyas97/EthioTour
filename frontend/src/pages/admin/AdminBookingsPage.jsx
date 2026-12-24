@@ -50,7 +50,7 @@ export default function AdminBookingsPage() {
 
       <div className="row g-2 mb-3">
         <div className="col-md-5">
-          <input type="text" className="form-control form-control-sm" placeholder="Search reference, customer, or package..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="text" className="form-control form-control-sm" placeholder="Search reference, customer, or package..." maxLength={120} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <div className="col-6 col-md-3">
           <select className="form-select form-select-sm" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>

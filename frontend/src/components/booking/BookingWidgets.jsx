@@ -4,12 +4,14 @@ import { CheckCircle2, Calendar, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
 import { formatMoney } from '../../services/mappers';
+import { todayIso, validateDateRange, validatePhone, validatePositiveNumber, validateText, firstError } from '../../services/validation';
 
 export function TourBookingWidget({ tour }) {
   const { currentUser } = useAuth();
   const { createBooking } = useAppData();
   const navigate = useNavigate();
 
+  const today = todayIso();
   const [travelDate, setTravelDate] = useState('2027-02-15');
   const [travelers, setTravelers] = useState(2);
   const [contactName, setContactName] = useState(currentUser?.name || '');
@@ -28,11 +30,23 @@ export function TourBookingWidget({ tour }) {
     }
   }, [currentUser]);
 
-  const total = tour.pricePerPersonEtb * travelers;
+  const total = tour.pricePerPersonEtb * (Number(travelers) || 0);
 
   const handleReview = (e) => {
     e.preventDefault();
     setError('');
+    const validationError = firstError([
+      !travelDate ? 'Preferred travel date is required.' : '',
+      travelDate && travelDate < today ? 'Travel date cannot be in the past.' : '',
+      validatePositiveNumber(travelers, 'Travelers', { min: 1, max: 15, integer: true }),
+      currentUser ? validateText(contactName, 'Contact name', { min: 2, max: 150 }) : '',
+      currentUser ? validatePhone(contactPhone) : '',
+      validateText(notes, 'Notes', { required: false, max: 1000 }),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     if (!currentUser) {
       navigate(`/login?redirect=/tours/${tour.id}`);
       return;
@@ -113,7 +127,7 @@ export function TourBookingWidget({ tour }) {
       {error && <div className="alert alert-danger py-2 small mt-3 mb-0">{error}</div>}
 
       {step === 'form' ? (
-        <form onSubmit={handleReview} className="mt-3 d-flex flex-column gap-3">
+        <form onSubmit={handleReview} noValidate className="mt-3 d-flex flex-column gap-3">
           <div>
             <label className="form-label small fw-semibold d-flex align-items-center gap-1">
               <Calendar size={14} /> Preferred Travel Date
@@ -122,7 +136,7 @@ export function TourBookingWidget({ tour }) {
               type="date"
               className="form-control"
               value={travelDate}
-              min="2026-12-20"
+              min={today}
               onChange={(e) => setTravelDate(e.target.value)}
               required
             />
@@ -136,8 +150,9 @@ export function TourBookingWidget({ tour }) {
               className="form-control"
               min={1}
               max={15}
+              step={1}
               value={travelers}
-              onChange={(e) => setTravelers(Math.max(1, Number(e.target.value)))}
+              onChange={(e) => setTravelers(e.target.value)}
               required
             />
           </div>
@@ -146,18 +161,18 @@ export function TourBookingWidget({ tour }) {
             <>
               <div>
                 <label className="form-label small fw-semibold">Contact Name</label>
-                <input type="text" className="form-control form-control-sm" value={contactName} onChange={(e) => setContactName(e.target.value)} required />
+                <input type="text" className="form-control form-control-sm" value={contactName} onChange={(e) => setContactName(e.target.value)} minLength={2} maxLength={150} required />
               </div>
               <div>
                 <label className="form-label small fw-semibold">Phone</label>
-                <input type="text" className="form-control form-control-sm" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="+251 9..." />
+                <input type="tel" className="form-control form-control-sm" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="+251 9..." maxLength={40} />
               </div>
             </>
           )}
 
           <div>
             <label className="form-label small fw-semibold">Notes (Optional)</label>
-            <textarea className="form-control form-control-sm" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Dietary or language preferences..." />
+            <textarea className="form-control form-control-sm" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Dietary or language preferences..." maxLength={1000} />
           </div>
 
           <div className="border-top pt-3 d-flex justify-content-between align-items-center">
@@ -197,6 +212,7 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
   const { createBooking } = useAppData();
   const navigate = useNavigate();
 
+  const today = todayIso();
   const activeRoom = hotel.rooms.find((r) => r.id === selectedRoomId) || hotel.rooms[0] || null;
   const nightlyRate = activeRoom?.pricePerNightEtb || hotel.minPriceEtb || 0;
 
@@ -215,17 +231,33 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
     }
   }, [currentUser]);
 
+  const dateRangeError = validateDateRange(checkIn, checkOut, {
+    startLabel: 'Check-in date',
+    endLabel: 'Check-out date',
+    strict: true,
+  });
   const nights = Math.max(
     1,
     Math.round((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)) || 1
   );
-  const dateValid = new Date(checkOut) > new Date(checkIn);
+  const dateValid = Boolean(checkIn && checkOut) && !dateRangeError;
   const total = nightlyRate * nights;
 
   const handleReview = (e) => {
     e.preventDefault();
     setError('');
-    if (!dateValid) return;
+    const validationError = firstError([
+      !checkIn ? 'Check-in date is required.' : '',
+      !checkOut ? 'Check-out date is required.' : '',
+      checkIn && checkIn < today ? 'Check-in date cannot be in the past.' : '',
+      dateRangeError,
+      validatePositiveNumber(guests, 'Guests', { min: 1, max: 8, integer: true }),
+      currentUser ? validateText(guestName, 'Primary guest name', { min: 2, max: 150 }) : '',
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     if (!currentUser) {
       navigate(`/login?redirect=/hotels/${hotel.id}`);
       return;
@@ -300,7 +332,7 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
       {error && <div className="alert alert-danger py-2 small mt-3 mb-0">{error}</div>}
 
       {step === 'form' ? (
-        <form onSubmit={handleReview} className="mt-3 d-flex flex-column gap-3">
+        <form onSubmit={handleReview} noValidate className="mt-3 d-flex flex-column gap-3">
           {hotel.rooms.length > 0 && (
             <div>
               <label className="form-label small fw-semibold">Room Type</label>
@@ -320,24 +352,24 @@ export function HotelBookingWidget({ hotel, selectedRoomId, onSelectRoom }) {
           <div className="row g-2">
             <div className="col-6">
               <label className="form-label small fw-semibold">Check-in</label>
-              <input type="date" className="form-control form-control-sm" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required />
+              <input type="date" className="form-control form-control-sm" value={checkIn} min={today} onChange={(e) => setCheckIn(e.target.value)} required />
             </div>
             <div className="col-6">
               <label className="form-label small fw-semibold">Check-out</label>
-              <input type="date" className="form-control form-control-sm" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required />
+              <input type="date" className="form-control form-control-sm" value={checkOut} min={checkIn || today} onChange={(e) => setCheckOut(e.target.value)} required />
             </div>
           </div>
-          {!dateValid && <div className="text-danger small">Check-out date must be after check-in.</div>}
+          {!dateValid && <div className="text-danger small">{dateRangeError || 'Check-out date must be after check-in.'}</div>}
 
           <div>
             <label className="form-label small fw-semibold">Guests</label>
-            <input type="number" className="form-control form-control-sm" min={1} max={8} value={guests} onChange={(e) => setGuests(Math.max(1, Number(e.target.value)))} required />
+            <input type="number" className="form-control form-control-sm" min={1} max={8} step={1} value={guests} onChange={(e) => setGuests(e.target.value)} required />
           </div>
 
           {currentUser && (
             <div>
               <label className="form-label small fw-semibold">Primary Guest Name</label>
-              <input type="text" className="form-control form-control-sm" value={guestName} onChange={(e) => setGuestName(e.target.value)} required />
+              <input type="text" className="form-control form-control-sm" value={guestName} onChange={(e) => setGuestName(e.target.value)} minLength={2} maxLength={150} required />
             </div>
           )}
 

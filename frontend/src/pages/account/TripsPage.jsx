@@ -4,6 +4,7 @@ import { Map as MapIcon, Plus, Trash2, Calendar, Edit2, Printer } from 'lucide-r
 import { useAuth } from '../../context/AuthContext';
 import { useAppData } from '../../context/AppDataContext';
 import { EmptyState } from '../../components/common/CommonUI';
+import { validateDateRange, validatePositiveNumber, validateText, firstError } from '../../services/validation';
 
 const STOP_KINDS = [
   { value: 'destination', label: 'Destination' },
@@ -72,8 +73,15 @@ export default function TripsPage() {
 
   const handleSaveEdit = async (e, tripId) => {
     e.preventDefault();
-    if (!editForm.title.trim()) return;
     setError('');
+    const validationError = firstError([
+      validateText(editForm.title, 'Trip title', { max: 200 }),
+      validateDateRange(editForm.startDate, editForm.endDate),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSavingEdit(true);
     try {
       await updateTrip(tripId, editForm);
@@ -92,11 +100,18 @@ export default function TripsPage() {
 
   const handleAddStop = async (e, tripId) => {
     e.preventDefault();
-    if (!stopForm.itemId) return;
     setError('');
+    const validationError = firstError([
+      !stopForm.itemId ? 'Please select a place or item to add.' : '',
+      validatePositiveNumber(stopForm.dayNumber, 'Day number', { min: 1, integer: true }),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setAddingStop(true);
     try {
-      await addItemToTrip(tripId, stopForm.kind, stopForm.itemId, Number(stopForm.dayNumber) || 1);
+      await addItemToTrip(tripId, stopForm.kind, stopForm.itemId, Number(stopForm.dayNumber));
       setAddingTripId(null);
     } catch (err) {
       setError(err.message || 'Could not add stop to trip.');
@@ -128,8 +143,15 @@ export default function TripsPage() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    if (!form.title.trim()) return;
     setError('');
+    const validationError = firstError([
+      validateText(form.title, 'Trip title', { max: 200 }),
+      validateDateRange(form.startDate, form.endDate),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSubmitting(true);
     try {
       await createTrip(form);
@@ -193,12 +215,12 @@ export default function TripsPage() {
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
       {showNew && (
-        <form onSubmit={handleCreate} className="et-card p-4 mb-4">
+        <form onSubmit={handleCreate} noValidate className="et-card p-4 mb-4">
           <h6 className="font-display fw-bold mb-3">Create Trip Plan</h6>
           <div className="row g-3">
             <div className="col-md-6">
               <label className="form-label small fw-semibold">Trip Title</label>
-              <input type="text" className="form-control" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g., Southern Rift Valley Loop" required />
+              <input type="text" className="form-control" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g., Southern Rift Valley Loop" maxLength={200} required />
             </div>
             <div className="col-6 col-md-3">
               <label className="form-label small fw-semibold">Start Date</label>
@@ -206,7 +228,7 @@ export default function TripsPage() {
             </div>
             <div className="col-6 col-md-3">
               <label className="form-label small fw-semibold">End Date</label>
-              <input type="date" className="form-control" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
+              <input type="date" className="form-control" value={form.endDate} min={form.startDate || undefined} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
             </div>
             <div className="col-12">
               <label className="form-label small fw-semibold">Notes</label>
@@ -233,16 +255,16 @@ export default function TripsPage() {
             return (
               <div key={trip.id} className="et-card p-4">
                 {isEditingHere ? (
-                  <form onSubmit={(e) => handleSaveEdit(e, trip.id)} className="mb-3">
+                  <form onSubmit={(e) => handleSaveEdit(e, trip.id)} noValidate className="mb-3">
                     <div className="row g-2">
                       <div className="col-md-6">
-                        <input type="text" className="form-control form-control-sm" value={editForm.title} onChange={(e) => setEditForm({ ...editForm, title: e.target.value })} required />
+                        <input type="text" className="form-control form-control-sm" value={editForm.title} onChange={(e) => setEditForm({ ...editForm, title: e.target.value })} maxLength={200} required />
                       </div>
                       <div className="col-6 col-md-3">
                         <input type="date" className="form-control form-control-sm" value={editForm.startDate} onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })} />
                       </div>
                       <div className="col-6 col-md-3">
-                        <input type="date" className="form-control form-control-sm" value={editForm.endDate} onChange={(e) => setEditForm({ ...editForm, endDate: e.target.value })} />
+                        <input type="date" className="form-control form-control-sm" value={editForm.endDate} min={editForm.startDate || undefined} onChange={(e) => setEditForm({ ...editForm, endDate: e.target.value })} />
                       </div>
                       <div className="col-12">
                         <input type="text" className="form-control form-control-sm" value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} placeholder="Notes..." />
@@ -290,7 +312,7 @@ export default function TripsPage() {
                 )}
 
                 {isAddingHere && (
-                  <form onSubmit={(e) => handleAddStop(e, trip.id)} className="border rounded-3 p-3 mt-3 bg-light">
+                  <form onSubmit={(e) => handleAddStop(e, trip.id)} noValidate className="border rounded-3 p-3 mt-3 bg-light">
                     <div className="row g-2 align-items-end">
                       <div className="col-6 col-md-3">
                         <label className="form-label small fw-semibold mb-1">Type</label>
@@ -329,6 +351,8 @@ export default function TripsPage() {
                           type="number"
                           className="form-control form-control-sm"
                           min={1}
+                          step={1}
+                          required
                           value={stopForm.dayNumber}
                           onChange={(e) => setStopForm((prev) => ({ ...prev, dayNumber: e.target.value }))}
                           disabled={addingStop}

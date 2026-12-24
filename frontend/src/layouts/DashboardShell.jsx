@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Check, Compass, ExternalLink, Lock, LogOut, Menu, Sliders, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { validatePassword, validatePhone, validateText, firstError } from '../services/validation';
 
 const TRAVEL_STYLES = ['CULTURAL', 'ADVENTURE', 'LUXURY', 'BUDGET', 'FAMILY', 'SOLO', 'ECO_TOURISM'];
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,100}$/;
 
 function UserProfileModal({ user, onClose, onSignOut }) {
   const { updateProfile, updatePreferences, changePassword, deactivateAccount } = useAuth();
@@ -57,6 +57,16 @@ function UserProfileModal({ user, onClose, onSignOut }) {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setError('');
+    const validationError = firstError([
+      validateText(form.name, 'Display name', { min: 2, max: 150 }),
+      validatePhone(form.phone),
+      validateText(form.country, 'Country', { required: false, max: 100 }),
+      validateText(form.bio, 'Bio', { required: false, max: 500 }),
+    ]);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSavingProfile(true);
     try {
       await updateProfile(form);
@@ -71,12 +81,21 @@ function UserProfileModal({ user, onClose, onSignOut }) {
   const handleSavePrefs = async (e) => {
     e.preventDefault();
     setError('');
+    const travelInterests = prefs.interestsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (travelInterests.length > 15) {
+      setError('At most 15 travel interests are allowed.');
+      return;
+    }
+    const longTag = travelInterests.find((tag) => tag.length > 40);
+    if (longTag) {
+      setError(`Interest tag "${longTag.slice(0, 20)}..." must not exceed 40 characters.`);
+      return;
+    }
     setSavingPrefs(true);
     try {
-      const travelInterests = prefs.interestsText
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
       await updatePreferences({
         preferredCurrency: prefs.preferredCurrency,
         travelStyle: prefs.travelStyle,
@@ -93,8 +112,12 @@ function UserProfileModal({ user, onClose, onSignOut }) {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setError('');
-    if (!PASSWORD_PATTERN.test(pwForm.newPassword)) {
-      setError('New password must be 8+ characters with uppercase, lowercase, and a number.');
+    const validationError = firstError([
+      !pwForm.currentPassword.trim() ? 'Current password is required.' : '',
+      validatePassword(pwForm.newPassword, 'New password'),
+    ]);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setSavingPw(true);
@@ -228,11 +251,11 @@ function UserProfileModal({ user, onClose, onSignOut }) {
 
           {tab === 'settings' && (
             <div className="border-top pt-3 d-flex flex-column gap-4">
-              <form onSubmit={handleSaveProfile} className="d-flex flex-column gap-2">
+              <form onSubmit={handleSaveProfile} noValidate className="d-flex flex-column gap-2">
                 <h6 className="font-display fw-bold small text-uppercase text-muted mb-1">Account Details</h6>
                 <div>
                   <label className="form-label small fw-semibold mb-1">Display Name</label>
-                  <input type="text" className="form-control form-control-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+                  <input type="text" className="form-control form-control-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} minLength={2} maxLength={150} required />
                 </div>
                 <div>
                   <label className="form-label small fw-semibold mb-1">Email</label>
@@ -241,16 +264,16 @@ function UserProfileModal({ user, onClose, onSignOut }) {
                 <div className="row g-2">
                   <div className="col-sm-6">
                     <label className="form-label small fw-semibold mb-1">Phone</label>
-                    <input type="text" className="form-control form-control-sm" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                    <input type="tel" className="form-control form-control-sm" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={40} />
                   </div>
                   <div className="col-sm-6">
                     <label className="form-label small fw-semibold mb-1">Country / Residence</label>
-                    <input type="text" className="form-control form-control-sm" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
+                    <input type="text" className="form-control form-control-sm" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} maxLength={100} />
                   </div>
                 </div>
                 <div>
                   <label className="form-label small fw-semibold mb-1">Bio</label>
-                  <textarea className="form-control form-control-sm" rows={2} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Travel interests..." />
+                  <textarea className="form-control form-control-sm" rows={2} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Travel interests..." maxLength={500} />
                 </div>
                 <div className="d-flex align-items-center gap-2 mt-1">
                   <button type="submit" disabled={savingProfile} className="btn btn-forest btn-sm px-3">
@@ -323,7 +346,7 @@ function UserProfileModal({ user, onClose, onSignOut }) {
           )}
 
           {tab === 'password' && (
-            <form onSubmit={handleChangePassword} className="border-top pt-3 d-flex flex-column gap-3">
+            <form onSubmit={handleChangePassword} noValidate className="border-top pt-3 d-flex flex-column gap-3">
               <div>
                 <label className="form-label small fw-semibold mb-1">Current Password</label>
                 <input
@@ -331,6 +354,7 @@ function UserProfileModal({ user, onClose, onSignOut }) {
                   className="form-control form-control-sm"
                   value={pwForm.currentPassword}
                   onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                  autoComplete="current-password"
                   required
                 />
               </div>
@@ -341,6 +365,9 @@ function UserProfileModal({ user, onClose, onSignOut }) {
                   className="form-control form-control-sm"
                   value={pwForm.newPassword}
                   onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={100}
                   required
                 />
                 <div className="form-text">8+ characters with uppercase, lowercase, and a number.</div>
